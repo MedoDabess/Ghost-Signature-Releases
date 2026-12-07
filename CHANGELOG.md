@@ -1,50 +1,115 @@
 # Changelog
 
-Official release history for **Ghost Signature**, developed by **Medo Daabes**.
+All notable changes to **Ghost Signature**, developed by **Medo Daabes**, are documented here.
 
-Each published version will be listed here with its release date, new features, improvements, fixes, known limitations and a link to its official download.
+Versions use numeric `MAJOR.MINOR.PATCH` identifiers. This public changelog records published releases only, with publication dates in UTC. Changes are grouped under Added, Changed, Fixed, Compatibility and Known limitations as applicable.
+
+[Latest release](https://github.com/MedoDabess/Ghost-Signature-Releases/releases/latest) · [User guide](README.md)
 
 ## Release history
 
 ## 1.5.1 — 2026-12-07
 
-**by Medo Daabes**
+A refined desktop workspace with direct on-image text editing and improved creative tools.
 
-- Restored the approved desktop design: File, Edit, View, Settings and Help menus, icon tool rail, contextual properties and larger canvas.
-- Type directly on the image, select and move text, resize with corner handles and customize font, size, bold, italic, color, opacity and alignment.
-- Multiple editable text objects before applying; applied text becomes part of the image and can be undone.
-- Improved drawing and shape controls, including filled shapes, and recent-file list/grid views.
-- Retained the existing Secret Signature formats, verification, batch tools and signed update mechanism.
+### Added
 
-Text objects are editable before applying, not saved as persistent project layers. JPEG protection remains experimental; preserve original images. The existing image size and transparency limitations remain unchanged.
+- Direct on-canvas text editing: click the image to type, select text objects, move them using the drag handle and resize them using corner handles.
+- Contextual typography controls for font, size, color, opacity, bold, italic and alignment.
+- Multiple independently editable text objects before applying changes, with a list of pending text objects and the background.
+- File, Edit, View, Settings and Help menus with functional workspace commands.
+- Filled rectangles and ellipses alongside outline shapes, lines and arrows.
+- List and grid views for opt-in recent files.
 
-[Download this version](https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v1.5.1)
+### Changed
+
+- Restored the approved desktop design with a consistent icon-based tool rail, contextual properties panel and larger central image canvas.
+- Reorganized brush, eraser, geometry, shape and adjustment controls.
+- Replaced the modal text workflow in the dedicated Image Editor with direct text placement. The basic text dialog remains available in Embed's image preparation tools.
+- Placed a small **by Medo Daabes** credit in the upper-right header.
+- Retained undo for committed text and image edits.
+
+### Compatibility
+
+- Existing Secret Signature formats, password-based verification, hidden logo support, profiles, batch operations and the compression laboratory are retained.
+- Existing signed software update mechanism is retained.
+- Browser interaction tests, JavaScript and Rust tests, and the Windows installer build passed before publication.
+
+### Known limitations
+
+- Applied text and shapes are rasterized. Persistent editable project layers and multi-document editing are not available yet.
+- Recent-file entries use file icons, not persistent image thumbnails.
+- Ordinary image export supports PNG and JPEG. JPEG watermark protection remains experimental; keep the original signed PNG.
+- Image transparency is flattened and source metadata is not preserved.
+
+[Download 1.5.1](https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v1.5.1) · [Complete 1.5.1 user guide](README.md)
 
 ## 1.5.0 — 2026-12-07
 
-A redesigned workspace with Secret Signature at its center.
+The foundational workspace redesign, centered on Secret Signature and image preparation.
 
-- Home with opt-in recent files, local search and quick access to signing and verification.
-- Dedicated image editor with brush, pending-overlay eraser, shapes, text, crop, trim, resize, rotation, flip, undo/redo and zoom.
-- Color and opacity controls, brightness, contrast, saturation and filters.
-- Ordinary PNG and JPEG export; use Embed Signature for a signed PNG.
-- Retained hidden signature formats, profiles, batch operations and compression laboratory.
-- Dark/light appearance and expanded Arabic interface labels.
+### Added
 
-Images are processed locally. PNG signing requires lossless preservation; JPEG protection remains experimental. The app does not certify ownership or creation time. Keep original images. Transparency is flattened and source metadata is not preserved. This release candidate requires signed packaging and release approval; it is not yet published.
+- Home workspace with opt-in recent files, local filename search and shortcuts to signing and verification.
+- Dedicated Image Editor with a drawing overlay, brush, eraser for pending strokes, rectangles, ellipses, lines and arrows.
+- Drawing color, width and opacity controls.
+- Interactive brightness, contrast and saturation previews, plus grayscale, sepia and invert filters.
+- Ordinary JPEG export with adjustable quality, alongside lossless PNG export.
+- Local image drag-and-drop and clipboard paste.
+- Editor keyboard shortcuts, including undo, redo and export.
+- Dark and light appearance switching.
 
-[Download this version](https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v1.5.0)
+### Changed
+
+- Reorganized the application around a Secret Signature-first sidebar and dedicated image editing workspace.
+- Integrated existing crop, trim, resize, rotation, flip and visible text tools into the editor.
+- Added image replacement and reset confirmations to reduce accidental loss of work.
+- Bounded raster edit history and coalesced some preview redraws.
+- Expanded Arabic interface labels.
+
+### Compatibility
+
+- Existing signature formats, verification, signature profiles, batch operations and compression laboratory are retained.
+- Existing signed updater mechanism is retained.
+
+### Known limitations
+
+- Ordinary exports do not create a new hidden signature. Use Embed Signature after completing edits.
+- The eraser removes pending drawing strokes, not the original background.
+- JPEG protection remains experimental. Cropping, resizing and other transformations may invalidate signatures.
+- Transparency is flattened and source metadata is not preserved.
+
+[Download 1.5.0](https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v1.5.0)
 
 ## 1.4.2 — 2026-12-07
 
-**Update validation build — not a production release.**
+Public update-validation build.
 
-- Clearer status when the update channel is unavailable or has no published update.
-- Signed in-app update test from 1.4.1 to 1.4.2.
+### Added
+
+- Signed Windows update package and official update manifest for testing upgrades from 1.4.1.
+- Installer checksum and official release download.
+
+### Changed
+
+- Improved update-check messages to explain that the release channel may be unavailable or not yet published, rather than assuming a local connection problem.
+
+### Compatibility
+
 - Existing image tools and embedded signature formats are unchanged.
+- Software updater signatures are separate from Windows Authenticode publisher certificates.
 
-This candidate is for controlled testing. Updater signature validation is separate from Windows Authenticode signing. Image watermark robustness and production security are not certified. Keep original images and back up your work before updating.
+### Known limitations
 
-[Download this version](https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v1.4.2)
+- This release was published for update validation, not as a security certification of the watermark engine.
+- Preserve original images and save work before updating.
+
+[Download 1.4.2](https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v1.4.2)
+
+---
+
+Earlier development versions are not listed as public releases because their installers were not published in this distribution repository.
+
+Ghost Signature is an experimental watermarking tool, not independent proof of legal ownership or trusted creation time.
 
 [Official releases](https://github.com/MedoDabess/Ghost-Signature-Releases/releases)

@@ -29,8 +29,10 @@ jobs:
           heading = "## " + tag[1:] + " — " + release["published_at"][:10]
           if re.search(r"^## " + re.escape(tag[1:]) + r" — ", content, re.M):
               raise SystemExit(0)
-          body = (release.get("body") or "").strip()
+          body = (release.get("body") or "").replace("\r\n", "\n").strip()
           body = re.sub(r"^# Ghost Signature " + re.escape(tag[1:]) + r"\s*\n", "", body, count=1)
+          # Keep version headings at level 2 and release-note sections at level 3.
+          body = re.sub(r"^## (?!#)", "### ", body, flags=re.M)
           entry = heading + "\n\n" + body + "\n\n[Download this version](" + release["html_url"] + ")\n\n"
           marker = "## Release history\n\n"
           if marker not in content:
