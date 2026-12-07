@@ -6,6 +6,20 @@ Each published version will be listed here with its release date, new features, 
 
 ## Release history
 
+## 1.5.1 — 2026-12-07
+
+**by Medo Daabes**
+
+- Restored the approved desktop design: File, Edit, View, Settings and Help menus, icon tool rail, contextual properties and larger canvas.
+- Type directly on the image, select and move text, resize with corner handles and customize font, size, bold, italic, color, opacity and alignment.
+- Multiple editable text objects before applying; applied text becomes part of the image and can be undone.
+- Improved drawing and shape controls, including filled shapes, and recent-file list/grid views.
+- Retained the existing Secret Signature formats, verification, batch tools and signed update mechanism.
+
+Text objects are editable before applying, not saved as persistent project layers. JPEG protection remains experimental; preserve original images. The existing image size and transparency limitations remain unchanged.
+
+[Download this version](https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v1.5.1)
+
 ## 1.5.0 — 2026-12-07
 
 A redesigned workspace with Secret Signature at its center.
