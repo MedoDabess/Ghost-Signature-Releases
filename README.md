@@ -12,6 +12,8 @@ Ghost Signature is a desktop application designed to help creators embed and rec
 
 Windows x64 installers and release notes will be published here when ready. The first public release is not available yet; development previews are being tested.
 
+[View the changelog](CHANGELOG.md) for the history of published updates.
+
 ## Features
 
 - Embed and verify encrypted, custom image signatures.
