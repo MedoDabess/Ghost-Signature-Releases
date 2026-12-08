@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T11:47:33+00:00",
+  "updatedAt": "2026-12-08T11:48:07+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -55,8 +55,8 @@
               {
                 "id": "runtime",
                 "title": "Native interface smoke test",
-                "detail": "Current Windows startup smoke test has not been verified.",
-                "status": "testing"
+                "detail": "Current Windows executable remained running during the CI startup smoke test; full interaction acceptance is separate.",
+                "status": "complete"
               }
             ]
           },
@@ -203,8 +203,8 @@
           {
             "id": "windows",
             "title": "Windows build",
-            "detail": "Current Windows build, startup test and artifact upload have not all passed.",
-            "status": "testing"
+            "detail": "Current Windows installer build, startup smoke test and artifact upload passed.",
+            "status": "complete"
           },
           {
             "id": "approval",
