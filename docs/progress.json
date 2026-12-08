@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T09:11:15+00:00",
+  "updatedAt": "2026-12-08T09:18:53+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -139,13 +139,13 @@
           {
             "id": "browser",
             "title": "Browser verification",
-            "detail": "Automated verification of the current source revision passed.",
-            "status": "complete"
+            "detail": "Automated verification of the current source revision is running or queued.",
+            "status": "testing"
           },
           {
             "id": "windows",
             "title": "Windows preview",
-            "detail": "The latest verification did not pass. Review and rerun are required.",
+            "detail": "Automated verification of the current source revision is running or queued.",
             "status": "testing"
           },
           {
