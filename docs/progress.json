@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T10:22:06+00:00",
+  "updatedAt": "2026-12-08T10:22:48+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -191,8 +191,8 @@
           {
             "id": "windows",
             "title": "Windows build",
-            "detail": "Windows installer build and artifact upload passed in GitHub Actions for the current application revision. Native runtime testing remains pending.",
-            "status": "complete"
+            "detail": "A successful Windows build for the current application revision has not yet been verified.",
+            "status": "testing"
           },
           {
             "id": "approval",
