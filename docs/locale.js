@@ -1,5 +1,10 @@
 'use strict';
 const ARABIC = {
+"Compress PNG, JPG or WebP locally to a requested maximum file size while retaining the original format; automatically reduce dimensions if necessary and show the result before saving.": "اضغط صور PNG أو JPG أو WebP محليًا إلى حد الحجم المطلوب مع الاحتفاظ بالصيغة الأصلية؛ تُخفّض الأبعاد تلقائيًا عند الحاجة وتُعرض النتيجة قبل الحفظ.",
+"Review target size validation, original format preservation, actual output size and save guards.": "راجع التحقق من الحجم المطلوب والحفاظ على الصيغة الأصلية والحجم الفعلي وضوابط الحفظ.",
+"Verify target size, unit selection, format preservation, output invalidation and invalid-image handling.": "تحقق من الحجم المطلوب واختيار الوحدة والحفاظ على الصيغة وإبطال النتائج ومعالجة الصور غير الصالحة.",
+"Dismissible dialogs": "إغلاق النوافذ بالضغط خارجها",
+"Close Settings, Report a problem and Batch Signatures by clicking outside; active batch processing continues safely.": "أغلق الإعدادات والإبلاغ عن مشكلة والتوقيع الجماعي بالضغط خارج النافذة؛ تستمر معالجة الدفعة بأمان.",
 "Staging only. Submit synthetic test information, not private images, passwords, signatures or personal details.": "للاختبار فقط. أرسل معلومات تجريبية دون صور خاصة أو كلمات مرور أو توقيعات أو بيانات شخصية.",
 "Category": "الفئة",
 "Bug report": "بلاغ خطأ",
