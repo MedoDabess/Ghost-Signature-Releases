@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T10:22:48+00:00",
+  "updatedAt": "2026-12-08T10:23:23+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -220,7 +220,13 @@
               "status": "testing"
             }
           ],
-          "changed": [],
+          "changed": [
+            {
+              "title": "Updated product branding",
+              "detail": "Use the approved app-library artwork and matching Ghost Signature artwork in the launcher and Windows icon build. Native verification is pending.",
+              "status": "testing"
+            }
+          ],
           "fixed": [],
           "removed": [],
           "compatibility": []
