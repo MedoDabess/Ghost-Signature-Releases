@@ -37,7 +37,7 @@ function readinessPercent(milestones,weights){
 }
 function percentLabel(percent){return percent===null?'—':percent.toFixed(1)+'%';}
 function renderReadiness(p,milestones,percent,weights){
- const wrap=el('div','readinessHero'),tag=el('div','readinessKicker','OVERALL RELEASE READINESS');
+ const wrap=el('div','readinessHero');if(p.id==='md-launcher'&&p.next.status==='development')wrap.classList.add('launcherActiveReadiness');const tag=el('div','readinessKicker','OVERALL RELEASE READINESS');
  const top=el('div','readinessTop'),percentage=el('div','percentage'),number=el('strong','percentValue',percentLabel(percent));
  percentage.append(number,el('span','subtle',percent===null?'Awaiting approved milestone weights':'Verified weighted milestones and subchecks'));
  const state=el('span','readinessState',states[p.next.status]||'In development');state.dataset.state=p.next.status||'development';
@@ -53,7 +53,7 @@ function renderReadiness(p,milestones,percent,weights){
  const diagram=el('div','readinessDiagram'),id='roadmap-'+(++roadmapSerial);
  const svg=svgEl('svg',{viewBox:'0 0 680 154',class:'roadmapSvg','aria-hidden':'true',focusable:'false'});
  const defs=svgEl('defs'),gradient=svgEl('linearGradient',{id:id+'-gradient',x1:0,y1:0,x2:1,y2:0,gradientUnits:'objectBoundingBox'});
- for(const [offset,color] of [['0%','#08b9aa'],['35%','#179fc8'],['57%','#80b8f7'],['78%','#3f79f4'],['100%','#8359f7']])gradient.append(svgEl('stop',{offset,'stop-color':color}));
+ for(const [offset,color] of (p.id==='md-launcher'&&p.next.status==='development'?[['0%','#e6a817'],['100%','#f6c84e']]:[['0%','#08b9aa'],['35%','#179fc8'],['57%','#80b8f7'],['78%','#3f79f4'],['100%','#8359f7']]))gradient.append(svgEl('stop',{offset,'stop-color':color}));
  defs.append(gradient);const clip=svgEl('clipPath',{id:id+'-clip'});clip.append(svgEl('rect',{x:16,y:105,width:648,height:30,rx:15}));defs.append(clip);svg.append(defs);
  const left=16,width=648,barY=105,n=milestones.length,values=milestoneWeights(milestones,weights),thresholds=[0];
  if(values)for(const weight of values)thresholds.push(thresholds.at(-1)+weight);
@@ -168,12 +168,19 @@ function renderComparisons(data,manifest,live){
  card.append(comparisonHeading('Published versions only'),el('p','comparisonSummary',"This is the first published version. Feature details are available now; a performance comparison requires a second public release and matched measurements."));
  const versionBox=el('div','compareVersion');versionBox.append(el('strong','','v'+choices[0]),el('span','subtle',record?.kind||'Published · detailed data pending'));card.append(versionBox);
  if(product.id==='md-launcher'){
- const group=el('div','compareGroup');group.append(el('h4','','Performance & speed baseline'),el('p','subtle','Measured UI timings with fixed simulated Tauri operations. These are not native Windows startup, internet download, installer duration or RAM measurements.'));
- const baseline=product.performanceBaseline;
- group.append(el('p','subtle',baseline?'Median · 10 measured trials after warmup':'Awaiting measured baseline'));
- for(const def of product.metricDefinitions){const metric=baseline?.metrics?.[def.id],row=el('div','compareMetric'),heading=el('div','compareMetricHead');heading.append(el('strong','',def.label),el('span',metric?'':'compareUnknown',metric?metricNumber(metric.median)+' ms':'Not measured'));row.append(heading);if(metric){const tail=el('p','subtle','P95: '+metricNumber(metric.p95)+' ms');row.append(tail);}group.append(row);}
- const native=el('div','compareMetricHead');native.append(el('strong','','Native Windows startup and RAM'),el('span','compareUnknown','Not measured'));group.append(native);card.append(group);
+ const group=el('details','launcherPerfDisclosure');const summary=el('summary','featureDisclosureSummary');summary.append(el('strong','','Performance & speed'),el('span','featureDisclosureToggle'));group.append(summary);
+ const content=el('div','launcherPerfContent'),baseline=product.performanceBaseline;
+ content.append(el('p','subtle','Baseline timing bars · shorter means faster. Simulated operations are not real Windows install or download timings.'));
+ const scale=Math.max(1,...product.metricDefinitions.map(d=>baseline?.metrics?.[d.id]?.median||0));
+ for(const def of product.metricDefinitions){
+ const metric=baseline?.metrics?.[def.id],row=el('div','launcherPerfRow'),heading=el('div','compareMetricHead');
+ heading.append(el('strong','',def.label));if(!metric)heading.append(el('span','compareUnknown','Awaiting benchmark'));row.append(heading);
+ const track=el('div','launcherPerfTrack');if(metric){const fill=el('div','launcherPerfFill');fill.style.width=(100*metric.median/scale)+'%';track.append(fill);track.setAttribute('role','img');track.setAttribute('aria-label',t(def.label+' · Measured baseline'));}else track.classList.add('launcherPerfPending');row.append(track);content.append(row);
  }
+ for(const label of ['Native Windows startup','Native Windows RAM']){const row=el('div','launcherPerfRow'),heading=el('div','compareMetricHead');heading.append(el('strong','',label),el('span','compareUnknown','Not measured'));row.append(heading,el('div','launcherPerfTrack launcherPerfPending'));content.append(row);}
+ group.append(content);group.open=true;card.append(group);
+ }
+
  if(record){const disclosure=el('details','featureDisclosure'),summary=el('summary','featureDisclosureSummary');summary.append(el('strong','',"More details · Release features"),el('span','featureDisclosureToggle'));disclosure.append(summary);const group=el('div','compareGroup featureComparison');for(const def of product.featureDefinitions){const row=el('div','featureCompareRow');row.append(el('strong','',def.label),featureCell(record.version,record.features[def.id]||missingFeature));group.append(row);}disclosure.append(group);card.append(disclosure,el('h4','',"Release verification"),el('p','compareEvidence',record.evidence));}
  if(product.source)card.append(link('View published changelog',product.source,'archiveLink'));host.append(card);return;
  }

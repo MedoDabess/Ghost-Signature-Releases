@@ -434,7 +434,12 @@ const ARABIC = {
   "Awaiting measured baseline": "بانتظار قياس خط الأساس",
   "Median · 10 measured trials after warmup": "الوسيط · عشر تجارب مقاسة بعد الإحماء",
   "Native Windows startup and RAM": "بدء ويندوز والذاكرة الفعليان",
-  "Matched simulated Launcher UI operations on the same runner; not actual installation or download duration.": "عمليات واجهة محاكاة متطابقة على نفس المشغل؛ ليست مدة تثبيت أو تنزيل فعلية."
+  "Matched simulated Launcher UI operations on the same runner; not actual installation or download duration.": "عمليات واجهة محاكاة متطابقة على نفس المشغل؛ ليست مدة تثبيت أو تنزيل فعلية.",
+  "Baseline timing bars · shorter means faster. Simulated operations are not real Windows install or download timings.": "أشرطة زمن خط الأساس؛ الأقصر أسرع. العمليات المحاكاة ليست قياسات تثبيت أو تنزيل فعلية على ويندوز.",
+  "Awaiting benchmark": "بانتظار القياس",
+  "Measured baseline": "خط أساس مقاس",
+  "Native Windows startup": "بدء ويندوز الفعلي",
+  "Native Windows RAM": "ذاكرة ويندوز الفعلية"
 };
 let siteLanguage='en';
 // Owner-approved temporary hold: retain the Arabic implementation but disable public access.
