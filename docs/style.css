@@ -214,3 +214,9 @@ details.changes[open]{padding-bottom:10px}
 
 /* A hidden feature must not occupy space or receive interaction. */
 .languageButton[hidden]{display:none!important}
+
+/* Keep the comparison disclosure glyph centered independently of text line-height. */
+.featureDisclosureSummary .featureDisclosureToggle{display:grid;place-items:center;align-self:center;flex:0 0 28px;line-height:1;padding:0;margin:0;box-sizing:border-box}
+.featureDisclosureSummary .featureDisclosureToggle::before{display:block;line-height:1;margin:0;padding:0}
+.comparisonProductPicker{margin-bottom:16px;max-width:100%}
+.comparisonProductPicker select{min-height:44px;width:100%;font-size:16px}
