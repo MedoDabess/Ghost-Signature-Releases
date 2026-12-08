@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T11:48:07+00:00",
+  "updatedAt": "2026-12-08T11:48:24+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -538,8 +538,8 @@
           {
             "id": "packaging",
             "title": "Signed release readiness",
-            "detail": "Awaiting automated verification of the current source revision.",
-            "status": "development"
+            "detail": "Private signed candidate preparation is tracked separately; official release evidence and draft packaging remain required.",
+            "status": "testing"
           }
         ],
         "changes": {
