@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T11:46:27+00:00",
+  "updatedAt": "2026-12-08T11:46:58+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -55,7 +55,7 @@
               {
                 "id": "runtime",
                 "title": "Native interface smoke test",
-                "detail": "Launch and exercise the interface on Windows.",
+                "detail": "Current Windows startup smoke test has not been verified.",
                 "status": "testing"
               }
             ]
@@ -113,8 +113,8 @@
               {
                 "id": "download",
                 "title": "Download implementation",
-                "detail": "Previously recorded source evidence no longer matches; review required.",
-                "status": "testing"
+                "detail": "Native verified download is called by the installation command.",
+                "status": "complete"
               },
               {
                 "id": "integrity",
@@ -203,7 +203,7 @@
           {
             "id": "windows",
             "title": "Windows build",
-            "detail": "A successful Windows build for the current application revision has not yet been verified.",
+            "detail": "Current Windows build, startup test and artifact upload have not all passed.",
             "status": "testing"
           },
           {
@@ -215,8 +215,8 @@
           {
             "id": "packaging",
             "title": "Signed release readiness",
-            "detail": "Public release package and signing verification pending.",
-            "status": "planned"
+            "detail": "Current signed updater packaging has not passed all required CI steps.",
+            "status": "testing"
           }
         ],
         "changes": {
