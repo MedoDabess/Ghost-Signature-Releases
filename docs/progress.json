@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T12:56:04+00:00",
+  "updatedAt": "2026-12-08T13:12:20+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -31,14 +31,28 @@
       "next": {
         "version": "1.0.3",
         "title": "MD Launcher v1.0.3 development cycle",
-        "summary": "New development cycle. The feature scope is awaiting confirmation; only verified v1.0.3 work earns readiness credit.",
-        "status": "planned",
+        "summary": "Development has started. The initial planning and benchmark foundation are established; feature-specific scope will be added after owner approval.",
+        "status": "development",
         "milestones": [
           {
             "id": "scope",
             "title": "Update scope & planning",
-            "detail": "Define and approve the actual v1.0.3 changes and acceptance criteria.",
-            "status": "planned"
+            "detail": "Version 1.0.3 development kickoff is approved. Detailed feature scope and acceptance criteria remain open.",
+            "status": "development",
+            "checks": [
+              {
+                "id": "kickoff",
+                "title": "Development kickoff",
+                "detail": "Owner authorized the 1.0.3 development cycle.",
+                "status": "complete"
+              },
+              {
+                "id": "feature-scope",
+                "title": "Feature scope and acceptance criteria",
+                "detail": "Await owner instructions for version-specific changes.",
+                "status": "planned"
+              }
+            ]
           },
           {
             "id": "foundation",
@@ -75,8 +89,28 @@
           {
             "id": "security",
             "title": "Security & performance",
-            "detail": "Review failure handling and security; measure startup, memory and responsiveness.",
-            "status": "planned"
+            "detail": "Repeatable performance baseline established; candidate measurements and native Windows performance remain pending.",
+            "status": "development",
+            "checks": [
+              {
+                "id": "benchmark-foundation",
+                "title": "Performance benchmark foundation",
+                "detail": "Published 1.0.2 UI baseline completed with ten measured trials per operation; this is setup for future comparison, not 1.0.3 performance verification.",
+                "status": "complete"
+              },
+              {
+                "id": "candidate-performance",
+                "title": "Candidate performance comparison",
+                "detail": "Run the matched benchmark against the actual 1.0.3 candidate.",
+                "status": "planned"
+              },
+              {
+                "id": "native-performance",
+                "title": "Native Windows performance and security",
+                "detail": "Measure native startup and memory; review failure handling and security for 1.0.3.",
+                "status": "planned"
+              }
+            ]
           },
           {
             "id": "browser",
@@ -128,7 +162,8 @@
         ],
         "notes": [
           "Readiness starts from zero for the new cycle. Prior-version implementation and CI success do not count as v1.0.3 evidence.",
-          "Existing milestone weights are retained provisionally until the update scope is confirmed."
+          "Existing milestone weights are retained provisionally until the update scope is confirmed.",
+          "Kickoff and established benchmark infrastructure are credited as planning and test foundation only. No previous-version feature or build success is counted as 1.0.3 implementation."
         ]
       },
       "history": [],
