@@ -325,6 +325,113 @@
             }
           },
           "evidence": "Source-reviewed against historical application UI and handlers and published release notes; no new native installer test."
+        },
+        {
+          "version": "1.5.2",
+          "kind": "Published release",
+          "features": {
+            "workspace": {
+              "state": "improved",
+              "text": "Animated theme switch, tooltips, shortcuts, resizable properties and focused fullscreen; browser-tested splitter/theme/focus."
+            },
+            "text": {
+              "state": "improved",
+              "text": "Direct alignment, local font selection, underline, strike, spacing, shadow, outline, background, rotation and wrapping width; native font and export fidelity not independently tested."
+            },
+            "objects": {
+              "state": "improved",
+              "text": "Rotation, independent wrapping, snapping/guides, multi-selection, nudge, duplication, geometry feedback and object undo/redo; browser interaction checks cover rotation, wrapping, selection, duplication and history."
+            },
+            "menus": {
+              "state": "available",
+              "text": "File, Edit, View, Settings and Help"
+            },
+            "shapes": {
+              "state": "available",
+              "text": "Filled rectangles and ellipses"
+            },
+            "recent": {
+              "state": "improved",
+              "text": "List and grid views; no image thumbnails"
+            },
+            "brush": {
+              "state": "improved",
+              "text": "Reorganized drawing and shape controls"
+            },
+            "adjustments": {
+              "state": "available",
+              "text": "Brightness, contrast, saturation and filters retained"
+            },
+            "signature": {
+              "state": "available",
+              "text": "Existing signature formats retained; automated sign/verify, historical PNG, legacy and wrong-password checks passed."
+            },
+            "updates": {
+              "state": "available",
+              "text": "Optional signed updater retained; signed installer and update-manifest preparation passed, installed updater runtime not independently retested."
+            },
+            "export": {
+              "state": "available",
+              "text": "PNG and JPEG export retained"
+            },
+            "geometry": {
+              "state": "improved",
+              "text": "Existing geometry tools retained; browser checks cover rotate, undo/redo and image changes."
+            },
+            "embed": {
+              "state": "available",
+              "text": "Custom encrypted text credit, password, preview and signed PNG download"
+            },
+            "verify": {
+              "state": "available",
+              "text": "Verify with original password and recover authenticated text"
+            },
+            "visual": {
+              "state": "available",
+              "text": "Actual hidden PNG glyph mask for supported format; labeled reconstruction for other formats"
+            },
+            "carrier": {
+              "state": "available",
+              "text": "View and save diagnostic map of actual data locations"
+            },
+            "legacy": {
+              "state": "available",
+              "text": "Legacy demo and reconstructed historical packet recovery passed automated browser checks."
+            },
+            "verify-export": {
+              "state": "available",
+              "text": "Copy recovered text; save revealed signature and carrier map as PNG"
+            },
+            "modes": {
+              "state": "available",
+              "text": "Invisible PNG plus experimental JPEG Low/Medium/High; recovery not guaranteed after changes"
+            },
+            "logo": {
+              "state": "available",
+              "text": "PNG visual mask customization: font, size, position and monochrome logo"
+            },
+            "profiles": {
+              "state": "available",
+              "text": "Save, load and delete local credit/style presets; no saved passwords or logo files"
+            },
+            "receipt": {
+              "state": "available",
+              "text": "Save private JSON receipt; send signed image directly to Verify"
+            },
+            "batch": {
+              "state": "available",
+              "text": "Up to 20 files; progress, cancel after current file, ZIP signed outputs"
+            },
+            "lab": {
+              "state": "available",
+              "text": "Test JPEG compression, 50% resize and 80% crop on temporary copies"
+            },
+            "offline": {
+              "state": "available",
+              "text": "Local image processing; optional online update checks only"
+            }
+          },
+          "evidence": "Official 1.5.2 release notes and successful signed-release browser/package workflow; retained feature availability is release-note/source-level evidence, not individual native runtime verification. Native Windows fonts, export fidelity and full installed-app regression remain unverified."
         }
       ],
       "featureDefinitions": [

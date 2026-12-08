@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T05:10:14+00:00",
+  "updatedAt": "2026-12-08T05:18:04Z",
   "methodology": {
     "label": "Release readiness",
-    "description": "Release readiness is calculated from five equally weighted milestones. Only completed milestones count. The percentage is a reviewed snapshot, not a live build estimate. Outstanding release gates are shown separately; publication is confirmed only from an official release."
+    "description": "Release readiness is calculated from the current version's equally weighted milestones. Only completed milestones count. Feature and performance verification are required release gates; official publication is checked independently."
   },
   "products": [
     {
@@ -12,171 +12,229 @@
       "description": "Protect your creative work with hidden image signatures and an offline image editor.",
       "platform": "Windows x64",
       "released": {
-        "version": "1.5.1",
-        "publishedAt": "2026-12-07T17:27:20Z",
-        "url": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v1.5.1",
-        "download": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases/download/v1.5.1/Ghost-Signature-1.5.1-x64-setup.exe"
+        "version": "1.5.2",
+        "publishedAt": "2026-12-08T05:18:04Z",
+        "url": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v1.5.2",
+        "download": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases/download/v1.5.2/Ghost-Signature-1.5.2-x64-setup.exe"
       },
       "next": {
-        "version": "1.5.2",
-        "title": "Editor Experience & Polish",
-        "summary": "Signed release preparation passed. The release is ready for official publication; public availability is checked separately.",
-        "status": "ready",
+        "version": "1.5.3",
+        "title": "Performance & User Experience",
+        "summary": "Development started with preview allocation, image-loading resource cleanup, lazy font discovery and reduced redundant workspace rendering. Further performance, usability and feature work remains planned.",
+        "status": "development",
         "milestones": [
           {
             "id": "scope",
-            "title": "Scope approved",
-            "detail": "The editor improvements have been selected and planned.",
+            "title": "Scope approval",
+            "detail": "Owner approved the performance and user experience roadmap.",
             "status": "complete"
           },
           {
-            "id": "foundation",
-            "title": "Workspace foundation",
-            "detail": "Theme, workspace controls and an initial Windows preview passed automated checks.",
-            "status": "complete"
+            "id": "performance",
+            "title": "Performance optimization",
+            "detail": "Phase 1 implemented; broader performance work and benchmark review remain.",
+            "status": "development"
+          },
+          {
+            "id": "ux",
+            "title": "User experience",
+            "detail": "Navigation, progress, accessibility and existing workflow polish.",
+            "status": "planned"
+          },
+          {
+            "id": "features",
+            "title": "Feature improvements",
+            "detail": "Existing tool refinements and minor new editing tools.",
+            "status": "planned"
+          },
+          {
+            "id": "soft-update",
+            "title": "Soft required updates",
+            "detail": "Non-blocking update notices and safe defer/retry behavior.",
+            "status": "planned"
           },
           {
             "id": "browser",
-            "title": "Editor and compatibility checks",
-            "detail": "Automated verification of the current source revision passed.",
-            "status": "complete"
+            "title": "Browser verification",
+            "detail": "Automated checks for the current source revision.",
+            "status": "testing"
           },
           {
             "id": "windows",
-            "title": "Latest Windows preview",
-            "detail": "Automated verification of the current source revision passed.",
-            "status": "complete"
+            "title": "Windows preview",
+            "detail": "Native tests and preview build for the current source revision.",
+            "status": "testing"
           },
           {
             "id": "approval",
-            "title": "Owner release approval",
-            "detail": "The owner has explicitly requested publication of 1.5.2. This records approval to release, not independent manual Windows test evidence.",
-            "status": "complete"
+            "title": "Owner acceptance",
+            "detail": "Owner preview review and release approval.",
+            "status": "planned"
           },
           {
             "id": "packaging",
             "title": "Signed release readiness",
-            "detail": "Signed release workflow passed, including installer, checksum, updater manifest and draft asset upload. Public availability is checked separately.",
-            "status": "complete"
+            "detail": "Signed release package and verification.",
+            "status": "planned"
           }
         ],
         "changes": {
           "added": [
             {
-              "title": "Animated appearance control",
-              "detail": "A moon/sun switch with remembered light and dark appearance, subtle transitions and reduced-motion support.",
-              "status": "testing"
-            },
-            {
-              "title": "Workspace controls",
-              "detail": "Tooltips and keyboard shortcuts, adjustable properties-panel width and a focused fullscreen editor.",
-              "status": "testing"
-            },
-            {
-              "title": "Advanced typography",
-              "detail": "Direct left, center and right alignment; installed local font enumeration; underline and strikethrough; adjustable line and letter spacing.",
-              "status": "testing"
-            },
-            {
-              "title": "Text effects",
-              "detail": "Configurable shadows, outlines and backgrounds, with controls for color, blur, offset and width as applicable.",
-              "status": "testing"
-            },
-            {
-              "title": "Text geometry",
-              "detail": "Mouse rotation, numeric angle adjustment, and independent wrapping width without changing font size.",
-              "status": "testing"
-            },
-            {
-              "title": "Smart editing",
-              "detail": "Alignment guides, optional snapping, Shift-click selection of multiple text objects, keyboard nudging, duplication and position/dimension feedback.",
-              "status": "testing"
-            },
-            {
-              "title": "Editable-object history",
-              "detail": "Undo and redo for pending text changes, object movement, styling, creation, duplication and deletion.",
+              "title": "Lazy local font discovery",
+              "detail": "Load Windows font families when the text or layers tool is first used.",
               "status": "testing"
             }
           ],
           "changed": [
             {
-              "title": "Text preview and raster export",
-              "detail": "A shared canvas renderer replaces separate visible textarea rendering; pending text remains editable until applied.",
+              "title": "Preview allocation and image resource cleanup",
+              "detail": "Write ImageData directly to the preview; release temporary decode canvas backing after readback.",
               "status": "testing"
             },
             {
-              "title": "Zoom and dragging",
-              "detail": "Zoom updates layout without redundant full-image compositing; pointer updates are coalesced.",
-              "status": "complete"
-            },
-            {
-              "title": "Canvas resource management",
-              "detail": "Drawing buffers are allocated on demand and editor buffers are released on exit or replacement. A comparative browser test passed; this is not a claim about total Windows RAM savings.",
-              "status": "complete"
-            },
-            {
-              "title": "Alignment controls",
-              "detail": "Three direct physical alignment buttons replace the previous Start/Center/End dropdown.",
+              "title": "Workspace rendering",
+              "detail": "Avoid redundant editor compositing during unrelated state refreshes and translate changed UI subtrees rather than repeatedly scanning the workspace.",
               "status": "testing"
             }
           ],
-          "fixed": [
-            {
-              "title": "Redundant image processing",
-              "detail": "Removed duplicate filtered drawing and unnecessary zoom-triggered redraws.",
-              "status": "complete"
-            },
-            {
-              "title": "Retained editor resources",
-              "detail": "Release unneeded canvas backing stores and drop saved-image references when opening a different original.",
-              "status": "complete"
-            }
-          ],
-          "removed": [
-            {
-              "title": "Old text alignment dropdown",
-              "detail": "Replaced with direct Left / Center / Right buttons. Alignment functionality is retained.",
-              "status": "complete"
-            },
-            {
-              "title": "Plain appearance toggle",
-              "detail": "Replaced by the animated sun/moon switch. Light and dark modes remain available.",
-              "status": "complete"
-            }
-          ],
+          "fixed": [],
+          "removed": [],
           "compatibility": [
             {
-              "title": "Existing secret signature formats",
-              "detail": "Historical signed PNG and reconstructed V1.1 packet checks passed, alongside the legacy demo and wrong-password checks. No signature-format migration is introduced.",
-              "status": "complete"
-            },
-            {
-              "title": "Existing workflows",
-              "detail": "Image preparation, signature embedding and verification, batch processing and the signed updater are retained; final desktop regression review remains outstanding.",
+              "title": "Existing signature formats",
+              "detail": "Preserve encrypted signature formats and verification workflows; regression checks are required for each source revision.",
               "status": "testing"
             }
           ]
         },
         "blockers": [
           {
-            "id": "publication",
-            "title": "Official publication",
-            "detail": "Publish the verified signed draft after packaging succeeds. The current public release remains 1.5.1.",
-            "status": "planned",
-            "impact": "Required to make 1.5.2 publicly available"
+            "id": "implementation",
+            "title": "Remaining roadmap work",
+            "detail": "Complete performance, usability, feature and soft update work before release.",
+            "impact": "Required for release readiness",
+            "status": "development"
+          },
+          {
+            "id": "acceptance",
+            "title": "Final acceptance",
+            "detail": "Native preview, owner approval and signed packaging remain pending.",
+            "impact": "Required for public availability",
+            "status": "planned"
           }
         ],
         "notes": [
-          "No core user-facing feature is known to have been removed; the Removed section records replaced interface controls.",
-          "Text objects are editable before Apply; persistent project layers and multi-document editing remain outside this release.",
-          "This public development snapshot is maintained through the official website synchronization workflow; feature status changes are recorded only after review.",
-          "Owner approval to publish is recorded. Native Windows runtime acceptance has not been independently verified; font availability and preview/export fidelity depend on the device.",
-          "Readiness counts six equal-weight milestones, including separate owner approval and signed packaging. Public availability is verified independently against the release channel."
+          "Automated gates track the current source revision; passing a build is not proof that all roadmap features are implemented.",
+          "Manual approvals and reviewed feature changes are recorded with the corresponding source change. Native runtime acceptance remains separate from build verification."
         ]
       },
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
       "changelog": "https://github.com/MedoDabess/Ghost-Signature-Releases/blob/main/CHANGELOG.md",
-      "releases": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases"
+      "releases": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases",
+      "history": [
+        {
+          "version": "1.5.2",
+          "title": "Editor Experience & Polish",
+          "changes": {
+            "added": [
+              {
+                "title": "Animated appearance control",
+                "detail": "A moon/sun switch with remembered light and dark appearance, subtle transitions and reduced-motion support.",
+                "status": "testing"
+              },
+              {
+                "title": "Workspace controls",
+                "detail": "Tooltips and keyboard shortcuts, adjustable properties-panel width and a focused fullscreen editor.",
+                "status": "testing"
+              },
+              {
+                "title": "Advanced typography",
+                "detail": "Direct left, center and right alignment; installed local font enumeration; underline and strikethrough; adjustable line and letter spacing.",
+                "status": "testing"
+              },
+              {
+                "title": "Text effects",
+                "detail": "Configurable shadows, outlines and backgrounds, with controls for color, blur, offset and width as applicable.",
+                "status": "testing"
+              },
+              {
+                "title": "Text geometry",
+                "detail": "Mouse rotation, numeric angle adjustment, and independent wrapping width without changing font size.",
+                "status": "testing"
+              },
+              {
+                "title": "Smart editing",
+                "detail": "Alignment guides, optional snapping, Shift-click selection of multiple text objects, keyboard nudging, duplication and position/dimension feedback.",
+                "status": "testing"
+              },
+              {
+                "title": "Editable-object history",
+                "detail": "Undo and redo for pending text changes, object movement, styling, creation, duplication and deletion.",
+                "status": "testing"
+              }
+            ],
+            "changed": [
+              {
+                "title": "Text preview and raster export",
+                "detail": "A shared canvas renderer replaces separate visible textarea rendering; pending text remains editable until applied.",
+                "status": "testing"
+              },
+              {
+                "title": "Zoom and dragging",
+                "detail": "Zoom updates layout without redundant full-image compositing; pointer updates are coalesced.",
+                "status": "complete"
+              },
+              {
+                "title": "Canvas resource management",
+                "detail": "Drawing buffers are allocated on demand and editor buffers are released on exit or replacement. A comparative browser test passed; this is not a claim about total Windows RAM savings.",
+                "status": "complete"
+              },
+              {
+                "title": "Alignment controls",
+                "detail": "Three direct physical alignment buttons replace the previous Start/Center/End dropdown.",
+                "status": "testing"
+              }
+            ],
+            "fixed": [
+              {
+                "title": "Redundant image processing",
+                "detail": "Removed duplicate filtered drawing and unnecessary zoom-triggered redraws.",
+                "status": "complete"
+              },
+              {
+                "title": "Retained editor resources",
+                "detail": "Release unneeded canvas backing stores and drop saved-image references when opening a different original.",
+                "status": "complete"
+              }
+            ],
+            "removed": [
+              {
+                "title": "Old text alignment dropdown",
+                "detail": "Replaced with direct Left / Center / Right buttons. Alignment functionality is retained.",
+                "status": "complete"
+              },
+              {
+                "title": "Plain appearance toggle",
+                "detail": "Replaced by the animated sun/moon switch. Light and dark modes remain available.",
+                "status": "complete"
+              }
+            ],
+            "compatibility": [
+              {
+                "title": "Existing secret signature formats",
+                "detail": "Historical signed PNG and reconstructed V1.1 packet checks passed, alongside the legacy demo and wrong-password checks. No signature-format migration is introduced.",
+                "status": "complete"
+              },
+              {
+                "title": "Existing workflows",
+                "detail": "Image preparation, signature embedding and verification, batch processing and the signed updater are retained; final desktop regression review remains outstanding.",
+                "status": "testing"
+              }
+            ]
+          }
+        }
+      ]
     }
   ]
 }
