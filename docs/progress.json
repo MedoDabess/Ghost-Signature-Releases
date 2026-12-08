@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T11:48:24+00:00",
+  "updatedAt": "2026-12-08T11:50:50+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -215,8 +215,8 @@
           {
             "id": "packaging",
             "title": "Signed release readiness",
-            "detail": "Current signed updater packaging has not passed all required CI steps.",
-            "status": "testing"
+            "detail": "Signed installer, update manifest, startup test and artifact upload passed for the current revision; public publication is separate.",
+            "status": "complete"
           }
         ],
         "changes": {
