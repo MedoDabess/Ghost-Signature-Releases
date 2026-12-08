@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T07:21:49+00:00",
+  "updatedAt": "2026-12-08T07:29:21+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -139,13 +139,13 @@
           {
             "id": "browser",
             "title": "Browser verification",
-            "detail": "Automated verification of the current source revision passed.",
-            "status": "complete"
+            "detail": "Automated verification of the current source revision is running or queued.",
+            "status": "testing"
           },
           {
             "id": "windows",
             "title": "Windows preview",
-            "detail": "Automated verification of the current source revision is running or queued.",
+            "detail": "The latest verification did not pass. Review and rerun are required.",
             "status": "testing"
           },
           {
@@ -172,6 +172,16 @@
               "title": "In-app and website reporting",
               "detail": "Planned reporting for bugs, feedback and feature requests, with user-reviewed diagnostics and no automatic upload of private images or passwords.",
               "status": "planned"
+            },
+            {
+              "title": "Image Format Changer",
+              "detail": "Convert images locally to JPG, PNG or WebP without changing pixel dimensions; preserve transparency where supported.",
+              "status": "testing"
+            },
+            {
+              "title": "Image Compressor",
+              "detail": "Preview and reduce image file size with quality controls, unchanged dimensions and explicit signature compatibility warnings.",
+              "status": "testing"
             }
           ],
           "changed": [
