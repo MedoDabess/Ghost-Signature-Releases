@@ -1,5 +1,11 @@
 'use strict';
 const ARABIC = {
+  "Report System": "نظام البلاغات والملاحظات",
+  "Planned for Ghost Signature v1.5.3": "مخطط للإصدار 1.5.3 من غوست سيغنتشر",
+  "Report bugs and send feedback directly from the app or website.": "أبلغ عن الأخطاء وأرسل ملاحظاتك مباشرة من البرنامج أو الموقع.",
+  "Not available yet. Never share private signature passwords, sensitive images or secret credits.": "غير متاح بعد. لا تشارك كلمات مرور التوقيع أو الصور الحساسة أو نصوص التوقيعات السرية.",
+  "In-app and website reporting": "الإبلاغ من البرنامج والموقع",
+  "Planned reporting for bugs, feedback and feature requests, with user-reviewed diagnostics and no automatic upload of private images or passwords.": "نظام مخطط للإبلاغ عن الأخطاء وإرسال الملاحظات وطلبات الميزات، مع مراجعة المستخدم لبيانات التشخيص وعدم رفع الصور الخاصة أو كلمات المرور تلقائيًا.",
   "Software Studio": "استوديو البرمجيات",
   "by Medo Daabes": "بواسطة ميدو دعبس",
   "MD": "م د",
