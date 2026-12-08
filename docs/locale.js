@@ -1,5 +1,8 @@
 'use strict';
 const ARABIC = {
+"Updated product branding":"تحديث الهوية البصرية للبرنامج",
+"Use the approved Ghost Signature artwork in the app and Windows icon generator. Native verification is pending.":"استخدام شعار التوقيع الشبح المعتمد داخل البرنامج وفي مولّد أيقونات Windows. التحقق على Windows قيد الانتظار.",
+"Use the approved app-library artwork and matching Ghost Signature artwork in the launcher and Windows icon build. Native verification is pending.":"استخدام شعار مكتبة التشغيل المعتمد وشعار التوقيع الشبح المطابق داخل المشغّل وفي بناء أيقونات Windows. التحقق على Windows قيد الانتظار.",
   "MD Launcher installation prerequisite": "اشتراط تثبيت MD Launcher",
   "Windows setup requires MD Launcher to be installed first. Native verification is pending.": "يتطلب مثبّت Windows تثبيت MD Launcher أولًا. التحقق على Windows قيد الانتظار.",
   "Image Format Changer": "محول صيغ الصور",
