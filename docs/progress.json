@@ -21,71 +21,81 @@
       "id": "md-launcher",
       "name": "MD Launcher",
       "description": "One place to discover, install, update and launch MD software.",
-      "platform": "Windows · Planned",
+      "platform": "Windows x64",
       "released": null,
       "next": {
-        "version": null,
-        "title": "Initial development",
-        "summary": "The launcher is planned as the central platform for MD software. No release version or milestone weights have been approved yet.",
-        "status": "planned",
+        "title": "Launcher foundation & verified downloads",
+        "summary": "The Windows desktop foundation, Ghost Signature release selection and installer download integrity checks are implemented. Native runtime validation, installation and app management remain pending.",
+        "status": "development",
         "milestones": [
           {
             "id": "scope",
             "title": "Scope approval",
-            "detail": "Confirm the initial launcher scope and readiness weights.",
+            "detail": "Core launcher direction is defined; release milestone weights and acceptance criteria await owner review.",
             "status": "planned"
           },
           {
             "id": "foundation",
             "title": "Application interface",
-            "detail": "Implement and verify the launcher shell and navigation.",
-            "status": "planned"
+            "detail": "Desktop shell and navigation are implemented; interactive Windows validation remains pending.",
+            "status": "testing"
           },
           {
             "id": "library",
             "title": "App library and management",
-            "detail": "Verify the installed app library and launch controls.",
-            "status": "planned"
+            "detail": "Ghost Signature release listing is connected; installed-version detection and launching local apps remain pending.",
+            "status": "development"
           },
           {
             "id": "downloads",
             "title": "Download and update system",
-            "detail": "Verify trusted downloads, integrity checks and safe updates.",
-            "status": "planned"
+            "detail": "Selected installers are downloaded with size and SHA-256 integrity checks; end-to-end verification and installation remain pending.",
+            "status": "testing"
           },
           {
             "id": "security",
             "title": "Security and performance",
-            "detail": "Validate security, resource use and failure recovery.",
-            "status": "planned"
+            "detail": "Download safeguards are implemented; security, failure recovery and performance validation remain pending.",
+            "status": "testing"
           },
           {
             "id": "browser",
             "title": "Automated verification",
-            "detail": "Run automated tests for supported workflows.",
-            "status": "planned"
+            "detail": "Desktop JavaScript syntax checks are included in CI; comprehensive workflow tests remain pending.",
+            "status": "testing"
           },
           {
             "id": "windows",
             "title": "Windows build",
-            "detail": "Build and verify the Windows installer.",
-            "status": "planned"
+            "detail": "Windows installer build and artifact upload passed in GitHub Actions for the current application revision. Native runtime testing remains pending.",
+            "status": "complete"
           },
           {
             "id": "approval",
             "title": "Final acceptance",
-            "detail": "Complete owner review and release approval.",
+            "detail": "Owner and native Windows runtime review pending.",
             "status": "planned"
           },
           {
             "id": "packaging",
             "title": "Signed release readiness",
-            "detail": "Verify the official release package.",
+            "detail": "Public release package and signing verification pending.",
             "status": "planned"
           }
         ],
         "changes": {
-          "added": [],
+          "added": [
+            {
+              "title": "Windows desktop launcher foundation",
+              "detail": "Tauri desktop shell and Windows installer build.",
+              "status": "testing"
+            },
+            {
+              "title": "Ghost Signature release connection",
+              "detail": "Select releases and download the selected installer with integrity checks.",
+              "status": "testing"
+            }
+          ],
           "changed": [],
           "fixed": [],
           "removed": [],
@@ -93,25 +103,37 @@
         },
         "blockers": [
           {
-            "id": "scope",
-            "title": "Confirm release scope and milestone weights",
-            "detail": "Readiness will be calculated only after the scope and weighting are approved and evidence is recorded.",
-            "impact": "Required for verified percentage",
-            "status": "planned"
+            "id": "runtime",
+            "title": "Native runtime and installer validation",
+            "detail": "Installation, installed-version detection, app launching and runtime download verification are not yet verified.",
+            "impact": "Required before public release",
+            "status": "testing"
           },
           {
             "id": "release",
-            "title": "Verify Windows installer",
-            "detail": "No public installer is available yet.",
-            "impact": "Required before downloads are enabled",
+            "title": "Official release",
+            "detail": "No official public installer release has been recorded.",
+            "impact": "Public download remains disabled",
             "status": "planned"
           }
         ],
         "notes": [
-          "No numerical readiness percentage is claimed until milestone weights are approved."
-        ]
+          "Launcher milestone weights are provisional pending owner approval. A successful Windows build is not a native runtime test or an official release."
+        ],
+        "version": "1.0.1"
       },
-      "history": []
+      "history": [],
+      "weights": {
+        "scope": 5,
+        "foundation": 15,
+        "library": 20,
+        "downloads": 20,
+        "security": 15,
+        "browser": 15,
+        "windows": 3,
+        "approval": 4,
+        "packaging": 3
+      }
     },
     {
       "id": "ghost-signature",
