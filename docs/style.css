@@ -46,3 +46,15 @@ html.light{--roadmap-track:#e1e7f2;--roadmap-node:#f2f5fb;--roadmap-connector:#a
 .srProgress{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:630px){.readinessHero{padding:15px;margin-top:17px;border-radius:16px}.readinessTop .percentValue{font-size:clamp(62px,15vw,90px)}.readinessStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.readinessStat{padding:12px}.latestMilestone{grid-column:1/-1}.readinessDiagram{margin-top:14px}.roadmapLegend{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.legendItem{padding:8px 5px}.milestoneDetail{padding:12px}.readinessFoot{font-size:10px}.readinessKicker{font-size:10px}}
 @media(prefers-reduced-motion:no-preference){.roadmapFill{animation:roadmapAppear .55s ease-out}@keyframes roadmapAppear{from{opacity:.35}to{opacity:1}}}
+
+/* Keep detailed release notes collapsed until the visitor opens them. */
+details.changes{margin:20px 0 12px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.changesSummary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;padding:16px 0}
+.changesSummary::-webkit-details-marker{display:none}
+.changesLabel{display:flex;flex-direction:column;gap:3px;min-width:0}
+.changesLabel strong{font-size:16px}
+.changesToggle{flex:none;display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--line);border-radius:8px;color:var(--accent);font-size:18px}
+.changesToggle::before{content:'+'}details.changes[open] .changesToggle::before{content:'−'}
+details.changes[open]{padding-bottom:10px}
+.changesSummary:hover .changesToggle{background:var(--panel2)}
+.changesSummary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:5px}

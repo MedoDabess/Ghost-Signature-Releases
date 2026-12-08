@@ -13,6 +13,13 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   assert.equal(await page.locator('.roadmapNode').count(),p.next.milestones.length);assert.equal(await page.locator('.node-complete').count(),p.next.milestones.filter(x=>x.status==='complete').length);
   const w=await page.locator('.roadmapFill').getAttribute('width');if(expected>0)assert(Math.abs(Number(w)-648*expected/100)<.01);
   assert.equal(await page.locator('.blockerItem').count(),p.next.blockers.length);assert.equal(await page.locator('.changeGroup').count(),5);
+  const notes=page.locator('details.changes');assert.equal(await notes.evaluate(x=>x.open),false);assert.equal(await page.locator('.changeGroup[open]').count(),0);assert.equal(await page.locator('.changeGroup').first().isVisible(),false);
+  await notes.locator(':scope > summary').click();assert.equal(await notes.evaluate(x=>x.open),true);assert.equal(await page.locator('.changeGroup[open]').count(),0);
+  const first=page.locator('.changeGroup').first();await first.locator('summary').click();assert.equal(await first.evaluate(x=>x.open),true);assert.equal(await first.locator('.changeItem').first().isVisible(),true);
+  await first.locator('summary').click();await notes.locator(':scope > summary').click();assert.equal(await notes.evaluate(x=>x.open),false);
+  await notes.screenshot({path:'progress-notes-'+viewport.width+'-dark.png'});
+  await page.reload();await page.locator('.readinessHero').waitFor();assert.equal(await notes.evaluate(x=>x.open),false);assert.equal(await page.locator('.changeGroup[open]').count(),0);
+
   await page.locator('.legendItem').first().click();assert.equal(await page.locator('.milestoneDetailHeading strong').textContent(),p.next.milestones[0].title);assert.equal(await page.locator('.legendItem').first().getAttribute('aria-pressed'),'true');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow');
   await page.locator('.readinessHero').screenshot({path:'progress-'+viewport.width+'-dark.png'});
