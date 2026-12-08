@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T05:03:29+00:00",
+  "updatedAt": "2026-12-08T05:10:14+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness is calculated from five equally weighted milestones. Only completed milestones count. The percentage is a reviewed snapshot, not a live build estimate. Outstanding release gates are shown separately; publication is confirmed only from an official release."
@@ -20,8 +20,8 @@
       "next": {
         "version": "1.5.2",
         "title": "Editor Experience & Polish",
-        "summary": "Owner approval received. Final release browser and historical compatibility checks passed. The signed Windows installer and update manifest are being prepared; the release is not yet public.",
-        "status": "testing",
+        "summary": "Signed release preparation passed. The release is ready for official publication; public availability is checked separately.",
+        "status": "ready",
         "milestones": [
           {
             "id": "scope",
@@ -56,8 +56,8 @@
           {
             "id": "packaging",
             "title": "Signed release readiness",
-            "detail": "Automated verification of the current source revision is running or queued.",
-            "status": "testing"
+            "detail": "Signed release workflow passed, including installer, checksum, updater manifest and draft asset upload. Public availability is checked separately.",
+            "status": "complete"
           }
         ],
         "changes": {
@@ -158,13 +158,6 @@
           ]
         },
         "blockers": [
-          {
-            "id": "release",
-            "title": "Signed release packaging and publication",
-            "detail": "Prepare and validate the signed installer, checksum and update manifest. Publish only the verified draft.",
-            "status": "development",
-            "impact": "Required for public availability"
-          },
           {
             "id": "publication",
             "title": "Official publication",
