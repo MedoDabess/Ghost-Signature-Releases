@@ -211,3 +211,6 @@ details.changes[open]{padding-bottom:10px}
 [dir=rtl] .roadmapGlyph{transform-box:fill-box;transform-origin:center;transform:scaleX(-1)}
 @media(max-width:860px){.headerControls{grid-column:2;grid-row:1;gap:4px}.headerControls .switch{width:84px}.languageButton{padding:6px 8px}}
 @media(max-width:380px){.headerControls{gap:2px}.languageButton{font-size:12px;padding:6px}.brand{font-size:12px;white-space:normal}.headerControls .switch{width:76px}.headerControls .themeTrack{width:74px}.headerControls .themeTrack::before{width:31px}.headerControls .switch[aria-checked=true] .themeTrack::before{transform:translateX(35px)}}
+
+/* A hidden feature must not occupy space or receive interaction. */
+.languageButton[hidden]{display:none!important}

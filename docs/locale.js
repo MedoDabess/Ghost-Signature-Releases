@@ -342,7 +342,10 @@ const ARABIC = {
   "Awaiting approved milestone weights": "في انتظار اعتماد أوزان المراحل",
   "Verified weighted milestones and subchecks": "مراحل موزونة ومهام فرعية تم التحقق منها"
 };
-let siteLanguage='en';try{siteLanguage=localStorage.getItem('md-studio-language')==='ar'?'ar':'en';}catch(_){}
+let siteLanguage='en';
+// Owner-approved temporary hold: retain the Arabic implementation but disable public access.
+const ARABIC_PUBLIC_ENABLED = false;
+if(ARABIC_PUBLIC_ENABLED){try{siteLanguage=localStorage.getItem('md-studio-language')==='ar'?'ar':'en';}catch(_){}}
 const isArabic=siteLanguage==='ar';
 function t(value){
  if(!isArabic||typeof value!=='string'||!value)return value;
@@ -379,7 +382,7 @@ function localizeStatic(){
   while((node=walker.nextNode())){if(node.parentElement.closest('script,style,svg,#language'))continue;if(node.nodeValue.trim())node.nodeValue=t(node.nodeValue);}
   for(const x of document.querySelectorAll('[aria-label]'))x.setAttribute('aria-label',t(x.getAttribute('aria-label')));
  }
- const button=document.getElementById('language');button.textContent=isArabic?'English':'العربية';button.lang=isArabic?'en':'ar';
+ const button=document.getElementById('language');button.hidden=!ARABIC_PUBLIC_ENABLED;button.textContent=isArabic?'English':'العربية';button.lang=isArabic?'en':'ar';
  button.setAttribute('aria-label',isArabic?'التبديل إلى الإنجليزية':'Switch to Arabic');
- button.onclick=()=>{try{localStorage.setItem('md-studio-language',isArabic?'en':'ar');}catch(_){}location.reload();};
+ button.onclick=()=>{if(!ARABIC_PUBLIC_ENABLED)return;try{localStorage.setItem('md-studio-language',isArabic?'en':'ar');}catch(_){}location.reload();};
 }

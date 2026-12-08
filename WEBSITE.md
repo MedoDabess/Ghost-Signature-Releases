@@ -57,3 +57,6 @@ Display one decimal place. Approved weights are stored in docs/progress.json: sc
 
 ## Arabic language
 The language selector switches the entire site to reviewed Arabic (التوقيع الشبح) and RTL, with local persistence. The official filenames, URLs and version IDs remain unchanged. Maintain the English-to-Arabic dictionary in docs/locale.js for every new public data string, comparison record, milestone, error and note. CI rejects missing translations in the current data; an untranslated future live-feed item is explicitly labeled as pending translation, never silently presented as verified Arabic. External GitHub pages are outside the website localization. Language changes reload the page; theme preference is retained.
+
+### Temporary public hold
+At the owner's request, Arabic is hidden from the public website until further development. `ARABIC_PUBLIC_ENABLED` in `docs/locale.js` is false; saved Arabic preferences are ignored while disabled, but retained. The language button is hidden, not deleted. The English site, theme switch and live progress remain active. Browser tests verify the public hold and exercise the retained Arabic implementation using isolated test-only script interception. To restore public Arabic after owner approval, enable the flag and verify both languages again.

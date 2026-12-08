@@ -94,12 +94,35 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
  }finally{await safari.close();}
  console.log('PASS WebKit mobile expanded release notes, readable text, non-overlapping status labels and both themes');
 
- // Arabic is a complete site mode, not a partial label translation.
+ // Public Arabic feature is temporarily hidden, even for a previously saved Arabic preference.
+ for(const engine of [chromium,webkit]){
+  const publicBrowser=await engine.launch({headless:true});
+  try{for(const width of [390,1280]){
+   const q=await publicBrowser.newPage({viewport:{width,height:844}});
+   await q.addInitScript(()=>localStorage.setItem('md-studio-language','ar'));
+   await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));
+   await q.goto(url);await q.locator('.readinessHero').waitFor();
+   assert.equal(await q.locator('#language').count(),1);
+   assert.equal(await q.locator('#language').isVisible(),false);
+   assert.equal(await q.locator('html').getAttribute('lang'),'en');
+   assert.equal(await q.locator('html').getAttribute('dir'),'ltr');
+   assert.equal(await q.locator('.product h3').first().textContent(),'Ghost Signature');
+   await q.locator('#theme').click();assert(await q.locator('html').evaluate(e=>e.classList.contains('light')));
+   await q.reload();await q.locator('.readinessHero').waitFor();
+   assert.equal(await q.locator('#language').isVisible(),false);
+   assert.equal(await q.locator('html').getAttribute('lang'),'en');
+   await q.close();
+  }}finally{await publicBrowser.close();}
+ }
+ console.log('PASS public Arabic disabled, stale preference ignored, theme remains functional');
+ // Exercise the retained Arabic implementation only in isolated test pages.
+
  for(const engine of [chromium,webkit]){
   const arBrowser=await engine.launch({headless:true});
   try{for(const width of [390,1280]){
    const q=await arBrowser.newPage({viewport:{width,height:844}});
    await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));
+   await q.route('**/locale.js?*',r=>r.fulfill({contentType:'application/javascript',body:fs.readFileSync('docs/locale.js','utf8').replace('const ARABIC_PUBLIC_ENABLED = false;','const ARABIC_PUBLIC_ENABLED = true;')}));
    await q.goto(url);await q.locator('.readinessHero').waitFor();
    await q.locator('#language').click();await q.locator('.readinessHero').waitFor();await q.locator('.comparisonCard').waitFor();
    assert.equal(await q.locator('html').getAttribute('lang'),'ar');assert.equal(await q.locator('html').getAttribute('dir'),'rtl');
