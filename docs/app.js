@@ -81,6 +81,8 @@ function renderReadiness(p,milestones,percent,weights){
 }
 
 let progressProduct='md-launcher';
+function pendingCycle(v){return {version:v,title:'Not started',summary:'Development has not started. No changes or milestones have been announced.',status:'planned',milestones:[],changes:{added:[],changed:[],fixed:[],removed:[],compatibility:[]},blockers:[],notes:[]};}
+function isEmptyCycle(n){return n?.status==='planned'&&Array.isArray(n.milestones)&&!n.milestones.length&&Object.values(n.changes||{}).every(x=>Array.isArray(x)&&!x.length)&&!n.blockers?.length&&!n.notes?.length;}
 function progressPanel(p,percent){
  const group=el('section','progressProductPanel');group.dataset.productId=p.id;group.dataset.version=p.next?.version||p.released?.version||'';group.hidden=p.id!==progressProduct;
  group.append(el('p','subtle',p.next?(p.next.version?'v'+p.next.version+' · ':'')+p.next.title:'Development status'));
@@ -115,6 +117,7 @@ const products=[...m.products].sort((a,b)=>Number(b.id==='md-launcher')-Number(a
 for(const p of products){if(p.released&&!version.test(p.released.version))throw Error('Invalid release version');const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');const img=el('img','productLogo');img.src=p.id==='md-launcher'?'icons/launcher.png':'icons/ghost-signature.png';img.alt='';img.width=52;img.height=52;mark.append(img);row.append(mark,el('span','tag',p.released?'v'+p.released.version+' · Released':'Coming soon'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+(p.id==='ghost-signature'?' · Local processing':'')));const actions=el('div','actions');if(p.released)actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));else{const pending=el('button','btn','Download — coming soon');pending.disabled=true;pending.type='button';actions.append(pending);}card.append(actions);$('productList').append(card);
 const resources=[['User guide','Installation, tools and troubleshooting.',p.guide],['Changelog','Published features and improvements.',p.changelog],['All releases','Official version history and downloads.',p.releases]];for(const [title,desc,url] of resources){if(!url)continue;const a=link('',url,'resource');a.append(el('strong','',p.name+' · '+title),el('p','',desc));$('resourceList').append(a);}
 if(!p.next){const idle=progressPanel(p,null);idle.append(el('p','subtle',p.released?'The latest version is published. The next development cycle has not been announced.':'Development roadmap has not been announced.'));renderHistory(p,idle);continue;}if(p.next.version!=null&&!version.test(p.next.version))throw Error('Invalid target version');
+if(isEmptyCycle(p.next)){const c=progressPanel(p,0),wrap=el('div','readinessHero emptyCycle'),top=el('div','readinessTop'),value=el('div','percentage');value.append(el('strong','percentValue','0.0%'),el('span','subtle','Not started'));top.append(value,el('span','readinessState','Planned'));wrap.append(el('div','readinessKicker','OVERALL RELEASE READINESS'),top);const bar=el('progress','emptyCycleBar');bar.max=100;bar.value=0;bar.setAttribute('aria-label',t('Release readiness'));wrap.append(bar,el('p','subtle',p.next.summary));c.append(wrap);renderHistory(p,c);continue;}
 const milestones=p.next.milestones||[],weights=p.id==='ghost-signature'?m.methodology.weights:p.weights,percent=readinessPercent(milestones,weights);
 const c=progressPanel(p,percent);
 if(p.next.summary)c.append(el('p','updateSummary',p.next.summary));
@@ -199,10 +202,11 @@ async function refreshOfficialRelease(m){
       const names=p.id==='md-launcher'?['MD.Launcher_'+v+'_x64-setup.exe','MD Launcher_'+v+'_x64-setup.exe','MD-Launcher-'+v+'-x64-setup.exe','MD-Launcher_'+v+'_x64-setup.exe']:['Ghost-Signature-'+v+'-x64-setup.exe'];
       const asset=assets.find(x=>names.includes(x.name));
       if(!asset)throw Error('Official installer not found');
-      if(p.id==='md-launcher'&&(!assets.some(x=>x.name===asset.name+'.sig')||!assets.some(x=>x.name==='latest.json')))throw Error('Signed update assets not found');
+      if((p.id==='md-launcher'||(p.id==='ghost-signature'&&v==='1.5.3'))&&(!assets.some(x=>x.name===asset.name+'.sig')||!assets.some(x=>x.name==='latest.json')||(p.id==='ghost-signature'&&!assets.some(x=>x.name==='SHA256SUMS.txt'))))throw Error('Signed update assets not found');
       const current={version:v,publishedAt:latest.published_at,url:safeLink(latest.html_url),download:safeLink(asset.browser_download_url)};
       p.released=current;
       if(p.next?.version&&cmp(p.next.version,v)<=0){p.history=p.history||[];if(!p.history.some(x=>x.version===p.next.version))p.history.push({version:p.next.version,title:p.next.title,changes:p.next.changes});p.next=null;}
+      if(p.id==='ghost-signature'&&v==='1.5.3'&&!p.next)p.next=pendingCycle('1.5.4');
       return true;
     }catch(_){return false;}
   }));
