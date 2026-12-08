@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T09:56:47+00:00",
+  "updatedAt": "2026-12-08T09:59:16+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -273,7 +273,7 @@
       "next": {
         "version": "1.5.3",
         "title": "Performance & User Experience",
-        "summary": "Development started with preview allocation, image-loading resource cleanup, lazy font discovery and reduced redundant workspace rendering. Further performance, usability and feature work remains planned.",
+        "summary": "Development includes performance optimizations, creative image tools and soft update workflows. Each implementation and functional test is tracked independently; native verification and release acceptance remain separate.",
         "status": "development",
         "milestones": [
           {
@@ -291,32 +291,56 @@
               {
                 "id": "preview",
                 "title": "Preview allocation and pixel fidelity",
-                "detail": "Phase 1 Chromium regression passed: exact preview pixels, zero extra preview allocations/draws and reset releases preview backing.",
-                "status": "complete"
+                "detail": "Verify exact preview pixels and released preview buffers in Chromium.",
+                "status": "testing"
               },
               {
                 "id": "render",
                 "title": "Redundant rendering and translation",
-                "detail": "Phase 1 Chromium regression passed: ten state refreshes caused zero redundant draws; dynamic Arabic/English translation remained functional.",
-                "status": "complete"
+                "detail": "Verify redundant canvas draws are eliminated and dynamic translations still work.",
+                "status": "testing"
               },
               {
-                "id": "fonts",
-                "title": "Lazy font discovery",
-                "detail": "Implemented; installed Windows font enumeration and first-use behavior require verification.",
+                "id": "fonts-source",
+                "title": "Lazy font discovery implementation",
+                "detail": "Review deferred font discovery when text or layers tools open.",
+                "status": "testing"
+              },
+              {
+                "id": "fonts-native",
+                "title": "Windows font discovery and first use",
+                "detail": "Verify installed Windows fonts, first-use latency and failure handling.",
+                "status": "testing"
+              },
+              {
+                "id": "signature-opt",
+                "title": "Signature processing optimization",
+                "detail": "Verify session reuse, responsive bit processing and signature/pixel parity.",
+                "status": "testing"
+              },
+              {
+                "id": "benchmark-browser",
+                "title": "Matched browser benchmark",
+                "detail": "Run the matched baseline and candidate benchmark with parity checks; not native Windows performance.",
+                "status": "testing"
+              },
+              {
+                "id": "benchmark-review",
+                "title": "Benchmark result acceptance",
+                "detail": "Review measured timings and regressions against the previous stable release.",
+                "status": "testing"
+              },
+              {
+                "id": "benchmark-native",
+                "title": "Native performance and memory",
+                "detail": "Measure Windows startup, memory and representative workloads.",
                 "status": "testing"
               },
               {
                 "id": "remaining",
-                "title": "Remaining performance optimizations",
-                "detail": "Review and implement remaining approved performance work.",
+                "title": "Remaining approved performance work",
+                "detail": "Review and implement remaining performance optimizations.",
                 "status": "development"
-              },
-              {
-                "id": "benchmark",
-                "title": "Full matched performance benchmark",
-                "detail": "Measure the candidate against the previous stable release, review regressions and native resource behavior.",
-                "status": "testing"
               }
             ]
           },
@@ -328,21 +352,39 @@
             "checks": [
               {
                 "id": "navigation",
-                "title": "Navigation and workflow polish",
-                "detail": "Verify agreed navigation and workflow changes.",
-                "status": "development"
+                "title": "Navigation and editor workflow",
+                "detail": "Verify home, creative tools and editor navigation in Chromium.",
+                "status": "testing"
               },
               {
-                "id": "accessibility",
-                "title": "Accessibility",
-                "detail": "Verify agreed keyboard, visual and accessibility improvements.",
+                "id": "keyboard",
+                "title": "Keyboard and focus controls",
+                "detail": "Verify editor shortcuts, splitter keyboard control and focus exit in Chromium.",
                 "status": "testing"
               },
               {
                 "id": "feedback",
-                "title": "Progress and feedback",
-                "detail": "Verify agreed progress indicators and user feedback.",
-                "status": "development"
+                "title": "Feedback and error handling",
+                "detail": "Verify visible cancellation, failed save and dirty-work feedback.",
+                "status": "testing"
+              },
+              {
+                "id": "zoom",
+                "title": "Preview zoom and fit",
+                "detail": "Verify actual-size, fit and synchronized preview controls.",
+                "status": "testing"
+              },
+              {
+                "id": "accessibility",
+                "title": "Full accessibility review",
+                "detail": "Review keyboard coverage, screen reader behavior and native Windows UI.",
+                "status": "testing"
+              },
+              {
+                "id": "native-ux",
+                "title": "Native user experience acceptance",
+                "detail": "Verify real Windows dialogs, navigation and workflow behavior.",
+                "status": "testing"
               }
             ]
           },
@@ -350,7 +392,57 @@
             "id": "features",
             "title": "Feature improvements",
             "detail": "Existing tool refinements and minor new editing tools.",
-            "status": "development"
+            "status": "development",
+            "checks": [
+              {
+                "id": "format-source",
+                "title": "Format Changer implementation",
+                "detail": "Review local PNG, JPEG and WebP encoding and dimension checks.",
+                "status": "testing"
+              },
+              {
+                "id": "format-test",
+                "title": "Format Changer browser verification",
+                "detail": "Verify three output formats, dimensions and transparency on a synthetic fixture.",
+                "status": "testing"
+              },
+              {
+                "id": "compress-source",
+                "title": "Image Compressor implementation",
+                "detail": "Review quality controls, size reduction feedback and save guards.",
+                "status": "testing"
+              },
+              {
+                "id": "compress-test",
+                "title": "Image Compressor browser verification",
+                "detail": "Verify compression, output invalidation and invalid-image handling.",
+                "status": "testing"
+              },
+              {
+                "id": "creative-save",
+                "title": "Creative tools export and save handling",
+                "detail": "Verify exported bytes and mock native save cancellation and failure.",
+                "status": "testing"
+              },
+              {
+                "id": "creative-native",
+                "title": "Native creative tools and real-image acceptance",
+                "detail": "Verify Windows saves, representative real images, memory and signature compatibility warnings.",
+                "status": "testing"
+              },
+              {
+                "id": "reporting",
+                "title": "In-app and website reporting",
+                "detail": "Implement and verify user-reviewed diagnostic reporting.",
+                "status": "planned"
+              },
+              {
+                "id": "signature-compat",
+                "title": "Signature regression verification",
+                "detail": "Verify existing signature modes, wrong-password and integrity behavior using the core regression suite.",
+                "status": "testing"
+              }
+            ]
           },
           {
             "id": "soft-update",
@@ -359,21 +451,33 @@
             "status": "development",
             "checks": [
               {
+                "id": "notice-source",
+                "title": "Update notice and defer implementation",
+                "detail": "Review non-blocking notice, reminder scheduling and update dismissal.",
+                "status": "testing"
+              },
+              {
                 "id": "notice",
-                "title": "Update notice",
-                "detail": "Verify non-blocking update notice.",
+                "title": "Non-blocking update notice",
+                "detail": "Verify a mocked updater announces without automatically installing.",
                 "status": "testing"
               },
               {
                 "id": "defer",
-                "title": "Defer and retry",
-                "detail": "Verify safe defer and retry behavior.",
+                "title": "Defer and retry behavior",
+                "detail": "Verify dismissal, later versions and retry behavior with mocked updater.",
                 "status": "testing"
               },
               {
                 "id": "safety",
-                "title": "Update compatibility",
-                "detail": "Verify signed update compatibility and safe error handling.",
+                "title": "Unsaved work and update confirmation",
+                "detail": "Verify mocked update guards, confirmation and failure handling.",
+                "status": "testing"
+              },
+              {
+                "id": "native-update",
+                "title": "Native signed update validation",
+                "detail": "Verify signature enforcement, real installer execution and update recovery on Windows.",
                 "status": "testing"
               }
             ]
@@ -475,7 +579,7 @@
           "Automated gates track the current source revision; passing a build is not proof that all roadmap features are implemented.",
           "Manual approvals and reviewed feature changes are recorded with the corresponding source change. Native runtime acceptance remains separate from build verification.",
           "From 1.5.3 onward, feature regression, matched performance measurements and native Windows acceptance are mandatory; packaging cannot substitute for evidence.",
-          "Fractional readiness uses verified subchecks within each weighted milestone, with a separate final acceptance share. Phase 1 browser checks passed on the same frontend files; full native and release verification remain pending."
+          "Readiness uses the approved milestone weights. Individual implementation and test subchecks are credited only when reviewed source evidence or a successful matching verification step is present. Native acceptance remains independent."
         ]
       },
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
