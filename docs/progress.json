@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T12:33:26+00:00",
+  "updatedAt": "2026-12-08T12:36:22+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -277,8 +277,8 @@
               {
                 "id": "format-source",
                 "title": "Format Changer implementation",
-                "detail": "Review local PNG, JPEG and WebP encoding and dimension checks.",
-                "status": "complete"
+                "detail": "Reviewed source evidence no longer matches; implementation review is required.",
+                "status": "testing"
               },
               {
                 "id": "format-test",
@@ -289,8 +289,8 @@
               {
                 "id": "compress-source",
                 "title": "Image Compressor implementation",
-                "detail": "Review target size validation, original format preservation, actual output size and save guards.",
-                "status": "complete"
+                "detail": "Reviewed source evidence no longer matches; implementation review is required.",
+                "status": "testing"
               },
               {
                 "id": "compress-test",
@@ -319,8 +319,8 @@
               {
                 "id": "signature-compat",
                 "title": "Signature regression verification",
-                "detail": "Verify existing signature modes, wrong-password and integrity behavior using the core regression suite.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               }
             ]
           },
@@ -333,8 +333,8 @@
               {
                 "id": "notice-source",
                 "title": "Update notice and defer implementation",
-                "detail": "Review non-blocking notice, reminder scheduling and update dismissal.",
-                "status": "complete"
+                "detail": "Reviewed source evidence no longer matches; implementation review is required.",
+                "status": "testing"
               },
               {
                 "id": "notice",
