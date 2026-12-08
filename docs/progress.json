@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T12:12:09+00:00",
+  "updatedAt": "2026-12-08T12:13:12+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -533,7 +533,7 @@
             "id": "approval",
             "title": "Owner acceptance",
             "detail": "Owner preview review and release approval.",
-            "status": "planned"
+            "status": "testing"
           },
           {
             "id": "packaging",
@@ -615,7 +615,7 @@
             "id": "acceptance",
             "title": "Final acceptance",
             "detail": "Native preview, owner approval and signed packaging remain pending.",
-            "status": "planned",
+            "status": "testing",
             "impact": "Required for public availability"
           },
           {
