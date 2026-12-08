@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T07:41:22+00:00",
+  "updatedAt": "2026-12-08T07:58:59+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -82,13 +82,13 @@
             "id": "ux",
             "title": "User experience",
             "detail": "Navigation, progress, accessibility and existing workflow polish.",
-            "status": "planned",
+            "status": "development",
             "checks": [
               {
                 "id": "navigation",
                 "title": "Navigation and workflow polish",
                 "detail": "Verify agreed navigation and workflow changes.",
-                "status": "planned"
+                "status": "development"
               },
               {
                 "id": "accessibility",
@@ -100,7 +100,7 @@
                 "id": "feedback",
                 "title": "Progress and feedback",
                 "detail": "Verify agreed progress indicators and user feedback.",
-                "status": "planned"
+                "status": "development"
               }
             ]
           },
@@ -114,19 +114,19 @@
             "id": "soft-update",
             "title": "Soft required updates",
             "detail": "Non-blocking update notices and safe defer/retry behavior.",
-            "status": "planned",
+            "status": "development",
             "checks": [
               {
                 "id": "notice",
                 "title": "Update notice",
                 "detail": "Verify non-blocking update notice.",
-                "status": "planned"
+                "status": "testing"
               },
               {
                 "id": "defer",
                 "title": "Defer and retry",
                 "detail": "Verify safe defer and retry behavior.",
-                "status": "planned"
+                "status": "testing"
               },
               {
                 "id": "safety",
@@ -139,8 +139,8 @@
           {
             "id": "browser",
             "title": "Browser verification",
-            "detail": "Automated verification of the current source revision passed.",
-            "status": "complete"
+            "detail": "Automated verification of the current source revision is running or queued.",
+            "status": "testing"
           },
           {
             "id": "windows",
