@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-08",
+  "methodology": {
+    "label": "Release readiness",
+    "description": "Five equally weighted, evidence-based milestones. Only completed milestones count. Implementation work and test passes do not imply publication. Progress is a reviewed snapshot, not a live build estimate."
+  },
+  "products": [
+    {
+      "id": "ghost-signature",
+      "name": "Ghost Signature",
+      "description": "Protect your creative work with hidden image signatures and an offline image editor.",
+      "platform": "Windows x64",
+      "released": {
+        "version": "1.5.1",
+        "publishedAt": "2026-12-07T17:27:20Z",
+        "url": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v1.5.1",
+        "download": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases/download/v1.5.1/Ghost-Signature-1.5.1-x64-setup.exe"
+      },
+      "next": {
+        "version": "1.5.2",
+        "title": "Editor Experience & Polish",
+        "milestones": [
+          {
+            "id": "scope",
+            "title": "Scope approved",
+            "detail": "The editor improvements have been selected and planned.",
+            "status": "complete"
+          },
+          {
+            "id": "foundation",
+            "title": "Workspace foundation",
+            "detail": "Theme, workspace controls and an initial Windows preview passed automated checks.",
+            "status": "complete"
+          },
+          {
+            "id": "browser",
+            "title": "Editor and compatibility checks",
+            "detail": "Latest browser interaction, comparison and historical signature tests passed.",
+            "status": "complete"
+          },
+          {
+            "id": "windows",
+            "title": "Latest Windows preview",
+            "detail": "Native build and installer verification are in progress.",
+            "status": "testing"
+          },
+          {
+            "id": "review",
+            "title": "Final acceptance",
+            "detail": "Desktop testing, owner review and release approval are still required.",
+            "status": "planned"
+          }
+        ]
+      },
+      "features": [
+        {
+          "title": "Interface & workspace",
+          "detail": "Theme switch, shortcuts, adjustable properties panel and focused editing.",
+          "status": "testing"
+        },
+        {
+          "title": "Advanced typography",
+          "detail": "Text styling, local fonts, rotation and wrapping.",
+          "status": "testing"
+        },
+        {
+          "title": "Smart editing",
+          "detail": "Selection, duplication, guides and snapping.",
+          "status": "testing"
+        },
+        {
+          "title": "Performance & compatibility",
+          "detail": "Editor resource use, undo/redo and existing signature recovery.",
+          "status": "testing"
+        }
+      ],
+      "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
+      "changelog": "https://github.com/MedoDabess/Ghost-Signature-Releases/blob/main/CHANGELOG.md",
+      "releases": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases"
+    }
+  ]
+}

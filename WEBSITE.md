@@ -1,0 +1,25 @@
+# Software Studio — website prototype 0.1
+
+A static multi-product download and development progress website by Medo Daabes.
+The working name and visual design are provisional. This branch is a website preview, not a new Ghost Signature release.
+
+## Preview locally
+From the repository root, run `python -m http.server 8000 --directory docs` and open http://localhost:8000. The JSON feed is served over HTTP; opening index.html directly from disk may block fetch.
+
+## Hosting
+No public hosting has been activated. To publish a reviewed preview through GitHub Pages, select this branch and /docs in repository Settings → Pages, or move the site to a dedicated public website repository. Keep the release channel and all application updater assets unchanged. Do not publish credentials or private source code.
+
+## Progress
+`docs/progress.json` is an explicitly reviewed public snapshot. The displayed percentage is calculated as completed milestones / agreed milestones, not an invented development percentage. The initial snapshot is 3/5 release-readiness milestones. Update this file only when public-facing evidence has been verified. When the next version is published, move it to released, archive the previous record, and add the next approved scope. Do not move the release pointer just because CI passes.
+
+No automatic private-repo synchronization, admin dashboard, analytics, feedback submission backend or payment service exists. No tokens in browser code. Public URLs are restricted to the official release repository. Future cross-product support requires reviewed public URLs and independent version records.
+
+## Files
+- docs/index.html: semantic responsive layout
+- docs/style.css: theme, typography, layout
+- docs/app.js: safe text rendering and computed readiness
+- docs/progress.json: versioned sanitized product feed
+- tests/website-check.mjs: static feed and asset checks
+
+## Validation
+Run `node --check docs/app.js && node tests/website-check.mjs`. Browser and hosted validation are separate.

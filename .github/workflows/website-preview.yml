@@ -1,0 +1,21 @@
+name: Website preview checks
+on:
+  push:
+    branches: ['website/v0.1']
+    paths: ['docs/**','tests/website-check.mjs','.github/workflows/website-preview.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check docs/app.js
+      - run: node tests/website-check.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Software-Studio-website-preview
+          path: docs/
