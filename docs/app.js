@@ -9,6 +9,55 @@ let light=false;try{light=localStorage.getItem('md-studio-theme')==='light';}cat
 const states={complete:'Complete',testing:'Testing',development:'In development',planned:'Planned',ready:'Ready',released:'Released'};
 const version=/^\d+\.\d+\.\d+$/;
 function renderHistory(p){if(!p.history?.length)return;const box=el('details','historyCard');box.append(el('summary','','Completed development cycles'));for(const h of [...p.history].reverse()){const row=el('div','archiveRow');row.append(el('strong','','v'+h.version+' · '+h.title),el('span','subtle','Released'));const a=link('Official release notes','https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v'+h.version,'archiveLink');row.append(a);box.append(row);}$('progressList').append(box);}
+// An original software-release timeline: the gradient represents the verified percentage,
+// and each milestone marker reflects its actual status, even when work finishes out of order.
+let roadmapSerial=0;
+const svgNS='http://www.w3.org/2000/svg';
+function svgEl(tag,attrs={},content){const n=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(content!==undefined)n.textContent=content;return n;}
+const compactNames={scope:'Scope',foundation:'Implementation',browser:'Automated tests',windows:'Windows build',review:'Final acceptance'};
+function renderReadiness(p,milestones,percent){
+ const wrap=el('div','readinessHero'),tag=el('div','readinessKicker','OVERALL RELEASE READINESS');
+ const top=el('div','readinessTop'),percentage=el('div','percentage'),number=el('strong','percentValue',percent===null?'—':percent+'%');
+ percentage.append(number,el('span','subtle','Verified development milestones'));
+ const state=el('span','readinessState',states[p.next.status]||'In development');state.dataset.state=p.next.status||'development';
+ top.append(percentage,state);wrap.append(tag,top);
+ const last=[...milestones].reverse().find(x=>x.status==='complete'),active=milestones.find(x=>x.status==='testing'||x.status==='development')||milestones.find(x=>x.status!=='complete');
+ const stats=el('div','readinessStats'),latest=el('div','readinessStat latestMilestone'),from=el('div','readinessStat'),to=el('div','readinessStat');
+ latest.append(el('span','statLabel','LATEST VERIFIED MILESTONE'),el('strong','statValue',last?.title||'Not started'));
+ from.append(el('span','statLabel','RELEASED'),el('strong','statValue','v'+p.released.version));
+ to.append(el('span','statLabel','IN DEVELOPMENT'),el('strong','statValue','v'+p.next.version));
+ stats.append(latest,from,to);wrap.append(stats);
+ // Keep a native progress element for accessibility; the visible chart is SVG.
+ const accessible=el('progress','srProgress');accessible.max=100;if(percent!==null)accessible.value=percent;accessible.setAttribute('aria-label','Release readiness');wrap.append(accessible);
+ const diagram=el('div','readinessDiagram'),id='roadmap-'+(++roadmapSerial);
+ const svg=svgEl('svg',{viewBox:'0 0 680 154',class:'roadmapSvg','aria-hidden':'true',focusable:'false'});
+ const defs=svgEl('defs'),gradient=svgEl('linearGradient',{id:id+'-gradient',x1:0,y1:0,x2:1,y2:0,gradientUnits:'objectBoundingBox'});
+ for(const [offset,color] of [['0%','#08b9aa'],['35%','#179fc8'],['57%','#80b8f7'],['78%','#3f79f4'],['100%','#8359f7']])gradient.append(svgEl('stop',{offset,'stop-color':color}));
+ defs.append(gradient);const clip=svgEl('clipPath',{id:id+'-clip'});clip.append(svgEl('rect',{x:16,y:105,width:648,height:30,rx:15}));defs.append(clip);svg.append(defs);
+ const left=16,width=648,barY=105,n=milestones.length;
+ svg.append(svgEl('rect',{x:left,y:barY,width,height:30,rx:15,class:'roadmapTrack'}));
+ if(percent!==null&&percent>0)svg.append(svgEl('rect',{x:left,y:barY,width:width*percent/100,height:30,rx:15,fill:'url(#'+id+'-gradient)',class:'roadmapFill'}));
+ // Separators correspond to equal-weight milestones, not invented build positions.
+ for(let i=1;i<n;i++)svg.append(svgEl('line',{x1:left+width*i/n,x2:left+width*i/n,y1:barY,y2:barY+30,class:'roadmapDivider','clip-path':'url(#'+id+'-clip)'}));
+ const selectedDetail=el('div','milestoneDetail');selectedDetail.setAttribute('aria-live','polite');const legend=el('div','roadmapLegend'),nodes=[],buttons=[];
+ function selectMilestone(i){const m=milestones[i];if(!m)return;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));nodes.forEach((g,j)=>g.classList.toggle('isSelected',j===i));selectedDetail.replaceChildren();const row=el('div','milestoneDetailHeading');row.append(el('strong','',m.title),el('span','detailState',states[m.status]||'Pending'));selectedDetail.append(row,el('p','',m.detail));}
+ // Center markers above their own segment. Each connector terminates at its end threshold.
+ milestones.forEach((m,i)=>{
+   const x=left+width*(i+.5)/n,endX=left+width*(i+1)/n,y=i%2===0?35:48;
+   const g=svgEl('g',{class:'roadmapNode node-'+m.status,'data-milestone':m.id});
+   g.append(svgEl('path',{d:'M '+x+' '+(y+19)+' C '+x+' '+(y+45)+', '+endX+' 79, '+endX+' '+barY,class:'roadmapConnector',fill:'none'}));
+   g.append(svgEl('circle',{cx:endX,cy:barY,r:4,class:'roadmapAnchor'}));
+   g.append(svgEl('circle',{cx:x,cy:y,r:19,class:'roadmapCircle'}));
+   g.append(svgEl('text',{x,y:y+1,'text-anchor':'middle','dominant-baseline':'middle',class:'roadmapGlyph'},m.status==='complete'?'✓':m.status==='testing'?'◔':m.status==='development'?'↻':String(i+1)));
+   svg.append(g);nodes.push(g);
+   const b=el('button','legendItem');b.type='button';b.dataset.state=m.status;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',m.title+' — '+(states[m.status]||'Pending'));b.append(el('span','legendDot'),el('span','legendLabel',compactNames[m.id]||m.title),el('span','legendState',states[m.status]||'Pending'));b.addEventListener('click',()=>selectMilestone(i));buttons.push(b);legend.append(b);
+ });
+ if(percent!==null){const x=left+width*percent/100;svg.append(svgEl('line',{x1:x,x2:x,y1:barY-6,y2:barY+36,class:'roadmapCursor'}));svg.append(svgEl('circle',{cx:x,cy:barY+15,r:5,class:'roadmapCursorDot'}));}
+ diagram.append(svg);wrap.append(diagram,legend);
+ if(milestones.length){wrap.append(selectedDetail);selectMilestone(active?milestones.indexOf(active):milestones.length-1);}
+ const next=el('div','readinessFoot');next.append(el('span','',active?'Next gate: '+active.title:'All recorded readiness milestones complete'),el('span','',p.next.blockers?.length?String(p.next.blockers.length)+' outstanding release requirements':'No outstanding requirements recorded'));wrap.append(next);return wrap;
+}
+
 function render(m){if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');$('count').textContent=m.products.length+' product'+(m.products.length===1?'':'s');$('updated').textContent='Reviewed '+m.updatedAt;$('methodology').textContent=m.methodology.description;
 for(const p of m.products){if(!version.test(p.released.version))throw Error('Invalid release version');const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');mark.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v-3a11 11 0 0 1 22 0v13l-5-3-6 3-6-3-5 3Z"/><circle cx="12" cy="15" r="1" fill="currentColor"/><circle cx="20" cy="15" r="1" fill="currentColor"/></svg>';row.append(mark,el('span','tag','v'+p.released.version+' · Released'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+' · Local processing'));const actions=el('div','actions');actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));card.append(actions);$('productList').append(card);
 const resources=[['User guide','Installation, tools and troubleshooting.',p.guide],['Changelog','Published features and improvements.',p.changelog],['All releases','Official version history and downloads.',p.releases]];for(const [title,desc,url] of resources){const a=link('',url,'resource');a.append(el('strong','',p.name+' · '+title),el('p','',desc));$('resourceList').append(a);}
@@ -16,9 +65,7 @@ if(!p.next){const idle=el('article','progressCard');idle.append(el('h3','',p.nam
 const milestones=p.next.milestones||[],done=milestones.filter(x=>x.status==='complete').length,percent=milestones.length?Math.round(done/milestones.length*100):null;
 const c=el('article','progressCard'),head=el('div','row');head.append(el('h3','',p.name),el('span','subtle',p.next.title));c.append(head);
 if(p.next.summary)c.append(el('p','updateSummary',p.next.summary));
-const percentage=el('div','percentage');percentage.append(el('strong','percentValue',percent===null?'—':percent+'%'),el('span','subtle','Release readiness'));c.append(percentage);
-const vr=el('div','versionRow'),current=el('div','version'),next=el('div','version'),track=el('progress','track');current.append(el('small','','Released'),el('b','',p.released.version));next.append(el('small','','Upcoming'),el('b','',p.next.version));track.max=100;if(percent!==null)track.value=percent;track.setAttribute('aria-label','Release readiness');vr.append(current,track,next);c.append(vr);
-const line=el('div','progressLine');line.append(el('span','','Verified development milestones'),el('strong','',states[p.next.status]||'In development'));c.append(line);
+c.append(renderReadiness(p,milestones,percent));
 const blockerPanel=el('section','blockerPanel');blockerPanel.append(el('h4','','What is blocking release?'),el('p','subtle','Outstanding requirements before this update becomes publicly available.'));
 const blockers=p.next.blockers||[];if(!blockers.length)blockerPanel.append(el('p','subtle','No outstanding blockers recorded.'));
 for(const b of blockers){const item=el('div','blockerItem'),body=el('div','blockerBody');body.append(el('strong','',b.title),el('p','',b.detail),el('small','',b.impact));item.append(el('span','blockerMark','!'),body,el('span','status',states[b.status]||'Pending'));blockerPanel.append(item);}c.append(blockerPanel);

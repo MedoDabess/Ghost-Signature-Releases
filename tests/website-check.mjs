@@ -12,3 +12,5 @@ for(const p of m.products){if(!p.next)continue;const n=p.next;const percent=Math
 assert(fs.readFileSync('docs/app.js','utf8').includes("percent+'%'"));console.log('PASS detailed notes, readiness percentage and outstanding gates');
 
 const site=fs.readFileSync('docs/index.html','utf8'),script=fs.readFileSync('docs/app.js','utf8');assert(site.includes('connect-src \'self\' https://api.github.com;'));assert(site.includes('id="releaseSource"'));assert(script.includes('refreshOfficialRelease'));assert(!script.includes('MGS_RELEASE_TOKEN'));console.log('PASS public release lookup and no embedded publishing credential');
+
+assert(script.includes('renderReadiness'));assert(script.includes("percent+'%'"));assert(script.includes("svgEl('linearGradient'"));assert(!script.includes("done+' / '"));console.log('PASS gradient roadmap, percentage and dynamic milestone states');

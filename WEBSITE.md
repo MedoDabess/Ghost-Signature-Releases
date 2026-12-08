@@ -28,3 +28,6 @@ Run `node --check docs/app.js && node tests/website-check.mjs`. Browser and host
 
 ## Automated synchronization
 Development pushes and new numeric development branches trigger a private-source workflow that writes only the reviewed public progress manifest to this Pages branch. The site additionally checks the public GitHub Releases API for the official installer on page load, with a saved snapshot fallback. A completed upcoming version is moved out of active development; archived cycles link to their official release notes. The workflow does not infer feature status from raw code or commits; update the designated public manifest with each approved scope or status change. No secrets or private source are sent to the browser.
+
+## Release timeline design
+The progress card uses a gradient segmented SVG timeline, a native accessible progress value, actual milestone markers and clickable milestone details, with responsive light/dark styles. It derives the percentage exclusively from completed milestones; markers reflect individual milestone status. No progress data or release policy changed in the redesign. Browser CI covers desktop/mobile, zero progress, fallback and theme switching.

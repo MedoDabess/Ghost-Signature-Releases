@@ -3,3 +3,46 @@
 .updateSummary{color:var(--muted);margin:10px 0 20px}.percentage{display:flex;align-items:baseline;gap:12px;margin-top:16px}.percentValue{font-size:clamp(44px,7vw,66px);line-height:1;letter-spacing:-.055em;font-variant-numeric:tabular-nums;color:var(--accent)}progress.track{appearance:none;-webkit-appearance:none;width:100%;min-width:0;border:0;background:var(--bar);color:var(--accent);height:11px}progress.track::-webkit-progress-bar{background:var(--bar);border-radius:20px}progress.track::-webkit-progress-value{background:var(--accent);border-radius:20px}progress.track::-moz-progress-bar{background:var(--accent);border-radius:20px}.progressCard h4{font-size:16px;margin:0 0 6px}.progressCard .blockerPanel{padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.blockerPanel>p,.changes>p{margin:0 0 14px}.blockerItem,.changeItem{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-top:1px solid var(--line)}.blockerBody,.changeItem>div{flex:1;min-width:0}.blockerMark,.changeMark{display:grid;place-items:center;width:25px;height:25px;flex:none;border:1px solid var(--line);border-radius:7px;font-weight:700}.blockerMark{color:#edb66e}.light .blockerMark{color:#945b12}.blockerItem p,.changeItem p{margin:3px 0;color:var(--muted);font-size:13px}.blockerItem small{color:var(--muted);font-size:11px}.changes{padding:20px 0}.changeGroup,.milestonePanel{border:1px solid var(--line);border-radius:10px;margin:9px 0;padding:0 14px}.changeGroup summary,.milestonePanel summary{padding:13px 0;cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center}.changeGroup summary::-webkit-details-marker,.milestonePanel summary::-webkit-details-marker{display:none}.changeGroup summary::after,.milestonePanel summary::after{content:'+';color:var(--muted);margin-left:8px}.changeGroup[open] summary::after,.milestonePanel[open] summary::after{content:'−'}.changeCount{margin-left:auto;color:var(--muted);font-size:12px}.added .changeMark,.fixed .changeMark{color:var(--good)}.changed .changeMark,.compatibility .changeMark{color:var(--accent)}.removed .changeMark{color:var(--muted)}.knownNotes{padding-top:18px}.knownNotes ul{margin:6px 0 0;padding-left:20px;color:var(--muted);font-size:13px}.knownNotes li{margin:4px 0}@media(max-width:520px){.blockerItem,.changeItem{flex-wrap:wrap}.blockerItem .status,.changeItem .status{margin-left:auto}.blockerItem p,.changeItem p{font-size:12px}.versionRow{gap:9px}}
 
 .historyCard{margin-top:14px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:16px 20px}.historyCard summary{cursor:pointer;font-weight:650}.archiveRow{display:flex;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line);margin-top:10px}.archiveRow strong{flex:1}.archiveLink{font-size:13px}.progressCard+.progressCard{margin-top:16px}
+
+/* Software Studio release timeline — original adaptation of the supplied visual reference. */
+:root{--roadmap-track:#242b3b;--roadmap-node:#222b3b;--roadmap-connector:#47546b;--roadmap-active:#70a8ff;--roadmap-faint:#7b879e;--readiness-inset:#111722;--readiness-gradient:linear-gradient(108deg,#08b9aa 4%,#169fd1 36%,#527ff4 70%,#8359f7 100%)}
+html.light{--roadmap-track:#e1e7f2;--roadmap-node:#f2f5fb;--roadmap-connector:#a8b5cc;--roadmap-active:#3469cd;--roadmap-faint:#596d8b;--readiness-inset:#f5f7fc}
+.readinessHero{margin:22px 0 26px;padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--readiness-inset);overflow:hidden}
+.readinessKicker{font-size:11px;font-weight:750;letter-spacing:1.25px;color:var(--muted)}
+.readinessTop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:13px 0 23px}
+.readinessTop .percentage{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0}
+.readinessTop .percentValue{font-size:clamp(66px,11vw,110px);line-height:.96;font-weight:790;letter-spacing:-.075em;background:var(--readiness-gradient);color:var(--accent);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;padding-right:7px}
+.readinessState{border:1px solid var(--line);padding:5px 10px;border-radius:99px;font-size:12px;font-weight:650;color:var(--muted);white-space:nowrap;margin-top:4px}
+.readinessState[data-state=testing],.readinessState[data-state=development]{color:var(--roadmap-active)}
+.readinessState[data-state=complete],.readinessState[data-state=ready]{color:var(--good)}
+.readinessStats{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.readinessStat{display:flex;flex-direction:column;gap:5px;padding:16px 17px;border-radius:14px;background:var(--panel);min-width:0;border:1px solid var(--line)}
+.statLabel{color:var(--muted);font-size:10px;letter-spacing:.7px;font-weight:650}
+.statValue{font-size:clamp(16px,2.7vw,24px);line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+.readinessDiagram{margin:20px 0 2px}.roadmapSvg{display:block;width:100%;height:auto;overflow:visible}
+.roadmapTrack{fill:var(--roadmap-track)}.roadmapDivider{stroke:var(--readiness-inset);stroke-width:3}
+.roadmapConnector{stroke:var(--roadmap-connector);stroke-width:2.5;stroke-linecap:round}
+.roadmapCircle{fill:var(--roadmap-node);stroke:var(--roadmap-connector);stroke-width:1.8}
+.roadmapAnchor{fill:var(--roadmap-connector)}
+.roadmapGlyph{fill:var(--roadmap-faint);font-size:17px;font-weight:750;font-family:system-ui,sans-serif}
+.node-complete .roadmapGlyph{fill:var(--good)}.node-complete .roadmapCircle{stroke:var(--good)}
+.node-complete .roadmapConnector{stroke:var(--good);opacity:.7}.node-complete .roadmapAnchor{fill:var(--good)}
+.node-testing .roadmapGlyph,.node-development .roadmapGlyph{fill:var(--roadmap-active)}
+.node-testing .roadmapCircle,.node-development .roadmapCircle,.roadmapNode.isSelected .roadmapCircle{stroke:var(--roadmap-active);stroke-width:3}
+.roadmapNode.isSelected .roadmapConnector{stroke:var(--roadmap-active);stroke-width:3;opacity:1}
+.roadmapNode.isSelected .roadmapAnchor{fill:var(--roadmap-active)}
+.roadmapCursor{stroke:var(--text);stroke-width:1.5;stroke-linecap:round;opacity:.85}.roadmapCursorDot{fill:var(--text);stroke:var(--readiness-inset);stroke-width:1.5}
+.roadmapLegend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:7px;margin:0 0 14px}
+.legendItem{display:grid;grid-template-columns:10px minmax(0,1fr);gap:1px 7px;align-items:center;text-align:left;min-width:0;padding:9px;border:1px solid transparent;border-radius:9px;background:transparent;font-size:12px;color:var(--text)}
+.legendItem:hover,.legendItem[aria-pressed=true]{border-color:var(--line);background:var(--panel2)}
+.legendDot{width:9px;height:9px;border:2px solid var(--roadmap-faint);border-radius:50%;grid-row:1}
+.legendItem[data-state=complete] .legendDot{background:var(--good);border-color:var(--good)}
+.legendItem[data-state=testing] .legendDot,.legendItem[data-state=development] .legendDot{border-color:var(--roadmap-active)}
+.legendLabel{font-weight:650;overflow-wrap:anywhere;line-height:1.25}.legendState{grid-column:2;font-size:10px;color:var(--muted)}
+.milestoneDetail{padding:14px 16px;border:1px solid var(--line);background:var(--panel);border-radius:12px;min-height:84px}
+.milestoneDetailHeading{display:flex;align-items:baseline;justify-content:space-between;gap:9px}.detailState{font-size:11px;color:var(--muted);white-space:nowrap}
+.milestoneDetail p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.readinessFoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:17px;padding-top:14px;border-top:1px dashed var(--line);font-size:11px;color:var(--muted)}
+.srProgress{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:630px){.readinessHero{padding:15px;margin-top:17px;border-radius:16px}.readinessTop .percentValue{font-size:clamp(62px,15vw,90px)}.readinessStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.readinessStat{padding:12px}.latestMilestone{grid-column:1/-1}.readinessDiagram{margin-top:14px}.roadmapLegend{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.legendItem{padding:8px 5px}.milestoneDetail{padding:12px}.readinessFoot{font-size:10px}.readinessKicker{font-size:10px}}
+@media(prefers-reduced-motion:no-preference){.roadmapFill{animation:roadmapAppear .55s ease-out}@keyframes roadmapAppear{from{opacity:.35}to{opacity:1}}}
