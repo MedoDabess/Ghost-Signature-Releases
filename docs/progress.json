@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T05:36:12+00:00",
+  "updatedAt": "2026-12-08T05:44:29+00:00",
   "methodology": {
     "label": "Release readiness",
-    "description": "Release readiness uses equally weighted milestones and verified subchecks, with a final acceptance share reserved for each milestone. Only completed evidence counts. Official publication is verified separately."
+    "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately."
   },
   "products": [
     {
@@ -207,7 +207,7 @@
           "Automated gates track the current source revision; passing a build is not proof that all roadmap features are implemented.",
           "Manual approvals and reviewed feature changes are recorded with the corresponding source change. Native runtime acceptance remains separate from build verification.",
           "From 1.5.3 onward, feature regression, matched performance measurements and native Windows acceptance are mandatory; packaging cannot substitute for evidence.",
-          "Fractional readiness uses verified subchecks within each equally weighted milestone, with a separate final acceptance share. Phase 1 browser checks passed on the same frontend files; full native and release verification remain pending."
+          "Fractional readiness uses verified subchecks within each weighted milestone, with a separate final acceptance share. Phase 1 browser checks passed on the same frontend files; full native and release verification remain pending."
         ]
       },
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
