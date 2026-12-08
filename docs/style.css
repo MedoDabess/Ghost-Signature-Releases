@@ -232,3 +232,6 @@ details.changes[open]{padding-bottom:10px}
 .comparisonTitleControl:hover{color:var(--accent)}
 .comparisonTitleSelect:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:600px){.comparisonHead .comparisonProductTitle{max-width:100%;margin-bottom:0}.comparisonTitleSelect{font-size:inherit}.comparisonHead{align-items:center;gap:4px 12px}}
+
+/* Shared desktop product identities; use static icons with optional hover motion. */
+.productIcon{background:transparent;width:56px;height:56px}.productIcon .productLogo{display:block;width:100%;height:100%;object-fit:contain;transition:transform .22s ease,filter .22s ease}.product:hover .productLogo{transform:translateY(-2px);filter:drop-shadow(0 3px 6px #758cff44)}@media(prefers-reduced-motion:reduce){.productIcon .productLogo{transition:none!important;transform:none!important}}
