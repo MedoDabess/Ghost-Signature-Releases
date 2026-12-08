@@ -76,6 +76,36 @@ if(p.next.notes?.length){const note=el('div','knownNotes');note.append(el('h4','
 $('progressList').append(c);renderHistory(p);
 }}
 const cmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]-y[i];}return 0;};
+
+const metricNumber=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+function comparisonBar(value,max,label){const bar=el('progress','compareBar');bar.max=max||1;bar.value=value;bar.setAttribute('aria-label',label);return bar;}
+function compareMetric(m,from,to){
+ const row=el('div','compareMetric'),head=el('div','compareMetricHead');head.append(el('strong','',m.label));row.append(head);
+ const known=Number.isFinite(m.before)&&Number.isFinite(m.after)&&m.before>=0&&m.after>=0&&m.before>0;
+ if(!known){head.append(el('span','compareUnknown','Not measured'));const track=el('div','compareMissing');track.append(el('span','','Benchmark pending'));row.append(track,el('p','compareDetail',m.detail));return row;}
+ const delta=(m.direction==='lower'?m.before-m.after:m.after-m.before)/m.before*100;
+ head.append(el('span',delta>0?'compareGain':delta<0?'compareLoss':'compareUnknown',(delta>0?'+':'')+metricNumber(delta)+'% '+(delta<0?'change':'improvement')));
+ const scale=Math.max(m.before,m.after,1);
+ for(const [v,n,k] of [[from,m.before,'old'],[to,m.after,'new']]){const line=el('div','compareBarLine '+k);line.append(el('span','','v'+v),comparisonBar(n,scale,m.label+' v'+v),el('strong','',metricNumber(n)+' '+m.unit));row.append(line);}
+ row.append(el('p','compareDetail',m.detail));return row;
+}
+function compareCapability(m,from,to){const row=el('div','compareMetric'),head=el('div','compareMetricHead');head.append(el('strong','',m.label),el('span','compareGain',(m.after-m.before>=0?'+':'')+(m.after-m.before)+' capabilities'));row.append(head);for(const [v,n,k] of [[from,m.before,'old'],[to,m.after,'new']]){const line=el('div','compareBarLine '+k);line.append(el('span','','v'+v),comparisonBar(n,m.total,m.label+' v'+v),el('strong','',n+' / '+m.total));row.append(line);}row.append(el('p','compareDetail',m.detail));return row;}
+function renderComparisons(data,manifest){
+ if(data.schemaVersion!==1||!Array.isArray(data.products))throw Error('Unsupported comparison data');
+ const host=$('comparisonList');host.replaceChildren();
+ for(const product of data.products){const released=manifest.products.find(p=>p.id===product.id)?.released.version;if(!released)continue;const pairs=product.pairs.filter(p=>version.test(p.from)&&version.test(p.to)&&cmp(p.from,p.to)<0&&cmp(p.to,released)<=0).sort((a,b)=>cmp(b.to,a.to)||cmp(b.from,a.from));if(!pairs.length)continue;
+ const card=el('article','comparisonCard'),head=el('div','comparisonHead');head.append(el('h3','',product.name),el('span','subtle','Published versions only'));card.append(head);
+ const selector=el('select','comparisonSelect');selector.setAttribute('aria-label','Compare published versions');pairs.forEach((p,i)=>{const opt=el('option','','v'+p.from+' → v'+p.to);opt.value=String(i);selector.append(opt);});card.append(selector);const body=el('div','comparisonBody');card.append(body);
+ function show(pair){body.replaceChildren();const versions=el('div','compareVersions');for(const [v,t] of [[pair.from,'Earlier release'],[pair.to,'Newer release']]){const item=el('div','compareVersion');item.append(el('span','statLabel',t),el('strong','','v'+v));versions.append(item);}body.append(versions,el('p','comparisonSummary',pair.summary));
+ const metrics=el('div','compareGroup');metrics.append(el('h4','','Performance & speed'),el('p','subtle','Measured changes only. A missing benchmark is not a 0% improvement.'));for(const m of pair.metrics||[])metrics.append(compareMetric(m,pair.from,pair.to));body.append(metrics);
+ const caps=el('div','compareGroup');caps.append(el('h4','','Feature improvements'),el('p','subtle','Bars show available capabilities within each named feature set, not subjective quality scores.'));for(const m of pair.capabilities||[])caps.append(compareCapability(m,pair.from,pair.to));body.append(caps);
+ const details=el('details','compareDetails');details.append(el('summary','','Detailed feature comparison'));for(const f of pair.features||[]){const item=el('div','compareFeature');item.append(el('strong','',f.label));const cols=el('div','compareFeatureCols');cols.append(el('p','',f.before),el('p','',f.after));item.append(cols);details.append(item);}body.append(details,el('p','compareEvidence',pair.evidence));if(pair.source)body.append(link('View published changelog',pair.source,'archiveLink'));}
+ selector.onchange=()=>show(pairs[Number(selector.value)]);show(pairs[0]);host.append(card);
+ }
+ if(!host.children.length)host.append(el('p','subtle','No verified published-version comparison is available yet.'));
+}
+async function loadComparisons(manifest){try{const r=await fetch('comparisons.json',{cache:'no-cache'});if(!r.ok)throw Error('Unavailable');renderComparisons(await r.json(),manifest);}catch(_){$('comparisonList').textContent='Version comparisons are temporarily unavailable.';}}
+
 async function refreshOfficialRelease(m){
   // A public, read-only API check. The site never receives repository secrets.
   const p=m.products.find(x=>x.id==='ghost-signature');
@@ -94,4 +124,4 @@ async function refreshOfficialRelease(m){
   }catch(_){$('releaseSource').textContent='Using the last synchronized release snapshot. Check All releases for the newest published version.';}
   return m;
 }
-fetch('progress.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Progress data unavailable');return r.json();}).then(refreshOfficialRelease).then(render).catch(()=>{$('error').textContent='Progress information is temporarily unavailable. Use the official release page for downloads.';const a=link('Official release page','https://github.com/MedoDabess/Ghost-Signature-Releases/releases/latest');$('error').append(document.createElement('br'),a);$('count').textContent='Unavailable';});
+fetch('progress.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Progress data unavailable');return r.json();}).then(refreshOfficialRelease).then(m=>{render(m);loadComparisons(m);}).catch(()=>{$('error').textContent='Progress information is temporarily unavailable. Use the official release page for downloads.';const a=link('Official release page','https://github.com/MedoDabess/Ghost-Signature-Releases/releases/latest');$('error').append(document.createElement('br'),a);$('count').textContent='Unavailable';});

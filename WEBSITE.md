@@ -31,3 +31,6 @@ Development pushes and new numeric development branches trigger a private-source
 
 ## Release timeline design
 The progress card uses a gradient segmented SVG timeline, a native accessible progress value, actual milestone markers and clickable milestone details, with responsive light/dark styles. It derives the percentage exclusively from completed milestones; markers reflect individual milestone status. No progress data or release policy changed in the redesign. Browser CI covers desktop/mobile, zero progress, fallback and theme switching.
+
+## Published version comparisons
+The independent `docs/comparisons.json` catalog supplies section 03. Add a reviewed pair for each published version after release, with matched benchmark data (or null before/after values until measured), scoped capability counts and public changelog evidence. The site hides pairs whose newer version is later than the current confirmed published release. Performance bars represent measured values and calculate directional relative change, not release readiness. Missing evidence is never a numeric improvement. Feature bars represent named capability coverage only. This catalog is not overwritten by development-progress synchronization; new pairs require reviewed data.

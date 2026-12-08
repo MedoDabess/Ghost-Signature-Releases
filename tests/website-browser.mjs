@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const manifest=JSON.parse(fs.readFileSync('docs/progress.json','utf8'));
-const server=createServer((req,res)=>{const n=req.url.split('?')[0]==='/'?'index.html':req.url.split('?')[0].slice(1);if(!['index.html','app.js','style.css','progress.json'].includes(n)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',n.endsWith('.js')?'application/javascript':n.endsWith('.css')?'text/css':n.endsWith('.json')?'application/json':'text/html; charset=utf-8');res.end(fs.readFileSync('docs/'+n));});
+const server=createServer((req,res)=>{const n=req.url.split('?')[0]==='/'?'index.html':req.url.split('?')[0].slice(1);if(!['index.html','app.js','style.css','progress.json','comparisons.json'].includes(n)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',n.endsWith('.js')?'application/javascript':n.endsWith('.css')?'text/css':n.endsWith('.json')?'application/json':'text/html; charset=utf-8');res.end(fs.readFileSync('docs/'+n));});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
 try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'+server.address().port;
  const p=manifest.products.find(x=>x.id==='ghost-signature'),expected=Math.round(p.next.milestones.filter(x=>x.status==='complete').length/p.next.milestones.length*100);
@@ -12,6 +12,7 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   assert.equal(await page.locator('.percentValue').textContent(),expected+'%');assert.equal(await page.locator('progress.srProgress').evaluate(x=>x.value),expected);
   assert.equal(await page.locator('.roadmapNode').count(),p.next.milestones.length);assert.equal(await page.locator('.node-complete').count(),p.next.milestones.filter(x=>x.status==='complete').length);
   const w=await page.locator('.roadmapFill').getAttribute('width');if(expected>0)assert(Math.abs(Number(w)-648*expected/100)<.01);
+  await page.locator('.comparisonCard').waitFor();assert.equal(await page.locator('.compareMissing').count(),4);assert.equal(await page.locator('.compareBar').count(),8);assert.equal(await page.locator('.compareVersion strong').first().textContent(),'v1.5.0');assert.equal(await page.locator('.compareVersion strong').last().textContent(),'v1.5.1');assert.equal(await page.locator('.compareDetails').evaluate(x=>x.open),false);await page.locator('.compareDetails summary').click();assert.equal(await page.locator('.compareFeature').count(),6);await page.locator('.compareDetails summary').click();await page.locator('.comparisonCard').screenshot({path:'progress-comparison-'+viewport.width+'-dark.png'});
   assert.equal(await page.locator('.blockerItem').count(),p.next.blockers.length);assert.equal(await page.locator('.changeGroup').count(),5);
   const notes=page.locator('details.changes');assert.equal(await notes.evaluate(x=>x.open),false);assert.equal(await page.locator('.changeGroup[open]').count(),0);assert.equal(await page.locator('.changeGroup').first().isVisible(),false);
   await notes.locator(':scope > summary').click();assert.equal(await notes.evaluate(x=>x.open),true);assert.equal(await page.locator('.changeGroup[open]').count(),0);

@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "products": [
+    {
+      "id": "ghost-signature",
+      "name": "Ghost Signature",
+      "pairs": [
+        {
+          "from": "1.5.0",
+          "to": "1.5.1",
+          "summary": "From the foundational editor to a more direct, professional creative workspace.",
+          "metrics": [
+            {
+              "id": "startup",
+              "label": "Startup speed",
+              "unit": "ms",
+              "direction": "lower",
+              "before": null,
+              "after": null,
+              "detail": "Comparable startup timings for these published versions are not available."
+            },
+            {
+              "id": "image-open",
+              "label": "Image loading speed",
+              "unit": "ms",
+              "direction": "lower",
+              "before": null,
+              "after": null,
+              "detail": "Requires a matched image-opening benchmark."
+            },
+            {
+              "id": "ram",
+              "label": "Peak memory usage",
+              "unit": "MB",
+              "direction": "lower",
+              "before": null,
+              "after": null,
+              "detail": "Requires process memory measurements on the same Windows hardware."
+            },
+            {
+              "id": "signing",
+              "label": "Signature processing speed",
+              "unit": "ms",
+              "direction": "lower",
+              "before": null,
+              "after": null,
+              "detail": "No matched signing benchmark is available."
+            }
+          ],
+          "capabilities": [
+            {
+              "id": "direct-text",
+              "label": "Direct canvas text interactions",
+              "before": 0,
+              "after": 3,
+              "total": 3,
+              "detail": "Click to type, drag to move, corner handles to resize. The older modal text tool is not counted as direct canvas editing."
+            },
+            {
+              "id": "menus",
+              "label": "Dedicated workspace menu groups",
+              "before": 0,
+              "after": 5,
+              "total": 5,
+              "detail": "File, Edit, View, Settings and Help."
+            },
+            {
+              "id": "fill",
+              "label": "Fillable shape types",
+              "before": 0,
+              "after": 2,
+              "total": 2,
+              "detail": "Filled rectangles and ellipses in addition to existing outline shapes."
+            },
+            {
+              "id": "recent",
+              "label": "Recent-file display modes",
+              "before": 1,
+              "after": 2,
+              "total": 2,
+              "detail": "List view plus grid view; actual image thumbnails are not included."
+            }
+          ],
+          "features": [
+            {
+              "label": "Text editing",
+              "before": "Modal text input",
+              "after": "Direct on-image editing and multiple pending text objects"
+            },
+            {
+              "label": "Editor layout",
+              "before": "Dedicated foundational editor",
+              "after": "Restored desktop design, icon rail and contextual properties"
+            },
+            {
+              "label": "Drawing and shapes",
+              "before": "Brush, eraser and outline shapes",
+              "after": "Reorganized tools and filled shapes"
+            },
+            {
+              "label": "Recent files",
+              "before": "Opt-in list and search",
+              "after": "List and grid views"
+            },
+            {
+              "label": "Secret Signature",
+              "before": "Existing encrypted signature formats",
+              "after": "Existing formats retained; no new signature protocol"
+            },
+            {
+              "label": "Software updates",
+              "before": "Optional signed updates",
+              "after": "Optional signed updates"
+            }
+          ],
+          "evidence": "Published release changelog and historical version source inspection. Capability counts describe only the named capabilities, not overall quality or speed.",
+          "source": "https://github.com/MedoDabess/Ghost-Signature-Releases/blob/main/CHANGELOG.md"
+        }
+      ]
+    }
+  ]
+}
