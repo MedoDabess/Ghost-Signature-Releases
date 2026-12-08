@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-08",
   "methodology": {
     "label": "Release readiness",
-    "description": "Five equally weighted, evidence-based milestones. Only completed milestones count. Implementation work and test passes do not imply publication. Progress is a reviewed snapshot, not a live build estimate."
+    "description": "Release readiness is calculated from five equally weighted milestones. Only completed milestones count. The percentage is a reviewed snapshot, not a live build estimate. Outstanding release gates are shown separately; publication is confirmed only from an official release."
   },
   "products": [
     {
@@ -42,15 +42,142 @@
           {
             "id": "windows",
             "title": "Latest Windows preview",
-            "detail": "Native build and installer verification are in progress.",
-            "status": "testing"
+            "detail": "Latest JavaScript and Rust tests, Windows NSIS installer build and artifact upload passed.",
+            "status": "complete"
           },
           {
             "id": "review",
             "title": "Final acceptance",
-            "detail": "Desktop testing, owner review and release approval are still required.",
-            "status": "planned"
+            "detail": "Manual desktop acceptance and owner approval remain before official packaging and publication.",
+            "status": "testing"
           }
+        ],
+        "status": "testing",
+        "summary": "A substantial editor upgrade with more expressive typography, smarter object manipulation and a more responsive workspace. The Windows preview and browser checks have passed; final desktop acceptance is outstanding.",
+        "changes": {
+          "added": [
+            {
+              "title": "Animated appearance control",
+              "detail": "A moon/sun switch with remembered light and dark appearance, subtle transitions and reduced-motion support.",
+              "status": "testing"
+            },
+            {
+              "title": "Workspace controls",
+              "detail": "Tooltips and keyboard shortcuts, adjustable properties-panel width and a focused fullscreen editor.",
+              "status": "testing"
+            },
+            {
+              "title": "Advanced typography",
+              "detail": "Direct left, center and right alignment; installed local font enumeration; underline and strikethrough; adjustable line and letter spacing.",
+              "status": "testing"
+            },
+            {
+              "title": "Text effects",
+              "detail": "Configurable shadows, outlines and backgrounds, with controls for color, blur, offset and width as applicable.",
+              "status": "testing"
+            },
+            {
+              "title": "Text geometry",
+              "detail": "Mouse rotation, numeric angle adjustment, and independent wrapping width without changing font size.",
+              "status": "testing"
+            },
+            {
+              "title": "Smart editing",
+              "detail": "Alignment guides, optional snapping, Shift-click selection of multiple text objects, keyboard nudging, duplication and position/dimension feedback.",
+              "status": "testing"
+            },
+            {
+              "title": "Editable-object history",
+              "detail": "Undo and redo for pending text changes, object movement, styling, creation, duplication and deletion.",
+              "status": "testing"
+            }
+          ],
+          "changed": [
+            {
+              "title": "Text preview and raster export",
+              "detail": "A shared canvas renderer replaces separate visible textarea rendering; pending text remains editable until applied.",
+              "status": "testing"
+            },
+            {
+              "title": "Zoom and dragging",
+              "detail": "Zoom updates layout without redundant full-image compositing; pointer updates are coalesced.",
+              "status": "complete"
+            },
+            {
+              "title": "Canvas resource management",
+              "detail": "Drawing buffers are allocated on demand and editor buffers are released on exit or replacement. A comparative browser test passed; this is not a claim about total Windows RAM savings.",
+              "status": "complete"
+            },
+            {
+              "title": "Alignment controls",
+              "detail": "Three direct physical alignment buttons replace the previous Start/Center/End dropdown.",
+              "status": "testing"
+            }
+          ],
+          "fixed": [
+            {
+              "title": "Redundant image processing",
+              "detail": "Removed duplicate filtered drawing and unnecessary zoom-triggered redraws.",
+              "status": "complete"
+            },
+            {
+              "title": "Retained editor resources",
+              "detail": "Release unneeded canvas backing stores and drop saved-image references when opening a different original.",
+              "status": "complete"
+            }
+          ],
+          "removed": [
+            {
+              "title": "Old text alignment dropdown",
+              "detail": "Replaced with direct Left / Center / Right buttons. Alignment functionality is retained.",
+              "status": "complete"
+            },
+            {
+              "title": "Plain appearance toggle",
+              "detail": "Replaced by the animated sun/moon switch. Light and dark modes remain available.",
+              "status": "complete"
+            }
+          ],
+          "compatibility": [
+            {
+              "title": "Existing secret signature formats",
+              "detail": "Historical signed PNG and reconstructed V1.1 packet checks passed, alongside the legacy demo and wrong-password checks. No signature-format migration is introduced.",
+              "status": "complete"
+            },
+            {
+              "title": "Existing workflows",
+              "detail": "Image preparation, signature embedding and verification, batch processing and the signed updater are retained; final desktop regression review remains outstanding.",
+              "status": "testing"
+            }
+          ]
+        },
+        "blockers": [
+          {
+            "id": "desktop",
+            "title": "Manual Windows preview testing",
+            "detail": "Confirm actual installed-font selection, Arabic and English text rendering, fullscreen behavior, mouse controls, export consistency and usability on a real Windows device.",
+            "status": "testing",
+            "impact": "Required for final acceptance"
+          },
+          {
+            "id": "owner",
+            "title": "Owner acceptance",
+            "detail": "The developer must review the preview and approve it, or request fixes. No release approval has been recorded.",
+            "status": "planned",
+            "impact": "Required before release packaging"
+          },
+          {
+            "id": "release",
+            "title": "Signed release packaging and publication",
+            "detail": "After acceptance, prepare and verify the signed release package and update manifest; publish only with owner approval. The current preview installer is not a public release.",
+            "status": "planned",
+            "impact": "Required for public availability"
+          }
+        ],
+        "notes": [
+          "No core user-facing feature is known to have been removed; the Removed section records replaced interface controls.",
+          "Text objects are editable before Apply; persistent project layers and multi-document editing remain outside this release.",
+          "Native font availability and preview/export fidelity require desktop confirmation."
         ]
       },
       "features": [
