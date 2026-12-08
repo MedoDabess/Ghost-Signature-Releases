@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T10:09:10+00:00",
+  "updatedAt": "2026-12-08T10:12:10+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -303,8 +303,8 @@
               {
                 "id": "fonts-source",
                 "title": "Lazy font discovery implementation",
-                "detail": "Review deferred font discovery when text or layers tools open.",
-                "status": "complete"
+                "detail": "Reviewed source evidence no longer matches; implementation review is required.",
+                "status": "testing"
               },
               {
                 "id": "fonts-native",
