@@ -145,3 +145,34 @@ details.changes[open]{padding-bottom:10px}
  .btn,.top nav a,.legendItem,.compareVersionPicker select,.resource{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Compact, precisely centered theme switch with independent 44px hit target. */
+.top .switch{width:84px;height:44px;border:0;padding:0;background:transparent;display:grid;place-items:center;border-radius:24px;flex:none;-webkit-tap-highlight-color:transparent}
+.switch .themeTrack{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;width:80px;height:36px;padding:3px;gap:2px;border:1px solid var(--line);border-radius:20px;background:var(--panel2);isolation:isolate;z-index:auto}
+.themeTrack::before{content:'';position:absolute;left:3px;top:3px;width:34px;height:28px;border-radius:15px;background:var(--accent);box-shadow:0 2px 5px #0002;transition:transform .2s ease}
+.switch[aria-checked=true] .themeTrack::before{transform:translateX(38px)}
+.switch .themeIcon{position:relative;z-index:1;display:grid;place-items:center;width:100%;height:28px;color:var(--muted);font-size:0}
+.themeIcon svg{width:17px;height:17px;display:block}
+.switch[aria-checked=false] .themeMoon,.switch[aria-checked=true] .themeSun{color:var(--onaccent)}
+.switch[aria-checked=false] .themeSun,.switch[aria-checked=true] .themeMoon{color:var(--muted)}
+.subcheckList{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.subcheck{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:baseline;gap:7px;font-size:12px;color:var(--muted)}
+.subcheck small{font-size:10px}.subcheckDot{color:var(--muted)}.subcheck[data-state=complete] .subcheckDot{color:var(--good)}
+.readinessTop .percentValue{font-size:clamp(58px,10vw,100px);white-space:nowrap}
+@media(max-width:860px){
+ .top nav{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:4px;gap:3px}
+ .top nav a{background:transparent;border:0;border-radius:9px;font-size:12px;font-weight:600;min-height:44px;padding:7px 3px}
+ .top nav a:active,.top nav a:focus-visible{background:var(--panel2);color:var(--accent);text-decoration:none}
+ .btn{border-radius:12px;min-height:48px;padding:12px 16px;font-size:14px;font-weight:650}
+ .btn:active{opacity:.82}
+ .legendItem{border-radius:11px}
+}
+@media(max-width:630px){
+ .top{gap:9px 10px}.brand{gap:9px;font-size:14px}.mark{width:38px;height:38px}
+ .top nav a{font-size:11px;overflow-wrap:normal}
+ .hero .actions,.product .actions{gap:9px}
+ .readinessTop .percentValue{font-size:clamp(48px,13vw,76px);letter-spacing:-.065em}
+ .subcheck{grid-template-columns:14px minmax(0,1fr);gap:3px 6px}.subcheck small{grid-column:2}
+}
+@media(max-width:380px){.top nav a{font-size:12px}.readinessTop .percentValue{font-size:clamp(46px,15vw,62px)}}
+@media(prefers-reduced-motion:reduce){.themeTrack::before{transition:none}}

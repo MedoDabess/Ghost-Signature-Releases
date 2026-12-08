@@ -51,3 +51,6 @@ Live progress: an open, visible page checks the current verified snapshot every 
 
 ## Mandatory release verification
 Every future release must include reviewed evidence for all feature rows (including retained functions), explicit tests for every changed feature, matched performance measurements against the preceding stable release, and native Windows acceptance. A published release with incomplete evidence must show the actual limitation; do not infer test success from availability or a successful build. The next version uses its own approved development manifest, never an invented progress percentage.
+
+## Granular live readiness
+Display one decimal place. Each agreed milestone retains equal weight; optional reviewed subchecks earn a fraction of that milestone when complete, with one additional share reserved for final milestone acceptance. A build, edit, timer or testing state alone does not earn credit. Independent CI/owner/package gates remain binary. Record verified subchecks with evidence in the same source commit; the automatic feed preserves them. Adding or revising scope can change the percentage, and regressions can reduce it. The website checks the feed every 60 seconds while visible.
