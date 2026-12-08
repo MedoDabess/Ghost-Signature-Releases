@@ -33,5 +33,14 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   assert.deepEqual(errors,[]);await page.close();
  }
  const page=await browser.newPage();await page.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));await page.route('**/progress.json',r=>{const m=structuredClone(manifest);m.products[0].next.milestones.forEach(x=>x.status='planned');m.products[0].next.status='planned';return r.fulfill({json:m});});await page.goto(url);await page.locator('.readinessHero').waitFor();assert.equal(await page.locator('.percentValue').textContent(),'0%');assert.equal(await page.locator('.roadmapFill').count(),0);assert.equal(await page.locator('.node-complete').count(),0);assert.match(await page.locator('#releaseSource').textContent(),/snapshot/);await page.close();
+ // Simulate newly published releases not yet in the local comparison catalog.
+ for(const touched of [false,true]){
+  const q=await browser.newPage();let releaseResponse;const gate=new Promise(r=>releaseResponse=r);
+  await q.route('https://api.github.com/**',async r=>{if(r.request().url().includes('releases/latest'))return r.fulfill({status:503,body:'Unavailable'});await gate;return r.fulfill({json:['1.5.3','1.5.2','1.5.1','1.5.0','1.4.2'].map(v=>({tag_name:'v'+v,draft:false,prerelease:false,published_at:'2026-12-08T00:00:00Z'})).concat([{tag_name:'v9.0.0',draft:true,published_at:'2026-12-08T00:00:00Z'},{tag_name:'v8.0.0',prerelease:true,published_at:'2026-12-08T00:00:00Z'}])});});
+  await q.goto(url);const a=q.locator('#compare-version-a'),b=q.locator('#compare-version-b');await a.waitFor();
+  if(touched){await a.selectOption('1.4.2');await b.selectOption('1.5.0');}
+  releaseResponse();await a.locator('option[value="1.5.3"]').waitFor({state:'attached'});assert.equal(await a.inputValue(),touched?'1.4.2':'1.5.2');assert.equal(await b.inputValue(),touched?'1.5.0':'1.5.3');assert.equal(await a.locator('option').count(),5);assert.equal(await q.locator('.compareVersion strong').first().textContent(),'v'+(touched?'1.4.2':'1.5.2'));assert.equal(await q.locator('.compareVersion strong').last().textContent(),'v'+(touched?'1.5.0':'1.5.3'));await q.close();
+ }
+ console.log('PASS newest published default, asynchronous release list and preservation of manual choice');
  console.log('PASS responsive gradient roadmap, selectable milestones, light/dark modes, current progress, zero-progress and release API fallback');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

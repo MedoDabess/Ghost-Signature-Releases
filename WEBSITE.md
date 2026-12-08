@@ -37,3 +37,5 @@ The independent `docs/comparisons.json` catalog supplies section 03. Add a revie
 
 ### Independent version selection (schema 2)
 Each selector lists all known published numeric releases, augmented by the public GitHub release list (no draft or prerelease). Local catalog fallback includes the three published versions as of 2026-12-08. Feature states are per-version rather than pair-specific; missing evidence is Not verified, not Not available. Pair-specific measured benchmarks may be added later; reversed selection recomputes the percentage against Version A. New official releases are selectable even when their reviewed data is not yet recorded. Keep historical records and add reviewed per-version feature states and comparable benchmark evidence after publication.
+
+The default comparison is the two highest numeric officially published versions (previous on the left, latest on the right). A late public release-list response refreshes the default only before manual selection; afterwards it adds options without overwriting the user's choices. The local reviewed catalog supplies fallback choices when the release API is unavailable.
