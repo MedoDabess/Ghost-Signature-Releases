@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T05:18:04Z",
+  "updatedAt": "2026-12-08T05:24:51+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness is calculated from the current version's equally weighted milestones. Only completed milestones count. Feature and performance verification are required release gates; official publication is checked independently."
@@ -56,13 +56,13 @@
           {
             "id": "browser",
             "title": "Browser verification",
-            "detail": "Automated checks for the current source revision.",
-            "status": "testing"
+            "detail": "Awaiting automated verification of the current source revision.",
+            "status": "development"
           },
           {
             "id": "windows",
             "title": "Windows preview",
-            "detail": "Native tests and preview build for the current source revision.",
+            "detail": "Automated verification of the current source revision is running or queued.",
             "status": "testing"
           },
           {
@@ -113,20 +113,28 @@
             "id": "implementation",
             "title": "Remaining roadmap work",
             "detail": "Complete performance, usability, feature and soft update work before release.",
-            "impact": "Required for release readiness",
-            "status": "development"
+            "status": "development",
+            "impact": "Required for release readiness"
           },
           {
             "id": "acceptance",
             "title": "Final acceptance",
             "detail": "Native preview, owner approval and signed packaging remain pending.",
-            "impact": "Required for public availability",
-            "status": "planned"
+            "status": "planned",
+            "impact": "Required for public availability"
+          },
+          {
+            "id": "mandatory-verification",
+            "title": "Full feature and performance verification",
+            "detail": "All existing and changed features, matched benchmarks against the previous stable release, and installed Windows acceptance must be documented before official release.",
+            "status": "planned",
+            "impact": "Mandatory release gate"
           }
         ],
         "notes": [
           "Automated gates track the current source revision; passing a build is not proof that all roadmap features are implemented.",
-          "Manual approvals and reviewed feature changes are recorded with the corresponding source change. Native runtime acceptance remains separate from build verification."
+          "Manual approvals and reviewed feature changes are recorded with the corresponding source change. Native runtime acceptance remains separate from build verification.",
+          "From 1.5.3 onward, feature regression, matched performance measurements and native Windows acceptance are mandatory; packaging cannot substitute for evidence."
         ]
       },
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
