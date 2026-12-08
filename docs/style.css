@@ -238,16 +238,41 @@ details.changes[open]{padding-bottom:10px}
 
 .reportForm[hidden]{display:none!important}.reportForm{display:grid;gap:10px;max-width:680px;margin-top:16px}.reportForm input:not([type=checkbox]),.reportForm textarea,.reportForm select{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line);color:var(--text);font:inherit;padding:10px;border-radius:8px}.reportForm textarea{resize:vertical}.reportConsent{display:flex;align-items:flex-start;gap:8px}.reportForm button{justify-self:start;min-height:44px}.reportForm [role=status]{overflow-wrap:anywhere}
 
-/* What's Next: one selected roadmap, with every detail visible. */
+/* What's Next: always-visible roadmap, compact native disclosures. */
 #progressProductBody .progressProductPanel[hidden]{display:none!important}
 #progressList .comparisonHead .comparisonProductTitle{margin:0;min-width:0}
 #progressList .comparisonTitleSelect{max-width:100%;font-weight:700}
 #progressProductBody>.progressProductPanel>.subtle{margin:0 0 8px;overflow-wrap:anywhere}
-#progressProductBody .progressExpanded{min-width:0}
-#progressProductBody .progressExpanded.changes{margin:20px 0 12px;padding:0 16px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-#progressProductBody .progressSectionHeading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 0;margin:0;font-size:16px;cursor:default;overflow-wrap:anywhere}
-#progressProductBody .progressSectionHeading .changesLabel{display:flex;flex-direction:column;gap:3px}
-#progressProductBody .progressSectionHeading .subtle{font-weight:400;font-size:12px}
-#progressProductBody .changeGroup .progressSectionHeading{font-size:14px}
-#progressProductBody .historyCard .progressSectionHeading{padding:0}
-@media(max-width:630px){#progressProductBody .progressExpanded.changes{padding-inline:10px}#progressList .comparisonTitleSelect{font-size:inherit;min-height:44px}}
+#progressProductBody details{min-width:0}
+#progressProductBody details.changes{margin:16px 0 10px;padding:0 16px}
+#progressProductBody .changeGroup,#progressProductBody .milestonePanel,#progressProductBody details.knownNotes,#progressProductBody .historyCard{padding:0 14px;margin:9px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+#progressProductBody details>summary{list-style:none;min-height:48px;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 0;line-height:1.35;font-weight:650}
+#progressProductBody details>summary::-webkit-details-marker{display:none}
+#progressProductBody details>summary::marker{content:''}
+#progressProductBody details>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+#progressProductBody .changesLabel{min-width:0;flex:1;overflow-wrap:anywhere}
+#progressProductBody .changesLabel .subtle{font-weight:400;font-size:12px}
+#progressProductBody .changeGroup>summary>strong{min-width:0;flex:1;overflow-wrap:anywhere;font-size:14px}
+#progressProductBody .changeCount{margin:0;flex:none;font-variant-numeric:tabular-nums}
+#progressProductBody .changesToggle{display:none}
+#progressProductBody details>summary::after{content:'';width:9px;height:9px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg);flex:none;margin:0 4px 4px 8px;transition:transform .15s}
+#progressProductBody details[open]>summary::after{content:'';transform:rotate(225deg);margin-bottom:-4px}
+#progressProductBody .milestonePanel>summary::after,#progressProductBody .knownNotes>summary::after,#progressProductBody .historyCard>summary::after{margin-inline-start:auto}
+#progressProductBody details[open]{padding-bottom:10px}
+#progressProductBody .changeItem,#progressProductBody .milestone{min-width:0;align-items:start}
+#progressProductBody .changeItem>div,#progressProductBody .milestone>div{min-width:0;overflow-wrap:anywhere}
+#progressProductBody .changeItem p,#progressProductBody .milestone p{margin:4px 0 0;line-height:1.55}
+#progressProductBody .changeItem>.status,#progressProductBody .milestone>.status{white-space:normal;text-align:start;max-width:100%}
+#progressProductBody .knownNotes ul{margin:0 0 8px;padding-inline-start:20px;overflow-wrap:anywhere}
+@media(min-width:631px){
+ #progressProductBody .changeItem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+ #progressProductBody .milestone{display:grid;grid-template-columns:23px minmax(0,1fr) auto;gap:10px}
+ #progressProductBody .changeItem>.status,#progressProductBody .milestone>.status{justify-self:end}
+}
+@media(max-width:630px){
+ #progressProductBody details.changes{padding-inline:10px}
+ #progressProductBody .changeGroup,#progressProductBody .milestonePanel,#progressProductBody details.knownNotes,#progressProductBody .historyCard{padding-inline:10px}
+ #progressList .comparisonTitleSelect{font-size:inherit;min-height:44px}
+ #progressProductBody .changeItem>.status,#progressProductBody .milestone>.status{justify-self:start}
+}
+@media(prefers-reduced-motion:reduce){#progressProductBody details>summary::after{transition:none}}
