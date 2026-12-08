@@ -8,7 +8,7 @@ if(p.next){assert.notEqual(p.next.version,p.released.version);assert(p.next.mile
 for(const f of ['index.html','style.css','app.js'])assert(fs.statSync('docs/'+f).size>0);
 console.log('PASS manifest schema, public links, unique IDs and required assets');
 
-for(const p of m.products){if(!p.next)continue;const n=p.next;const percent=Math.round(n.milestones.filter(x=>x.status==='complete').length/n.milestones.length*100);assert(percent>=0&&percent<=100);for(const key of ['added','changed','fixed','removed','compatibility']){assert(Array.isArray(n.changes[key]));for(const x of n.changes[key]){assert(x.title&&x.detail);assert(['complete','testing','development','planned','ready'].includes(x.status));}}assert(Array.isArray(n.blockers));assert.equal(new Set(n.blockers.map(x=>x.id)).size,n.blockers.length);for(const x of n.blockers){assert(x.title&&x.detail&&x.impact);assert(['testing','development','planned'].includes(x.status));}}
+for(const p of m.products){if(!p.next)continue;const n=p.next;const weights=m.methodology.weights;assert.equal(Object.values(weights).reduce((a,b)=>a+b,0),100);assert.equal(weights.windows,3);for(const key of ['added','changed','fixed','removed','compatibility']){assert(Array.isArray(n.changes[key]));for(const x of n.changes[key]){assert(x.title&&x.detail);assert(['complete','testing','development','planned','ready'].includes(x.status));}}assert(Array.isArray(n.blockers));assert.equal(new Set(n.blockers.map(x=>x.id)).size,n.blockers.length);for(const x of n.blockers){assert(x.title&&x.detail&&x.impact);assert(['testing','development','planned'].includes(x.status));}}
 assert(fs.readFileSync('docs/app.js','utf8').includes("percent.toFixed(1)+'%'"));console.log('PASS detailed notes, readiness percentage and outstanding gates');
 
 const site=fs.readFileSync('docs/index.html','utf8'),script=fs.readFileSync('docs/app.js','utf8');assert(site.includes('connect-src \'self\' https://api.github.com;'));assert(site.includes('id="releaseSource"'));assert(script.includes('refreshOfficialRelease'));assert(!script.includes('MGS_RELEASE_TOKEN'));console.log('PASS public release lookup and no embedded publishing credential');
@@ -19,3 +19,18 @@ const comparisons=JSON.parse(fs.readFileSync('docs/comparisons.json','utf8'));as
 
 // Reviewed Arabic translations must cover every published visible text field.
 const locale=fs.readFileSync('docs/locale.js','utf8');const dictionary=JSON.parse(locale.slice(locale.indexOf('const ARABIC = ')+15,locale.indexOf(';\nlet siteLanguage')));function assertTranslated(x){if(Array.isArray(x)){x.forEach(assertTranslated);return;}if(!x||typeof x!=='object')return;for(const [key,value] of Object.entries(x)){if(key==='benchmarkMethodology')continue;if(['title','description','summary','detail','impact','label','name','platform','kind','text','evidence','unit'].includes(key)&&typeof value==='string')assert(dictionary[value],'Missing Arabic translation: '+value);else if(key==='notes'&&Array.isArray(value))value.forEach(s=>assert(dictionary[s],'Missing Arabic note: '+s));else assertTranslated(value);}}assertTranslated(m);assertTranslated(comparisons);console.log('PASS complete reviewed Arabic catalog coverage');
+
+// Execute the actual pure readiness functions from app.js, not a duplicate implementation.
+const calcSource=script.slice(script.indexOf('function milestoneWeights('),script.indexOf('function percentLabel('));
+const calculate=new Function(calcSource+';return readinessPercent;')();
+const w=m.methodology.weights,ids=Object.keys(w),fixture=ids.map(id=>({id,status:'planned'}));
+const set=(id,status,checks)=>fixture.map(x=>x.id===id?{...x,status,checks}:x);
+assert.equal(calculate(fixture,w),0);
+assert.equal(calculate(set('windows','complete'),w),3);
+assert.equal(calculate(set('windows','testing',[{status:'complete'}]),w),0);
+assert.equal(calculate(set('performance','development',[{status:'complete'},{status:'complete'},{status:'testing'},{status:'planned'},{status:'planned'}]),w),8.3);
+assert.equal(calculate(fixture.map(x=>({...x,status:'complete'})),w),100);
+assert.equal(calculate(fixture.slice(1),w),null);
+assert.equal(calculate(fixture,{...w,windows:11.11}),null);
+assert.equal(calculate(fixture.map(x=>['scope','windows'].includes(x.id)?{...x,status:'complete'}:x),w),5);
+console.log('PASS weighted readiness: zero, 3% build, binary gate reset, granular performance, 100%, invalid weights and no repeated build credit');

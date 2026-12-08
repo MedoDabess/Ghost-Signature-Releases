@@ -16,16 +16,30 @@ let roadmapSerial=0;
 const svgNS='http://www.w3.org/2000/svg';
 function svgEl(tag,attrs={},content){const n=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(content!==undefined)n.textContent=content;return n;}
 const compactNames={scope:'Scope',foundation:'Implementation',browser:'Automated tests',windows:'Windows build',review:'Final acceptance'};
-function readinessPercent(milestones){
- if(!milestones.length)return null;
- const sum=milestones.reduce((total,m)=>{if(m.status==='complete')return total+1;const checks=m.checks||[];return total+checks.filter(c=>c.status==='complete').length/(checks.length+1);},0);
- return Math.min(milestones.every(m=>m.status==='complete')?100:99.9,Math.round(sum/milestones.length*1000)/10);
+function milestoneWeights(milestones,weights){
+ if(!milestones.length||!weights||typeof weights!=='object'||Array.isArray(weights))return null;
+ const ids=milestones.map(m=>m.id);
+ if(new Set(ids).size!==ids.length||Object.keys(weights).length!==ids.length||ids.some(id=>!Object.hasOwn(weights,id)||!Number.isFinite(weights[id])||weights[id]<=0))return null;
+ const values=ids.map(id=>weights[id]);
+ return Math.abs(values.reduce((a,b)=>a+b,0)-100)<1e-8?values:null;
+}
+function milestoneCredit(m,weight){
+ if(m.status==='complete')return weight;
+ const checks=m.checks||[];
+ if(['browser','windows','approval','packaging'].includes(m.id))return 0;
+ return weight*checks.filter(c=>c.status==='complete').length/(checks.length+1);
+}
+function readinessPercent(milestones,weights){
+ const values=milestoneWeights(milestones,weights);
+ if(!values)return null;
+ const sum=milestones.reduce((total,m,i)=>total+milestoneCredit(m,values[i]),0);
+ return Math.min(milestones.every(m=>m.status==='complete')?100:99.9,Math.round(sum*10)/10);
 }
 function percentLabel(percent){return percent===null?'—':percent.toFixed(1)+'%';}
-function renderReadiness(p,milestones,percent){
+function renderReadiness(p,milestones,percent,weights){
  const wrap=el('div','readinessHero'),tag=el('div','readinessKicker','OVERALL RELEASE READINESS');
  const top=el('div','readinessTop'),percentage=el('div','percentage'),number=el('strong','percentValue',percentLabel(percent));
- percentage.append(number,el('span','subtle','Verified milestones and subchecks'));
+ percentage.append(number,el('span','subtle',percent===null?'Awaiting approved milestone weights':'Verified weighted milestones and subchecks'));
  const state=el('span','readinessState',states[p.next.status]||'In development');state.dataset.state=p.next.status||'development';
  top.append(percentage,state);wrap.append(tag,top);
  const last=[...milestones].reverse().find(x=>x.status==='complete'),active=milestones.find(x=>x.status==='testing'||x.status==='development')||milestones.find(x=>x.status!=='complete');
@@ -41,16 +55,17 @@ function renderReadiness(p,milestones,percent){
  const defs=svgEl('defs'),gradient=svgEl('linearGradient',{id:id+'-gradient',x1:0,y1:0,x2:1,y2:0,gradientUnits:'objectBoundingBox'});
  for(const [offset,color] of [['0%','#08b9aa'],['35%','#179fc8'],['57%','#80b8f7'],['78%','#3f79f4'],['100%','#8359f7']])gradient.append(svgEl('stop',{offset,'stop-color':color}));
  defs.append(gradient);const clip=svgEl('clipPath',{id:id+'-clip'});clip.append(svgEl('rect',{x:16,y:105,width:648,height:30,rx:15}));defs.append(clip);svg.append(defs);
- const left=16,width=648,barY=105,n=milestones.length;
+ const left=16,width=648,barY=105,n=milestones.length,values=milestoneWeights(milestones,weights),thresholds=[0];
+ if(values)for(const weight of values)thresholds.push(thresholds.at(-1)+weight);
  svg.append(svgEl('rect',{x:left,y:barY,width,height:30,rx:15,class:'roadmapTrack'}));
  if(percent!==null&&percent>0)svg.append(svgEl('rect',{x:left,y:barY,width:width*percent/100,height:30,rx:15,fill:'url(#'+id+'-gradient)',class:'roadmapFill'}));
- // Separators correspond to equal-weight milestones, not invented build positions.
- for(let i=1;i<n;i++)svg.append(svgEl('line',{x1:left+width*i/n,x2:left+width*i/n,y1:barY,y2:barY+30,class:'roadmapDivider','clip-path':'url(#'+id+'-clip)'}));
+ // Dividers and anchors follow the approved cumulative weights; marker heads stay spaced for readability.
+ if(values)for(let i=1;i<n;i++)svg.append(svgEl('line',{x1:left+width*thresholds[i]/100,x2:left+width*thresholds[i]/100,y1:barY,y2:barY+30,class:'roadmapDivider','clip-path':'url(#'+id+'-clip)'}));
  const selectedDetail=el('div','milestoneDetail');selectedDetail.setAttribute('aria-live','polite');const legend=el('div','roadmapLegend'),nodes=[],buttons=[];
- function selectMilestone(i){const m=milestones[i];if(!m)return;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));nodes.forEach((g,j)=>g.classList.toggle('isSelected',j===i));selectedDetail.replaceChildren();const row=el('div','milestoneDetailHeading');row.append(el('strong','',m.title),el('span','detailState',states[m.status]||'Pending'));selectedDetail.append(row,el('p','',m.detail));if(m.checks?.length){const ul=el('ul','subcheckList');for(const c of m.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',states[c.status]||'Pending'));li.title=t(c.detail);ul.append(li);}selectedDetail.append(ul);}}
- // Center markers above their own segment. Each connector terminates at its end threshold.
+ function selectMilestone(i){const m=milestones[i];if(!m)return;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));nodes.forEach((g,j)=>g.classList.toggle('isSelected',j===i));selectedDetail.replaceChildren();const row=el('div','milestoneDetailHeading');row.append(el('strong','',m.title),el('span','detailState',states[m.status]||'Pending'));selectedDetail.append(row,el('p','',m.detail));if(values)selectedDetail.append(el('p','subtle','Milestone weight: '+percentLabel(values[i])+' · '+ 'Earned: '+percentLabel(Math.round(milestoneCredit(m,values[i])*10)/10)));if(m.checks?.length){const ul=el('ul','subcheckList');for(const c of m.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',states[c.status]||'Pending'));li.title=t(c.detail);ul.append(li);}selectedDetail.append(ul);}}
+ // Space marker heads evenly to avoid collisions; their connectors terminate at weighted thresholds.
  milestones.forEach((m,i)=>{
-   const x=left+width*(i+.5)/n,endX=left+width*(i+1)/n,y=i%2===0?35:48;
+   const x=left+width*(i+.5)/n,endX=left+width*(values?thresholds[i+1]/100:(i+1)/n),y=i%2===0?35:48;
    const g=svgEl('g',{class:'roadmapNode node-'+m.status,'data-milestone':m.id});
    g.append(svgEl('path',{d:'M '+x+' '+(y+19)+' C '+x+' '+(y+45)+', '+endX+' 79, '+endX+' '+barY,class:'roadmapConnector',fill:'none'}));
    g.append(svgEl('circle',{cx:endX,cy:barY,r:4,class:'roadmapAnchor'}));
@@ -69,10 +84,10 @@ function render(m){if(m.schemaVersion!==1||!Array.isArray(m.products))throw Erro
 for(const p of m.products){if(!version.test(p.released.version))throw Error('Invalid release version');const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');mark.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v-3a11 11 0 0 1 22 0v13l-5-3-6 3-6-3-5 3Z"/><circle cx="12" cy="15" r="1" fill="currentColor"/><circle cx="20" cy="15" r="1" fill="currentColor"/></svg>';row.append(mark,el('span','tag','v'+p.released.version+' · Released'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+' · Local processing'));const actions=el('div','actions');actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));card.append(actions);$('productList').append(card);
 const resources=[['User guide','Installation, tools and troubleshooting.',p.guide],['Changelog','Published features and improvements.',p.changelog],['All releases','Official version history and downloads.',p.releases]];for(const [title,desc,url] of resources){const a=link('',url,'resource');a.append(el('strong','',p.name+' · '+title),el('p','',desc));$('resourceList').append(a);}
 if(!p.next){const idle=el('article','progressCard');idle.append(el('h3','',p.name),el('p','subtle','The latest version is published. The next development cycle has not been announced.'));$('progressList').append(idle);renderHistory(p);continue;}if(!version.test(p.next.version))throw Error('Invalid target version');
-const milestones=p.next.milestones||[],percent=readinessPercent(milestones);
+const milestones=p.next.milestones||[],weights=m.methodology.weights,percent=readinessPercent(milestones,weights);
 const c=el('article','progressCard'),head=el('div','row');head.append(el('h3','',p.name),el('span','subtle',p.next.title));c.append(head);
 if(p.next.summary)c.append(el('p','updateSummary',p.next.summary));
-c.append(renderReadiness(p,milestones,percent));
+c.append(renderReadiness(p,milestones,percent,weights));
 const blockerPanel=el('section','blockerPanel');blockerPanel.append(el('h4','','What is blocking release?'),el('p','subtle','Outstanding requirements before this update becomes publicly available.'));
 const blockers=p.next.blockers||[];if(!blockers.length)blockerPanel.append(el('p','subtle','No outstanding blockers recorded.'));
 for(const b of blockers){const item=el('div','blockerItem'),body=el('div','blockerBody');body.append(el('strong','',b.title),el('p','',b.detail),el('small','',b.impact));item.append(el('span','blockerMark','!'),body,el('span','status',states[b.status]||'Pending'));blockerPanel.append(item);}c.append(blockerPanel);

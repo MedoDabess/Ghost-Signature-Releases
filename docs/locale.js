@@ -336,7 +336,11 @@ const ARABIC = {
   "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747.": "وسيط خمس عينات زمنية بدقة 4K للصورة الاصطناعية نفسها على كروميوم في غيت هب أكشنز بنظام لينكس؛ وليس أداء تطبيق ويندوز المثبت. تشغيل 47988488747.",
   "Estimated RGBA canvas backing bytes (decimal MB), not total process RAM. Separate 4K editor test, run 47969349995.": "تقدير ذاكرة لوحة RGBA بالميغابايت العشرية، وليس إجمالي ذاكرة العملية. اختبار محرر مستقل بدقة 4K، تشغيل 47969349995.",
   "Estimated canvas backing after navigating Home; not total process RAM. Separate test run 47969349995.": "تقدير ذاكرة اللوحة بعد العودة للرئيسية، وليس إجمالي ذاكرة العملية. اختبار مستقل 47969349995.",
-  "Instrumented canvas drawImage calls over ten zoom changes. Separate test run 47969349995.": "عدد استدعاءات رسم الصورة المرصودة خلال عشرة تغييرات للتكبير. اختبار مستقل 47969349995."
+  "Instrumented canvas drawImage calls over ten zoom changes. Separate test run 47969349995.": "عدد استدعاءات رسم الصورة المرصودة خلال عشرة تغييرات للتكبير. اختبار مستقل 47969349995.",
+  "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.": "تُحسب جاهزية الإصدار باستخدام الأوزان المعتمدة للمراحل والمهام الفرعية الموثقة، مع تخصيص حصة للقبول النهائي لكل مرحلة. لا يُحتسب إلا العمل الذي تم التحقق منه. يساهم بناء ويندوز بنسبة 3٪، ويُتحقق من النشر الرسمي بصورة مستقلة.",
+  "Fractional readiness uses verified subchecks within each weighted milestone, with a separate final acceptance share. Phase 1 browser checks passed on the same frontend files; full native and release verification remain pending.": "تستخدم الجاهزية العشرية مهامًا فرعية موثقة ضمن مراحل موزونة، مع حصة مستقلة للقبول النهائي. نجحت اختبارات المتصفح للمرحلة الأولى على ملفات الواجهة نفسها؛ ولا يزال التحقق الأصلي والكامل للإصدار معلقًا.",
+  "Awaiting approved milestone weights": "في انتظار اعتماد أوزان المراحل",
+  "Verified weighted milestones and subchecks": "مراحل موزونة ومهام فرعية تم التحقق منها"
 };
 let siteLanguage='en';try{siteLanguage=localStorage.getItem('md-studio-language')==='ar'?'ar':'en';}catch(_){}
 const isArabic=siteLanguage==='ar';
@@ -346,6 +350,8 @@ function t(value){
  if(Object.hasOwn(ARABIC,s))return ARABIC[s];
  if(!/[A-Za-z]/.test(s)||/^v?\d+(?:\.\d+)*$/.test(s))return s;
  let m;
+ if((m=s.match(/^Milestone weight: ([\d.]+%)$/)))return 'وزن المرحلة: '+m[1];
+ if((m=s.match(/^Earned: ([\d.]+%)$/)))return 'المحقق: '+m[1];
  if((m=s.match(/^Download v(\d+\.\d+\.\d+)$/)))return 'تحميل الإصدار '+m[1];
  if((m=s.match(/^(\d+) products?$/)))return 'عدد البرامج: '+m[1];
  if((m=s.match(/^Reviewed (.+)$/)))return 'آخر مراجعة: '+m[1];

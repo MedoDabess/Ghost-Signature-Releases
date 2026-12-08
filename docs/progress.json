@@ -3,7 +3,18 @@
   "updatedAt": "2026-12-08T05:44:29+00:00",
   "methodology": {
     "label": "Release readiness",
-    "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately."
+    "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
+    "weights": {
+      "scope": 2,
+      "performance": 25,
+      "ux": 15,
+      "features": 20,
+      "soft-update": 8,
+      "browser": 20,
+      "windows": 3,
+      "approval": 4,
+      "packaging": 3
+    }
   },
   "products": [
     {
