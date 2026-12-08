@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T05:44:29+00:00",
+  "updatedAt": "2026-12-08T05:54:45+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -108,7 +108,7 @@
             "id": "features",
             "title": "Feature improvements",
             "detail": "Existing tool refinements and minor new editing tools.",
-            "status": "planned"
+            "status": "development"
           },
           {
             "id": "soft-update",
@@ -139,14 +139,14 @@
           {
             "id": "browser",
             "title": "Browser verification",
-            "detail": "Awaiting automated verification of the current source revision.",
-            "status": "development"
+            "detail": "Automated verification of the current source revision is running or queued.",
+            "status": "testing"
           },
           {
             "id": "windows",
             "title": "Windows preview",
-            "detail": "Automated verification of the current source revision passed.",
-            "status": "complete"
+            "detail": "Awaiting automated verification of the current source revision.",
+            "status": "development"
           },
           {
             "id": "approval",
