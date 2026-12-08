@@ -1,5 +1,7 @@
 # Ghost Signature
 
+[Official website — downloads, development progress and upcoming updates](https://medodabess.github.io/Ghost-Signature-Releases/)
+
 **Invisible image signatures · Image editing · Offline-first · Windows x64**
 
 Developed by **Medo Daabes**.

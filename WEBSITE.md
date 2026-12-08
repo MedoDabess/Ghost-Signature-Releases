@@ -1,5 +1,7 @@
 # Software Studio — website prototype 0.1
 
+[Official website — downloads, development progress and upcoming updates](https://medodabess.github.io/Ghost-Signature-Releases/)
+
 A static multi-product download and development progress website by Medo Daabes.
 The working name and visual design are provisional. This branch is a website preview, not a new Ghost Signature release.
 
