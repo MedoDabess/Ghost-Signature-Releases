@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T12:40:18+00:00",
+  "updatedAt": "2026-12-08T12:56:04+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -176,14 +176,14 @@
               {
                 "id": "preview",
                 "title": "Preview allocation and pixel fidelity",
-                "detail": "Verify exact preview pixels and released preview buffers in Chromium.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "render",
                 "title": "Redundant rendering and translation",
-                "detail": "Verify redundant canvas draws are eliminated and dynamic translations still work.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "fonts-source",
@@ -200,14 +200,14 @@
               {
                 "id": "signature-opt",
                 "title": "Signature processing optimization",
-                "detail": "Verify session reuse, responsive bit processing and signature/pixel parity.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "benchmark-browser",
                 "title": "Matched browser benchmark",
-                "detail": "Run the matched baseline and candidate benchmark with parity checks; not native Windows performance.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "benchmark-review",
@@ -238,26 +238,26 @@
               {
                 "id": "navigation",
                 "title": "Navigation and editor workflow",
-                "detail": "Verify home, creative tools and editor navigation in Chromium.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "keyboard",
                 "title": "Keyboard and focus controls",
-                "detail": "Verify editor shortcuts, splitter keyboard control and focus exit in Chromium.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "feedback",
                 "title": "Feedback and error handling",
-                "detail": "Verify visible cancellation, failed save and dirty-work feedback.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "zoom",
                 "title": "Preview zoom and fit",
-                "detail": "Verify actual-size, fit and synchronized preview controls.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "accessibility",
@@ -288,8 +288,8 @@
               {
                 "id": "format-test",
                 "title": "Format Changer browser verification",
-                "detail": "Verify three output formats, dimensions and transparency on a synthetic fixture.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "compress-source",
@@ -300,14 +300,14 @@
               {
                 "id": "compress-test",
                 "title": "Image Compressor browser verification",
-                "detail": "Verify target size, unit selection, format preservation, output invalidation and invalid-image handling.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "creative-save",
                 "title": "Creative tools export and save handling",
-                "detail": "Verify exported bytes and mock native save cancellation and failure.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "creative-native",
@@ -324,8 +324,8 @@
               {
                 "id": "signature-compat",
                 "title": "Signature regression verification",
-                "detail": "Verify existing signature modes, wrong-password and integrity behavior using the core regression suite.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               }
             ]
           },
@@ -344,20 +344,20 @@
               {
                 "id": "notice",
                 "title": "Non-blocking update notice",
-                "detail": "Verify a mocked updater announces without automatically installing.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "defer",
                 "title": "Defer and retry behavior",
-                "detail": "Verify dismissal, later versions and retry behavior with mocked updater.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "safety",
                 "title": "Unsaved work and update confirmation",
-                "detail": "Verify mocked update guards, confirmation and failure handling.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "native-update",
@@ -370,8 +370,8 @@
           {
             "id": "browser",
             "title": "Browser verification",
-            "detail": "Automated verification of the current source revision passed.",
-            "status": "complete"
+            "detail": "Awaiting automated verification of the current source revision.",
+            "status": "development"
           },
           {
             "id": "windows",
@@ -388,8 +388,8 @@
           {
             "id": "packaging",
             "title": "Signed release readiness",
-            "detail": "Private signed candidate preparation is tracked separately; official release evidence and draft packaging remain required.",
-            "status": "testing"
+            "detail": "Awaiting automated verification of the current source revision.",
+            "status": "development"
           }
         ],
         "changes": {
