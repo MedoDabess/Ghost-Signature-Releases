@@ -237,3 +237,17 @@ details.changes[open]{padding-bottom:10px}
 .productIcon{background:transparent;width:56px;height:56px}.productIcon .productLogo{display:block;width:100%;height:100%;object-fit:contain;transition:transform .22s ease,filter .22s ease}.product:hover .productLogo{transform:translateY(-2px);filter:drop-shadow(0 3px 6px #758cff44)}@media(prefers-reduced-motion:reduce){.productIcon .productLogo{transition:none!important;transform:none!important}}
 
 .reportForm[hidden]{display:none!important}.reportForm{display:grid;gap:10px;max-width:680px;margin-top:16px}.reportForm input:not([type=checkbox]),.reportForm textarea,.reportForm select{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line);color:var(--text);font:inherit;padding:10px;border-radius:8px}.reportForm textarea{resize:vertical}.reportConsent{display:flex;align-items:flex-start;gap:8px}.reportForm button{justify-self:start;min-height:44px}.reportForm [role=status]{overflow-wrap:anywhere}
+
+/* What's Next: one selected roadmap, with every detail visible. */
+#progressProductBody .progressProductPanel[hidden]{display:none!important}
+#progressList .comparisonHead .comparisonProductTitle{margin:0;min-width:0}
+#progressList .comparisonTitleSelect{max-width:100%;font-weight:700}
+#progressProductBody>.progressProductPanel>.subtle{margin:0 0 8px;overflow-wrap:anywhere}
+#progressProductBody .progressExpanded{min-width:0}
+#progressProductBody .progressExpanded.changes{margin:20px 0 12px;padding:0 16px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#progressProductBody .progressSectionHeading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 0;margin:0;font-size:16px;cursor:default;overflow-wrap:anywhere}
+#progressProductBody .progressSectionHeading .changesLabel{display:flex;flex-direction:column;gap:3px}
+#progressProductBody .progressSectionHeading .subtle{font-weight:400;font-size:12px}
+#progressProductBody .changeGroup .progressSectionHeading{font-size:14px}
+#progressProductBody .historyCard .progressSectionHeading{padding:0}
+@media(max-width:630px){#progressProductBody .progressExpanded.changes{padding-inline:10px}#progressList .comparisonTitleSelect{font-size:inherit;min-height:44px}}
