@@ -16,7 +16,7 @@ jobs:
       - run: node --check docs/app.js
       - run: node tests/website-check.mjs
       - run: npm install --no-save playwright
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: node tests/website-browser.mjs
       - uses: actions/upload-artifact@v4
         with:

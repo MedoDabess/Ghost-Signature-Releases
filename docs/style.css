@@ -109,8 +109,23 @@ details.changes[open]{padding-bottom:10px}
  .legendState{font-size:11px}
  .milestoneDetailHeading{flex-wrap:wrap;gap:4px}
  .milestoneDetail p,.blockerItem p,.changeItem p,.featureCell p{font-size:13px}
- .blockerItem,.changeItem{display:grid;grid-template-columns:25px minmax(0,1fr);gap:6px 9px}
- .blockerItem .status,.changeItem .status{grid-column:2;margin-left:0;justify-self:start;white-space:normal}
+ /* Change rows have no leading icon; blocker rows do. Never share their grid columns. */
+ .changeItem{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+ .changeItem>div{grid-column:1;min-width:0;width:100%}
+ .changeItem>.status{grid-column:1;grid-row:2}
+ .blockerItem{display:grid;grid-template-columns:25px minmax(0,1fr);gap:6px 9px}
+ .blockerItem>.blockerMark{grid-column:1;grid-row:1}
+ .blockerItem>.blockerBody{grid-column:2;grid-row:1;min-width:0}
+ .blockerItem>.status{grid-column:2;grid-row:2}
+ .blockerItem>.status,.changeItem>.status{margin-left:0;justify-self:start;white-space:normal;border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:11px;line-height:1.4}
+ .changeItem strong,.blockerBody strong,.milestone>div:nth-child(2)>strong{display:block;overflow-wrap:anywhere}
+ .changeItem p,.blockerBody p{line-height:1.6;overflow-wrap:anywhere}
+ .milestone{display:grid;grid-template-columns:23px minmax(0,1fr);gap:6px 9px}
+ .milestone>.state{grid-column:1;grid-row:1}
+ .milestone>div:nth-child(2){grid-column:2;grid-row:1;min-width:0}
+ .milestone>.status{grid-column:2;grid-row:2;justify-self:start;white-space:normal}
+ .changeGroup>summary>strong{min-width:0;overflow-wrap:anywhere}
+ .changeGroup>summary>.changeCount,.changeGroup>summary::after{flex:none}
  details.changes,.changeGroup,.milestonePanel{padding-left:11px;padding-right:11px}
  .comparisonHead{flex-wrap:wrap}
  .comparisonHead h3{font-size:19px}

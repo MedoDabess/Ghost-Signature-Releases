@@ -1,10 +1,38 @@
-import {chromium} from 'playwright';
+import {chromium,webkit} from 'playwright';
 import {createServer} from 'node:http';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const manifest=JSON.parse(fs.readFileSync('docs/progress.json','utf8'));
 const comparisonCatalog=JSON.parse(fs.readFileSync('docs/comparisons.json','utf8'));
 const server=createServer((req,res)=>{const n=req.url.split('?')[0]==='/'?'index.html':req.url.split('?')[0].slice(1);if(!['index.html','app.js','style.css','progress.json','comparisons.json'].includes(n)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',n.endsWith('.js')?'application/javascript':n.endsWith('.css')?'text/css':n.endsWith('.json')?'application/json':'text/html; charset=utf-8');res.end(fs.readFileSync('docs/'+n));});
+
+async function assertReadableNotes(page){
+ const violations=await page.evaluate(()=>{
+  const failures=[];
+  const rect=e=>e.getBoundingClientRect();
+  const overlaps=(a,b)=>a.left<b.right-.5&&a.right>b.left+.5&&a.top<b.bottom-.5&&a.bottom>b.top+.5;
+  for(const row of document.querySelectorAll('.changeItem,.blockerItem,.milestone')){
+   if(!row.getClientRects().length)continue;
+   const body=row.querySelector(':scope > div'),status=row.querySelector(':scope > .status');
+   if(!body||!status)continue;
+   const r=rect(row),b=rect(body),s=rect(status),change=row.classList.contains('changeItem');
+   const mobile=innerWidth<=630;
+   if(b.width<r.width*(mobile&&change?.95:.48))failures.push('Narrow body: '+body.textContent.slice(0,70)+' ('+b.width+'/'+r.width+')');
+   if(overlaps(b,s))failures.push('Overlapping status: '+body.textContent.slice(0,70));
+   if(mobile&&(s.top<b.bottom-.5||s.left<b.left-.5||s.right>r.right+.5))failures.push('Incorrect stacked status: '+body.textContent.slice(0,70));
+   if(b.left<r.left-.5||b.right>r.right+.5||body.scrollWidth>body.clientWidth+1)failures.push('Text overflow: '+body.textContent.slice(0,70));
+  }
+  if(document.documentElement.scrollWidth>innerWidth+1)failures.push('Page overflow');
+  return failures;
+ });
+ assert.deepEqual(violations,[],'Release notes and milestone text must use readable columns, without overlapping statuses');
+}
+async function openAllNotes(page){
+ await page.locator('details.changes > summary').click();
+ for(const summary of await page.locator('.changeGroup > summary').all())await summary.click();
+ await page.locator('.milestonePanel > summary').click();
+}
+
 await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
 try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'+server.address().port;
  const p=manifest.products.find(x=>x.id==='ghost-signature'),expected=Math.min(p.next.milestones.every(x=>x.status==='complete')?100:99.9,Math.round(p.next.milestones.reduce((s,x)=>s+(x.status==='complete'?1:(x.checks||[]).filter(c=>c.status==='complete').length/((x.checks||[]).length+1)),0)/p.next.milestones.length*1000)/10);
@@ -26,7 +54,7 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   await notes.locator(':scope > summary').click();assert.equal(await notes.evaluate(x=>x.open),true);assert.equal(await page.locator('.changeGroup[open]').count(),0);
   const first=page.locator('.changeGroup').first();await first.locator('summary').click();assert.equal(await first.evaluate(x=>x.open),true);assert.equal(await first.locator('.changeItem').first().isVisible(),true);
   await first.locator('summary').click();await notes.locator(':scope > summary').click();assert.equal(await notes.evaluate(x=>x.open),false);
-  await notes.screenshot({path:'progress-notes-'+viewport.width+'-dark.png'});
+  await openAllNotes(page);await assertReadableNotes(page);await notes.screenshot({path:'progress-notes-'+viewport.width+'-dark.png'});
   await page.reload();await page.locator('.readinessHero').waitFor();await page.locator('.featureDisclosure').waitFor();assert.equal(await page.locator('.featureDisclosure').evaluate(x=>x.open),false);assert.equal(await notes.evaluate(x=>x.open),false);assert.equal(await page.locator('.changeGroup[open]').count(),0);
 
   await page.locator('.legendItem').first().click();assert.equal(await page.locator('.milestoneDetailHeading strong').textContent(),p.next.milestones[0].title);assert.equal(await page.locator('.legendItem').first().getAttribute('aria-pressed'),'true');
@@ -46,6 +74,25 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
  }
  // Refresh while the page stays open and preserve expanded details.
  const live=await browser.newPage();let snapshot=structuredClone(manifest);await live.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));await live.route('**/progress.json',r=>r.fulfill({json:snapshot}));await live.goto(url);await live.locator('.featureDisclosure').waitFor();assert.deepEqual(await live.evaluate(()=>[readinessPercent([{status:'complete'},{status:'development',checks:[{status:'complete'},{status:'planned'}]},{status:'planned'}]),readinessPercent([{status:'testing',checks:[{status:'complete'}]}]),readinessPercent([{status:'complete'}])]),[44.4,50,100]);await live.locator('details.changes > summary').click();snapshot.products[0].next.milestones.forEach(x=>{x.status='complete';for(const c of x.checks||[])c.status='complete';});await live.evaluate(()=>refreshLiveProgress());await live.waitForFunction(()=>document.querySelector('.percentValue')?.textContent==='100.0%');assert.equal(await live.locator('details.changes').evaluate(x=>x.open),true);assert.equal(await live.locator('.product').count(),manifest.products.length);assert.match(await live.locator('#liveStatus').textContent(),/last checked/);await live.close();
+
+ // Safari-family engine coverage, with nonempty rows in every release-note group.
+ const safari=await webkit.launch({headless:true});
+ try{
+  for(const viewport of [{width:320,height:568},{width:390,height:844},{width:430,height:932}]){
+   const q=await safari.newPage({viewport,isMobile:true,hasTouch:true,deviceScaleFactor:3});
+   const fixture=structuredClone(manifest);
+   for(const key of ['added','changed','fixed','removed','compatibility'])fixture.products[0].next.changes[key]=[{title:'Lazy local font discovery and compatibility review',detail:'Load Windows font families when the text or layers tool is first used. Confirm the layout uses the entire available width, even with a long detailed description.',status:'testing'}];
+   await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));
+   await q.route('**/progress.json',r=>r.fulfill({json:fixture}));
+   await q.goto(url);await q.locator('.readinessHero').waitFor();await openAllNotes(q);
+   assert.equal(await q.locator('.changeItem:visible').count(),5);await assertReadableNotes(q);
+   await q.locator('details.changes').screenshot({path:'progress-notes-webkit-'+viewport.width+'-dark.png'});
+   await q.locator('#theme').click();await assertReadableNotes(q);
+   await q.locator('details.changes').screenshot({path:'progress-notes-webkit-'+viewport.width+'-light.png'});
+   await q.close();
+  }
+ }finally{await safari.close();}
+ console.log('PASS WebKit mobile expanded release notes, readable text, non-overlapping status labels and both themes');
  console.log('PASS newest published default, asynchronous release list and preservation of manual choice');
  console.log('PASS responsive gradient roadmap, selectable milestones, light/dark modes, current progress, zero-progress and release API fallback');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
