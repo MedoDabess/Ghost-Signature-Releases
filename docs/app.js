@@ -37,7 +37,7 @@ function readinessPercent(milestones,weights){
 }
 function percentLabel(percent){return percent===null?'—':percent.toFixed(1)+'%';}
 function renderReadiness(p,milestones,percent,weights){
- const wrap=el('div','readinessHero');if(p.id==='md-launcher'&&p.next.status==='development')wrap.classList.add('launcherActiveReadiness');const tag=el('div','readinessKicker','OVERALL RELEASE READINESS');
+ const wrap=el('div','readinessHero'),tag=el('div','readinessKicker','OVERALL RELEASE READINESS');
  const top=el('div','readinessTop'),percentage=el('div','percentage'),number=el('strong','percentValue',percentLabel(percent));
  percentage.append(number,el('span','subtle',percent===null?'Awaiting approved milestone weights':'Verified weighted milestones and subchecks'));
  const state=el('span','readinessState',states[p.next.status]||'In development');state.dataset.state=p.next.status||'development';
@@ -53,7 +53,7 @@ function renderReadiness(p,milestones,percent,weights){
  const diagram=el('div','readinessDiagram'),id='roadmap-'+(++roadmapSerial);
  const svg=svgEl('svg',{viewBox:'0 0 680 154',class:'roadmapSvg','aria-hidden':'true',focusable:'false'});
  const defs=svgEl('defs'),gradient=svgEl('linearGradient',{id:id+'-gradient',x1:0,y1:0,x2:1,y2:0,gradientUnits:'objectBoundingBox'});
- for(const [offset,color] of (p.id==='md-launcher'&&p.next.status==='development'?[['0%','#e6a817'],['100%','#f6c84e']]:[['0%','#08b9aa'],['35%','#179fc8'],['57%','#80b8f7'],['78%','#3f79f4'],['100%','#8359f7']]))gradient.append(svgEl('stop',{offset,'stop-color':color}));
+ for(const [offset,color] of [['0%','#08b9aa'],['35%','#179fc8'],['57%','#80b8f7'],['78%','#3f79f4'],['100%','#8359f7']])gradient.append(svgEl('stop',{offset,'stop-color':color}));
  defs.append(gradient);const clip=svgEl('clipPath',{id:id+'-clip'});clip.append(svgEl('rect',{x:16,y:105,width:648,height:30,rx:15}));defs.append(clip);svg.append(defs);
  const left=16,width=648,barY=105,n=milestones.length,values=milestoneWeights(milestones,weights),thresholds=[0];
  if(values)for(const weight of values)thresholds.push(thresholds.at(-1)+weight);
