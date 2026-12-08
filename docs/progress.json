@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T10:00:25+00:00",
+  "updatedAt": "2026-12-08T10:01:14+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -579,7 +579,8 @@
           "Automated gates track the current source revision; passing a build is not proof that all roadmap features are implemented.",
           "Manual approvals and reviewed feature changes are recorded with the corresponding source change. Native runtime acceptance remains separate from build verification.",
           "From 1.5.3 onward, feature regression, matched performance measurements and native Windows acceptance are mandatory; packaging cannot substitute for evidence.",
-          "Readiness uses the approved milestone weights. Individual implementation and test subchecks are credited only when reviewed source evidence or a successful matching verification step is present. Native acceptance remains independent."
+          "Readiness uses the approved milestone weights. Individual implementation and test subchecks are credited only when reviewed source evidence or a successful matching verification step is present. Native acceptance remains independent.",
+          "A changed source revision or a skipped, failed or missing verification cannot earn credit for a previously verified automated subcheck."
         ]
       },
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
