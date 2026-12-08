@@ -2,9 +2,9 @@ import {chromium,webkit} from 'playwright';
 import {createServer} from 'node:http';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-const manifest=JSON.parse(fs.readFileSync('docs/progress.json','utf8'));
+const manifest=JSON.parse(fs.readFileSync('tests/fixtures/active-progress.json','utf8'));
 const comparisonCatalog=JSON.parse(fs.readFileSync('docs/comparisons.json','utf8'));
-const server=createServer((req,res)=>{const n=req.url.split('?')[0]==='/'?'index.html':req.url.split('?')[0].slice(1);if(!['index.html','app.js','locale.js','style.css','progress.json','comparisons.json'].includes(n)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',n.endsWith('.js')?'application/javascript':n.endsWith('.css')?'text/css':n.endsWith('.json')?'application/json':'text/html; charset=utf-8');res.end(fs.readFileSync('docs/'+n));});
+const server=createServer((req,res)=>{const n=req.url.split('?')[0]==='/'?'index.html':req.url.split('?')[0].slice(1);if(!['index.html','app.js','locale.js','style.css','progress.json','comparisons.json'].includes(n)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',n.endsWith('.js')?'application/javascript':n.endsWith('.css')?'text/css':n.endsWith('.json')?'application/json':'text/html; charset=utf-8');res.end(n==='progress.json'?JSON.stringify(manifest):fs.readFileSync('docs/'+n));});
 
 async function assertReadableNotes(page){
  const violations=await page.evaluate(()=>{
@@ -196,6 +196,13 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   }}finally{await arBrowser.close();}
  }
  console.log('PASS English/Arabic switch, persistence, RTL layout, dynamic data and both browser engines');
+ const rollover=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});let published=false,draft=true;let pendingSnapshot=structuredClone(manifest);
+ await rollover.route('**/progress.json',r=>r.fulfill({json:pendingSnapshot}));
+ await rollover.route('https://api.github.com/**',r=>{if(!published||!r.request().url().includes('/Ghost-Signature-Releases/'))return r.fulfill({status:503,body:'Unavailable'});const v='1.5.3',base='https://github.com/MedoDabess/Ghost-Signature-Releases';return r.fulfill({json:{tag_name:'v'+v,published_at:'2026-12-08T12:00:00Z',html_url:base+'/releases/tag/v'+v,draft,prerelease:false,assets:['Ghost-Signature-'+v+'-x64-setup.exe','Ghost-Signature-'+v+'-x64-setup.exe.sig','latest.json','SHA256SUMS.txt'].map(name=>({name,browser_download_url:base+'/releases/download/v'+v+'/'+name}))}});});
+ await rollover.goto(url);await rollover.locator('#progress-product').waitFor();await selectProgress(rollover,'ghost-signature');assert.equal(await visibleProgress(rollover).getAttribute('data-version'),'1.5.3');
+ published=true;await rollover.evaluate(()=>refreshLiveProgress());assert.equal(await visibleProgress(rollover).getAttribute('data-version'),'1.5.3');
+ draft=false;await rollover.evaluate(()=>refreshLiveProgress());assert.equal(await visibleProgress(rollover).getAttribute('data-version'),'1.5.4');assert.equal(await visibleProgress(rollover).locator('.percentValue').textContent(),'0.0%');assert.equal(await visibleProgress(rollover).locator('.emptyCycleBar').evaluate(e=>e.value),0);assert.equal(await visibleProgress(rollover).locator('.milestone,.changeItem,.blockerItem,.roadmapNode').count(),0);assert.equal(await visibleProgress(rollover).locator('.historyCard').count(),1);
+ const future=pendingSnapshot.products.find(x=>x.id==='ghost-signature');future.next={...future.next,version:'1.5.4',title:'Future reviewed scope'};await rollover.evaluate(()=>refreshLiveProgress());assert.match(await visibleProgress(rollover).textContent(),/Future reviewed scope/);assert.equal(await visibleProgress(rollover).locator('.emptyCycleBar').count(),0);await rollover.close();console.log('PASS publication-only empty rollover');
  console.log('PASS newest published default, asynchronous release list and preservation of manual choice');
  console.log('PASS responsive gradient roadmap, selectable milestones, light/dark modes, current progress, zero-progress and release API fallback');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

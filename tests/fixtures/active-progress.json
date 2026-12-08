@@ -1,0 +1,595 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-08T12:40:18+00:00",
+  "methodology": {
+    "label": "Release readiness",
+    "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
+    "weights": {
+      "scope": 2,
+      "performance": 25,
+      "ux": 15,
+      "features": 20,
+      "soft-update": 8,
+      "browser": 20,
+      "windows": 3,
+      "approval": 4,
+      "packaging": 3
+    }
+  },
+  "products": [
+    {
+      "id": "md-launcher",
+      "name": "MD Launcher",
+      "description": "One place to discover, install, update and launch MD software.",
+      "platform": "Windows x64",
+      "released": {
+        "version": "1.0.2",
+        "publishedAt": "2026-12-08T12:23:51Z",
+        "url": "https://github.com/MedoDabess/MD-Launcher-Releases/releases/tag/v1.0.2",
+        "download": "https://github.com/MedoDabess/MD-Launcher-Releases/releases/download/v1.0.2/MD.Launcher_1.0.2_x64-setup.exe"
+      },
+      "next": {
+        "version": "1.0.3",
+        "title": "MD Launcher v1.0.3 development cycle",
+        "summary": "New development cycle. The feature scope is awaiting confirmation; only verified v1.0.3 work earns readiness credit.",
+        "status": "planned",
+        "milestones": [
+          {
+            "id": "scope",
+            "title": "Update scope & planning",
+            "detail": "Define and approve the actual v1.0.3 changes and acceptance criteria.",
+            "status": "planned"
+          },
+          {
+            "id": "foundation",
+            "title": "Interface & usability",
+            "detail": "Implement approved interface and usability improvements; verify Windows startup.",
+            "status": "planned",
+            "checks": [
+              {
+                "id": "interface-v103",
+                "title": "Version-specific interface improvements",
+                "detail": "Implement the approved changes for this version.",
+                "status": "planned"
+              },
+              {
+                "id": "runtime",
+                "title": "Windows startup smoke test",
+                "detail": "Verify the v1.0.3 executable starts.",
+                "status": "planned"
+              }
+            ]
+          },
+          {
+            "id": "library",
+            "title": "App library & management",
+            "detail": "Implement approved catalog, install, launch and uninstall improvements; verify actual behavior.",
+            "status": "planned"
+          },
+          {
+            "id": "downloads",
+            "title": "Downloads & updates",
+            "detail": "Implement approved download and updater changes; verify successful and interrupted flows.",
+            "status": "planned"
+          },
+          {
+            "id": "security",
+            "title": "Security & performance",
+            "detail": "Review failure handling and security; measure startup, memory and responsiveness.",
+            "status": "planned"
+          },
+          {
+            "id": "browser",
+            "title": "Automated verification",
+            "detail": "Run version-specific functional and regression tests against the new revision.",
+            "status": "planned"
+          },
+          {
+            "id": "windows",
+            "title": "Windows build",
+            "detail": "Build and smoke-test the v1.0.3 Windows installer.",
+            "status": "planned"
+          },
+          {
+            "id": "approval",
+            "title": "Final acceptance",
+            "detail": "Obtain owner acceptance of the new Windows build.",
+            "status": "planned"
+          },
+          {
+            "id": "packaging",
+            "title": "Signed release readiness",
+            "detail": "Verify signed v1.0.3 installer and updater artifacts before publication.",
+            "status": "planned"
+          }
+        ],
+        "changes": {
+          "added": [],
+          "changed": [],
+          "fixed": [],
+          "removed": [],
+          "compatibility": []
+        },
+        "blockers": [
+          {
+            "id": "scope",
+            "title": "Update scope confirmation",
+            "detail": "The specific v1.0.3 changes and acceptance criteria have not yet been confirmed.",
+            "impact": "Required before implementation credit",
+            "status": "planned"
+          },
+          {
+            "id": "release",
+            "title": "Version-specific verification and release",
+            "detail": "New runtime tests, signed artifacts and owner acceptance are required.",
+            "impact": "Required before official v1.0.3 release",
+            "status": "planned"
+          }
+        ],
+        "notes": [
+          "Readiness starts from zero for the new cycle. Prior-version implementation and CI success do not count as v1.0.3 evidence.",
+          "Existing milestone weights are retained provisionally until the update scope is confirmed."
+        ]
+      },
+      "history": [],
+      "weights": {
+        "scope": 5,
+        "foundation": 15,
+        "library": 20,
+        "downloads": 20,
+        "security": 15,
+        "browser": 15,
+        "windows": 3,
+        "approval": 4,
+        "packaging": 3
+      }
+    },
+    {
+      "id": "ghost-signature",
+      "name": "Ghost Signature",
+      "description": "Protect your creative work with hidden image signatures and an offline image editor.",
+      "platform": "Windows x64",
+      "released": {
+        "version": "1.5.2",
+        "publishedAt": "2026-12-08T05:18:04Z",
+        "url": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v1.5.2",
+        "download": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases/download/v1.5.2/Ghost-Signature-1.5.2-x64-setup.exe"
+      },
+      "next": {
+        "version": "1.5.3",
+        "title": "Performance & User Experience",
+        "summary": "Development includes performance optimizations, creative image tools and soft update workflows. Each implementation and functional test is tracked independently; native verification and release acceptance remain separate.",
+        "status": "development",
+        "milestones": [
+          {
+            "id": "scope",
+            "title": "Scope approval",
+            "detail": "Owner approved the performance and user experience roadmap.",
+            "status": "complete"
+          },
+          {
+            "id": "performance",
+            "title": "Performance optimization",
+            "detail": "Phase 1 implemented; broader performance work and benchmark review remain.",
+            "status": "development",
+            "checks": [
+              {
+                "id": "preview",
+                "title": "Preview allocation and pixel fidelity",
+                "detail": "Verify exact preview pixels and released preview buffers in Chromium.",
+                "status": "complete"
+              },
+              {
+                "id": "render",
+                "title": "Redundant rendering and translation",
+                "detail": "Verify redundant canvas draws are eliminated and dynamic translations still work.",
+                "status": "complete"
+              },
+              {
+                "id": "fonts-source",
+                "title": "Lazy font discovery implementation",
+                "detail": "Review deferred font discovery when text or layers tools open.",
+                "status": "complete"
+              },
+              {
+                "id": "fonts-native",
+                "title": "Windows font discovery and first use",
+                "detail": "Verify installed Windows fonts, first-use latency and failure handling.",
+                "status": "testing"
+              },
+              {
+                "id": "signature-opt",
+                "title": "Signature processing optimization",
+                "detail": "Verify session reuse, responsive bit processing and signature/pixel parity.",
+                "status": "complete"
+              },
+              {
+                "id": "benchmark-browser",
+                "title": "Matched browser benchmark",
+                "detail": "Run the matched baseline and candidate benchmark with parity checks; not native Windows performance.",
+                "status": "complete"
+              },
+              {
+                "id": "benchmark-review",
+                "title": "Benchmark result acceptance",
+                "detail": "Review measured timings and regressions against the previous stable release.",
+                "status": "testing"
+              },
+              {
+                "id": "benchmark-native",
+                "title": "Native performance and memory",
+                "detail": "Measure Windows startup, memory and representative workloads.",
+                "status": "testing"
+              },
+              {
+                "id": "remaining",
+                "title": "Remaining approved performance work",
+                "detail": "Review and implement remaining performance optimizations.",
+                "status": "testing"
+              }
+            ]
+          },
+          {
+            "id": "ux",
+            "title": "User experience",
+            "detail": "Navigation, progress, accessibility and existing workflow polish.",
+            "status": "testing",
+            "checks": [
+              {
+                "id": "navigation",
+                "title": "Navigation and editor workflow",
+                "detail": "Verify home, creative tools and editor navigation in Chromium.",
+                "status": "complete"
+              },
+              {
+                "id": "keyboard",
+                "title": "Keyboard and focus controls",
+                "detail": "Verify editor shortcuts, splitter keyboard control and focus exit in Chromium.",
+                "status": "complete"
+              },
+              {
+                "id": "feedback",
+                "title": "Feedback and error handling",
+                "detail": "Verify visible cancellation, failed save and dirty-work feedback.",
+                "status": "complete"
+              },
+              {
+                "id": "zoom",
+                "title": "Preview zoom and fit",
+                "detail": "Verify actual-size, fit and synchronized preview controls.",
+                "status": "complete"
+              },
+              {
+                "id": "accessibility",
+                "title": "Full accessibility review",
+                "detail": "Review keyboard coverage, screen reader behavior and native Windows UI.",
+                "status": "testing"
+              },
+              {
+                "id": "native-ux",
+                "title": "Native user experience acceptance",
+                "detail": "Verify real Windows dialogs, navigation and workflow behavior.",
+                "status": "testing"
+              }
+            ]
+          },
+          {
+            "id": "features",
+            "title": "Feature improvements",
+            "detail": "Existing tool refinements and minor new editing tools.",
+            "status": "development",
+            "checks": [
+              {
+                "id": "format-source",
+                "title": "Format Changer implementation",
+                "detail": "Reviewed source evidence no longer matches; implementation review is required.",
+                "status": "testing"
+              },
+              {
+                "id": "format-test",
+                "title": "Format Changer browser verification",
+                "detail": "Verify three output formats, dimensions and transparency on a synthetic fixture.",
+                "status": "complete"
+              },
+              {
+                "id": "compress-source",
+                "title": "Image Compressor implementation",
+                "detail": "Reviewed source evidence no longer matches; implementation review is required.",
+                "status": "testing"
+              },
+              {
+                "id": "compress-test",
+                "title": "Image Compressor browser verification",
+                "detail": "Verify target size, unit selection, format preservation, output invalidation and invalid-image handling.",
+                "status": "complete"
+              },
+              {
+                "id": "creative-save",
+                "title": "Creative tools export and save handling",
+                "detail": "Verify exported bytes and mock native save cancellation and failure.",
+                "status": "complete"
+              },
+              {
+                "id": "creative-native",
+                "title": "Native creative tools and real-image acceptance",
+                "detail": "Verify Windows saves, representative real images, memory and signature compatibility warnings.",
+                "status": "testing"
+              },
+              {
+                "id": "reporting",
+                "title": "In-app and website reporting",
+                "detail": "Implement and verify user-reviewed diagnostic reporting.",
+                "status": "testing"
+              },
+              {
+                "id": "signature-compat",
+                "title": "Signature regression verification",
+                "detail": "Verify existing signature modes, wrong-password and integrity behavior using the core regression suite.",
+                "status": "complete"
+              }
+            ]
+          },
+          {
+            "id": "soft-update",
+            "title": "Soft required updates",
+            "detail": "Non-blocking update notices and safe defer/retry behavior.",
+            "status": "development",
+            "checks": [
+              {
+                "id": "notice-source",
+                "title": "Update notice and defer implementation",
+                "detail": "Reviewed source evidence no longer matches; implementation review is required.",
+                "status": "testing"
+              },
+              {
+                "id": "notice",
+                "title": "Non-blocking update notice",
+                "detail": "Verify a mocked updater announces without automatically installing.",
+                "status": "complete"
+              },
+              {
+                "id": "defer",
+                "title": "Defer and retry behavior",
+                "detail": "Verify dismissal, later versions and retry behavior with mocked updater.",
+                "status": "complete"
+              },
+              {
+                "id": "safety",
+                "title": "Unsaved work and update confirmation",
+                "detail": "Verify mocked update guards, confirmation and failure handling.",
+                "status": "complete"
+              },
+              {
+                "id": "native-update",
+                "title": "Native signed update validation",
+                "detail": "Verify signature enforcement, real installer execution and update recovery on Windows.",
+                "status": "testing"
+              }
+            ]
+          },
+          {
+            "id": "browser",
+            "title": "Browser verification",
+            "detail": "Automated verification of the current source revision passed.",
+            "status": "complete"
+          },
+          {
+            "id": "windows",
+            "title": "Windows preview",
+            "detail": "Awaiting automated verification of the current source revision.",
+            "status": "development"
+          },
+          {
+            "id": "approval",
+            "title": "Owner acceptance",
+            "detail": "Owner preview review and release approval.",
+            "status": "testing"
+          },
+          {
+            "id": "packaging",
+            "title": "Signed release readiness",
+            "detail": "Private signed candidate preparation is tracked separately; official release evidence and draft packaging remain required.",
+            "status": "testing"
+          }
+        ],
+        "changes": {
+          "added": [
+            {
+              "title": "Lazy local font discovery",
+              "detail": "Load Windows font families when the text or layers tool is first used.",
+              "status": "testing"
+            },
+            {
+              "title": "In-app and website reporting",
+              "detail": "Planned reporting for bugs, feedback and feature requests, with user-reviewed diagnostics and no automatic upload of private images or passwords.",
+              "status": "planned"
+            },
+            {
+              "title": "Image Format Changer",
+              "detail": "Convert images locally to JPG, PNG or WebP without changing pixel dimensions; preserve transparency where supported.",
+              "status": "testing"
+            },
+            {
+              "title": "Image Compressor",
+              "detail": "Compress PNG, JPG or WebP locally to a requested maximum file size while retaining the original format; automatically reduce dimensions if necessary and show the result before saving.",
+              "status": "testing"
+            },
+            {
+              "title": "MD Launcher installation prerequisite",
+              "detail": "Windows setup requires MD Launcher to be installed first. Native verification is pending.",
+              "status": "testing"
+            }
+          ],
+          "changed": [
+            {
+              "title": "Preview allocation and image resource cleanup",
+              "detail": "Write ImageData directly to the preview; release temporary decode canvas backing after readback.",
+              "status": "testing"
+            },
+            {
+              "title": "Workspace rendering",
+              "detail": "Avoid redundant editor compositing during unrelated state refreshes and translate changed UI subtrees rather than repeatedly scanning the workspace.",
+              "status": "testing"
+            },
+            {
+              "title": "Updated product branding",
+              "detail": "Use the approved Ghost Signature artwork in the app header.",
+              "status": "testing"
+            }
+          ],
+          "fixed": [
+            {
+              "title": "Dismissible dialogs",
+              "detail": "Close Settings, Report a problem and Batch Signatures by clicking outside; active batch processing continues safely.",
+              "status": "testing"
+            }
+          ],
+          "removed": [],
+          "compatibility": [
+            {
+              "title": "Existing signature formats",
+              "detail": "Preserve encrypted signature formats and verification workflows; regression checks are required for each source revision.",
+              "status": "testing"
+            }
+          ]
+        },
+        "blockers": [
+          {
+            "id": "implementation",
+            "title": "Remaining roadmap work",
+            "detail": "Complete performance, usability, feature and soft update work before release.",
+            "status": "development",
+            "impact": "Required for release readiness"
+          },
+          {
+            "id": "acceptance",
+            "title": "Final acceptance",
+            "detail": "Native preview, owner approval and signed packaging remain pending.",
+            "status": "testing",
+            "impact": "Required for public availability"
+          },
+          {
+            "id": "mandatory-verification",
+            "title": "Full feature and performance verification",
+            "detail": "All existing and changed features, matched benchmarks against the previous stable release, and installed Windows acceptance must be documented before official release.",
+            "status": "planned",
+            "impact": "Mandatory release gate"
+          }
+        ],
+        "notes": [
+          "Automated gates track the current source revision; passing a build is not proof that all roadmap features are implemented.",
+          "Manual approvals and reviewed feature changes are recorded with the corresponding source change. Native runtime acceptance remains separate from build verification.",
+          "From 1.5.3 onward, feature regression, matched performance measurements and native Windows acceptance are mandatory; packaging cannot substitute for evidence.",
+          "Readiness uses the approved milestone weights. Individual implementation and test subchecks are credited only when reviewed source evidence or a successful matching verification step is present. Native acceptance remains independent.",
+          "A changed source revision or a skipped, failed or missing verification cannot earn credit for a previously verified automated subcheck."
+        ]
+      },
+      "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
+      "changelog": "https://github.com/MedoDabess/Ghost-Signature-Releases/blob/main/CHANGELOG.md",
+      "releases": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases",
+      "history": [
+        {
+          "version": "1.5.2",
+          "title": "Editor Experience & Polish",
+          "changes": {
+            "added": [
+              {
+                "title": "Animated appearance control",
+                "detail": "A moon/sun switch with remembered light and dark appearance, subtle transitions and reduced-motion support.",
+                "status": "testing"
+              },
+              {
+                "title": "Workspace controls",
+                "detail": "Tooltips and keyboard shortcuts, adjustable properties-panel width and a focused fullscreen editor.",
+                "status": "testing"
+              },
+              {
+                "title": "Advanced typography",
+                "detail": "Direct left, center and right alignment; installed local font enumeration; underline and strikethrough; adjustable line and letter spacing.",
+                "status": "testing"
+              },
+              {
+                "title": "Text effects",
+                "detail": "Configurable shadows, outlines and backgrounds, with controls for color, blur, offset and width as applicable.",
+                "status": "testing"
+              },
+              {
+                "title": "Text geometry",
+                "detail": "Mouse rotation, numeric angle adjustment, and independent wrapping width without changing font size.",
+                "status": "testing"
+              },
+              {
+                "title": "Smart editing",
+                "detail": "Alignment guides, optional snapping, Shift-click selection of multiple text objects, keyboard nudging, duplication and position/dimension feedback.",
+                "status": "testing"
+              },
+              {
+                "title": "Editable-object history",
+                "detail": "Undo and redo for pending text changes, object movement, styling, creation, duplication and deletion.",
+                "status": "testing"
+              }
+            ],
+            "changed": [
+              {
+                "title": "Text preview and raster export",
+                "detail": "A shared canvas renderer replaces separate visible textarea rendering; pending text remains editable until applied.",
+                "status": "testing"
+              },
+              {
+                "title": "Zoom and dragging",
+                "detail": "Zoom updates layout without redundant full-image compositing; pointer updates are coalesced.",
+                "status": "complete"
+              },
+              {
+                "title": "Canvas resource management",
+                "detail": "Drawing buffers are allocated on demand and editor buffers are released on exit or replacement. A comparative browser test passed; this is not a claim about total Windows RAM savings.",
+                "status": "complete"
+              },
+              {
+                "title": "Alignment controls",
+                "detail": "Three direct physical alignment buttons replace the previous Start/Center/End dropdown.",
+                "status": "testing"
+              }
+            ],
+            "fixed": [
+              {
+                "title": "Redundant image processing",
+                "detail": "Removed duplicate filtered drawing and unnecessary zoom-triggered redraws.",
+                "status": "complete"
+              },
+              {
+                "title": "Retained editor resources",
+                "detail": "Release unneeded canvas backing stores and drop saved-image references when opening a different original.",
+                "status": "complete"
+              }
+            ],
+            "removed": [
+              {
+                "title": "Old text alignment dropdown",
+                "detail": "Replaced with direct Left / Center / Right buttons. Alignment functionality is retained.",
+                "status": "complete"
+              },
+              {
+                "title": "Plain appearance toggle",
+                "detail": "Replaced by the animated sun/moon switch. Light and dark modes remain available.",
+                "status": "complete"
+              }
+            ],
+            "compatibility": [
+              {
+                "title": "Existing secret signature formats",
+                "detail": "Historical signed PNG and reconstructed V1.1 packet checks passed, alongside the legacy demo and wrong-password checks. No signature-format migration is introduced.",
+                "status": "complete"
+              },
+              {
+                "title": "Existing workflows",
+                "detail": "Image preparation, signature embedding and verification, batch processing and the signed updater are retained; final desktop regression review remains outstanding.",
+                "status": "testing"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
