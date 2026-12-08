@@ -1,15 +1,15 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=t(text);return n;};
-const allowedHost='github.com',allowedPath='/MedoDabess/Ghost-Signature-Releases';
-function safeLink(url){const u=new URL(url);if(u.protocol!=='https:'||u.hostname!==allowedHost||u.username||u.password||!(u.pathname===allowedPath||u.pathname.startsWith(allowedPath+'/')))throw Error('Unexpected link');return u.href;}
+const allowedHost='github.com',allowedPaths=['/MedoDabess/Ghost-Signature-Releases','/MedoDabess/MD-Launcher-Releases'];
+function safeLink(url){const u=new URL(url);if(u.protocol!=='https:'||u.hostname!==allowedHost||u.username||u.password||!allowedPaths.some(path=>u.pathname===path||u.pathname.startsWith(path+'/')))throw Error('Unexpected link');return u.href;}
 function link(label,url,cls='btn'){const a=el('a',cls,label);a.href=safeLink(url);return a;}
 function theme(light){document.documentElement.classList.toggle('light',light);$('theme').setAttribute('aria-checked',String(light));try{localStorage.setItem('md-studio-theme',light?'light':'dark');}catch(_){}}
 localizeStatic();
 let light=false;try{light=localStorage.getItem('md-studio-theme')==='light';}catch(_){}theme(light);$('theme').onclick=()=>theme(!document.documentElement.classList.contains('light'));
 const states={complete:'Complete',testing:'Testing',development:'In development',planned:'Planned',ready:'Ready',released:'Released'};
 const version=/^\d+\.\d+\.\d+$/;
-function renderHistory(p,target=$('progressList')){if(!p.history?.length)return;const box=el('details','historyCard');box.append(el('summary','','Completed development cycles'));for(const h of [...p.history].reverse()){const row=el('div','archiveRow');row.append(el('strong','','v'+h.version+' · '+h.title),el('span','subtle','Released'));const a=link('Official release notes','https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v'+h.version,'archiveLink');row.append(a);box.append(row);}target.append(box);}
+function renderHistory(p,target=$('progressList')){if(!p.history?.length)return;const box=el('details','historyCard');box.append(el('summary','','Completed development cycles'));for(const h of [...p.history].reverse()){const row=el('div','archiveRow');row.append(el('strong','','v'+h.version+' · '+h.title),el('span','subtle','Released'));const a=link('Official release notes','https://github.com/MedoDabess/'+(p.id==='md-launcher'?'MD-Launcher-Releases':'Ghost-Signature-Releases')+'/releases/tag/v'+h.version,'archiveLink');row.append(a);box.append(row);}target.append(box);}
 // An original software-release timeline: the gradient represents the verified percentage,
 // and each milestone marker reflects its actual status, even when work finishes out of order.
 let roadmapSerial=0;
@@ -180,21 +180,28 @@ function renderComparisons(data,manifest,live){
 async function loadComparisons(manifest){try{const r=await fetch('comparisons.json',{cache:'no-cache'});if(!r.ok)throw Error('Unavailable');const data=await r.json();renderComparisons(data,manifest,null);const live=await publicVersionList();if(live)renderComparisons(data,manifest,live);}catch(_){$('comparisonList').textContent=t('Version comparisons are temporarily unavailable.');}}
 
 async function refreshOfficialRelease(m){
-  // A public, read-only API check. The site never receives repository secrets.
-  const p=m.products.find(x=>x.id==='ghost-signature');
-  if(!p)return m;
-  try{
-    const r=await fetch('https://api.github.com/repos/MedoDabess/Ghost-Signature-Releases/releases/latest',{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(5000)});
-    if(!r.ok)throw Error('Release API unavailable');
-    const latest=await r.json(),v=latest.tag_name?.replace(/^v/,'');
-    if(!version.test(v||'')||latest.draft||latest.prerelease||cmp(v,p.released.version)<0)throw Error('Unexpected release metadata');
-    const asset=latest.assets?.find(x=>x.name==='Ghost-Signature-'+v+'-x64-setup.exe');
-    if(!asset)throw Error('Official installer not found');
-    const current={version:v,publishedAt:latest.published_at,url:safeLink(latest.html_url),download:safeLink(asset.browser_download_url)};
-    p.released=current;
-    if(p.next&&cmp(p.next.version,v)<=0){p.history=p.history||[];if(!p.history.some(x=>x.version===p.next.version))p.history.push({version:p.next.version,title:p.next.title,changes:p.next.changes});p.next=null;}
-    $('releaseSource').textContent=t('Official download version checked against GitHub Releases.');
-  }catch(_){$('releaseSource').textContent=t('Using the last synchronized release snapshot. Check All releases for the newest published version.');}
+  // Independent public read-only checks for BOTH products, regardless of the selected dashboard.
+  const repositories={'ghost-signature':'Ghost-Signature-Releases','md-launcher':'MD-Launcher-Releases'};
+  const results=await Promise.all(m.products.map(async p=>{
+    const repo=repositories[p.id];if(!repo)return true;
+    try{
+      const r=await fetch('https://api.github.com/repos/MedoDabess/'+repo+'/releases/latest',{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(5000)});
+      if(r.status===404&&!p.released)return true;
+      if(!r.ok)throw Error('Release API unavailable');
+      const latest=await r.json(),v=latest.tag_name?.replace(/^v/,'');
+      if(!version.test(v||'')||latest.draft||latest.prerelease||!latest.published_at||(p.released&&cmp(v,p.released.version)<0))throw Error('Unexpected release metadata');
+      const assets=latest.assets||[];
+      const names=p.id==='md-launcher'?['MD.Launcher_'+v+'_x64-setup.exe','MD Launcher_'+v+'_x64-setup.exe','MD-Launcher-'+v+'-x64-setup.exe','MD-Launcher_'+v+'_x64-setup.exe']:['Ghost-Signature-'+v+'-x64-setup.exe'];
+      const asset=assets.find(x=>names.includes(x.name));
+      if(!asset)throw Error('Official installer not found');
+      if(p.id==='md-launcher'&&(!assets.some(x=>x.name===asset.name+'.sig')||!assets.some(x=>x.name==='latest.json')))throw Error('Signed update assets not found');
+      const current={version:v,publishedAt:latest.published_at,url:safeLink(latest.html_url),download:safeLink(asset.browser_download_url)};
+      p.released=current;
+      if(p.next?.version&&cmp(p.next.version,v)<=0){p.history=p.history||[];if(!p.history.some(x=>x.version===p.next.version))p.history.push({version:p.next.version,title:p.next.title,changes:p.next.changes});p.next=null;}
+      return true;
+    }catch(_){return false;}
+  }));
+  $('releaseSource').textContent=t(results.every(Boolean)?'Official download versions checked against GitHub Releases.':'Using last synchronized release details for any unavailable release checks.');
   return m;
 }
 // On an actual browser reload, start at the development section, not the previous anchor.
