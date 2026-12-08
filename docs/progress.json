@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T05:25:17+00:00",
+  "updatedAt": "2026-12-08T05:30:13+00:00",
   "methodology": {
     "label": "Release readiness",
-    "description": "Release readiness is calculated from the current version's equally weighted milestones. Only completed milestones count. Feature and performance verification are required release gates; official publication is checked independently."
+    "description": "Release readiness uses equally weighted milestones and verified subchecks, with a final acceptance share reserved for each milestone. Only completed evidence counts. Official publication is verified separately."
   },
   "products": [
     {
@@ -33,13 +33,65 @@
             "id": "performance",
             "title": "Performance optimization",
             "detail": "Phase 1 implemented; broader performance work and benchmark review remain.",
-            "status": "development"
+            "status": "development",
+            "checks": [
+              {
+                "id": "preview",
+                "title": "Preview allocation and pixel fidelity",
+                "detail": "Phase 1 Chromium regression passed: exact preview pixels, zero extra preview allocations/draws and reset releases preview backing.",
+                "status": "complete"
+              },
+              {
+                "id": "render",
+                "title": "Redundant rendering and translation",
+                "detail": "Phase 1 Chromium regression passed: ten state refreshes caused zero redundant draws; dynamic Arabic/English translation remained functional.",
+                "status": "complete"
+              },
+              {
+                "id": "fonts",
+                "title": "Lazy font discovery",
+                "detail": "Implemented; installed Windows font enumeration and first-use behavior require verification.",
+                "status": "testing"
+              },
+              {
+                "id": "remaining",
+                "title": "Remaining performance optimizations",
+                "detail": "Review and implement remaining approved performance work.",
+                "status": "planned"
+              },
+              {
+                "id": "benchmark",
+                "title": "Full matched performance benchmark",
+                "detail": "Measure the candidate against the previous stable release, review regressions and native resource behavior.",
+                "status": "planned"
+              }
+            ]
           },
           {
             "id": "ux",
             "title": "User experience",
             "detail": "Navigation, progress, accessibility and existing workflow polish.",
-            "status": "planned"
+            "status": "planned",
+            "checks": [
+              {
+                "id": "navigation",
+                "title": "Navigation and workflow polish",
+                "detail": "Verify agreed navigation and workflow changes.",
+                "status": "planned"
+              },
+              {
+                "id": "accessibility",
+                "title": "Accessibility",
+                "detail": "Verify agreed keyboard, visual and accessibility improvements.",
+                "status": "planned"
+              },
+              {
+                "id": "feedback",
+                "title": "Progress and feedback",
+                "detail": "Verify agreed progress indicators and user feedback.",
+                "status": "planned"
+              }
+            ]
           },
           {
             "id": "features",
@@ -51,7 +103,27 @@
             "id": "soft-update",
             "title": "Soft required updates",
             "detail": "Non-blocking update notices and safe defer/retry behavior.",
-            "status": "planned"
+            "status": "planned",
+            "checks": [
+              {
+                "id": "notice",
+                "title": "Update notice",
+                "detail": "Verify non-blocking update notice.",
+                "status": "planned"
+              },
+              {
+                "id": "defer",
+                "title": "Defer and retry",
+                "detail": "Verify safe defer and retry behavior.",
+                "status": "planned"
+              },
+              {
+                "id": "safety",
+                "title": "Update compatibility",
+                "detail": "Verify signed update compatibility and safe error handling.",
+                "status": "planned"
+              }
+            ]
           },
           {
             "id": "browser",
@@ -134,7 +206,8 @@
         "notes": [
           "Automated gates track the current source revision; passing a build is not proof that all roadmap features are implemented.",
           "Manual approvals and reviewed feature changes are recorded with the corresponding source change. Native runtime acceptance remains separate from build verification.",
-          "From 1.5.3 onward, feature regression, matched performance measurements and native Windows acceptance are mandatory; packaging cannot substitute for evidence."
+          "From 1.5.3 onward, feature regression, matched performance measurements and native Windows acceptance are mandatory; packaging cannot substitute for evidence.",
+          "Fractional readiness uses verified subchecks within each equally weighted milestone, with a separate final acceptance share. Phase 1 browser checks passed on the same frontend files; full native and release verification remain pending."
         ]
       },
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
