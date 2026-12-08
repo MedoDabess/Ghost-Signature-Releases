@@ -20,7 +20,7 @@
       "next": {
         "version": "1.5.2",
         "title": "Editor Experience & Polish",
-        "summary": "A substantial editor upgrade with more expressive typography, smarter object manipulation and a more responsive workspace. Browser checks, Rust tests and the latest Windows preview installer build have passed. Final desktop acceptance, signed packaging and publication remain outstanding.",
+        "summary": "The editor upgrade has passed browser, JavaScript, Rust and Windows preview checks. The owner has requested official release preparation. Signed packaging is underway; manual Windows acceptance and final publication are not yet recorded.",
         "status": "testing",
         "milestones": [
           {
@@ -50,7 +50,7 @@
           {
             "id": "review",
             "title": "Final acceptance",
-            "detail": "Manual desktop acceptance and owner approval remain before official packaging and publication.",
+            "detail": "Owner requested official release preparation. Signed packaging and final desktop acceptance remain outstanding.",
             "status": "testing"
           }
         ],
@@ -161,16 +161,16 @@
           },
           {
             "id": "owner",
-            "title": "Owner acceptance",
-            "detail": "The developer must review the preview and approve it, or request fixes. No release approval has been recorded.",
+            "title": "Final owner publication",
+            "detail": "The owner requested release preparation. Final publication of the signed draft remains pending.",
             "status": "planned",
-            "impact": "Required before release packaging"
+            "impact": "Required to make the release publicly available"
           },
           {
             "id": "release",
             "title": "Signed release packaging and publication",
-            "detail": "After acceptance, prepare and verify the signed release package and update manifest; publish only with owner approval. The current preview installer is not a public release.",
-            "status": "planned",
+            "detail": "Prepare and validate the signed installer, checksum and update manifest. Publish only the verified draft.",
+            "status": "development",
             "impact": "Required for public availability"
           }
         ],
