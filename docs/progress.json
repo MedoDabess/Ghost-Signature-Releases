@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T05:02:09+00:00",
+  "updatedAt": "2026-12-08T05:03:29+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness is calculated from five equally weighted milestones. Only completed milestones count. The percentage is a reviewed snapshot, not a live build estimate. Outstanding release gates are shown separately; publication is confirmed only from an official release."
@@ -38,8 +38,8 @@
           {
             "id": "browser",
             "title": "Editor and compatibility checks",
-            "detail": "Awaiting automated verification of the current source revision.",
-            "status": "development"
+            "detail": "Automated verification of the current source revision passed.",
+            "status": "complete"
           },
           {
             "id": "windows",
