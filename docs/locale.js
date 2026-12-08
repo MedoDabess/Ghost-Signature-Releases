@@ -344,7 +344,7 @@ function t(value){
  if(!isArabic||typeof value!=='string'||!value)return value;
  const s=value.trim();
  if(Object.hasOwn(ARABIC,s))return ARABIC[s];
- if(/[\u0600-\u06ff]/.test(s)||!/[A-Za-z]/.test(s)||/^v?\d+(?:\.\d+)*$/.test(s))return s;
+ if(!/[A-Za-z]/.test(s)||/^v?\d+(?:\.\d+)*$/.test(s))return s;
  let m;
  if((m=s.match(/^Download v(\d+\.\d+\.\d+)$/)))return 'تحميل الإصدار '+m[1];
  if((m=s.match(/^(\d+) products?$/)))return 'عدد البرامج: '+m[1];
@@ -358,6 +358,7 @@ function t(value){
  if((m=s.match(/^([\d.,]+)% (better|worse)$/)))return m[1]+'% '+t(m[2]);
  if((m=s.match(/^([\d.,]+) (ms|MB|calls)$/)))return m[1]+' '+t(m[2]);
  if((m=s.match(/^(.+) v([\d.]+)$/)))return t(m[1])+' '+m[2];
+ if(/[\u0600-\u06ff]/.test(s))return s;
  if(s.includes(' · '))return s.split(' · ').map(t).join(' · ');
  if(s.includes(' — '))return s.split(' — ').map(t).join(' — ');
  if(s==='English'||s==='العربية'||s==='Switch to Arabic')return s;
