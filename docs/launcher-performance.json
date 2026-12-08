@@ -1,5 +1,57 @@
 {
   "schemaVersion": 1,
-  "baseline": null,
-  "comparisons": {}
+  "baseline": {
+    "version": "1.0.2",
+    "sourceSha": "30bd56ff6d9eb77edd2de7f2b0f5f937437251d9",
+    "method": "chromium-mocked-bridge-v1",
+    "metrics": {
+      "ui-startup": {
+        "median": 53.2,
+        "p95": 57.7,
+        "samples": 10
+      },
+      "catalog-ready": {
+        "median": 136.3,
+        "p95": 141.2,
+        "samples": 10
+      },
+      "search": {
+        "median": 8.4,
+        "p95": 10.3,
+        "samples": 10
+      },
+      "details": {
+        "median": 38.65,
+        "p95": 51.5,
+        "samples": 10
+      },
+      "settings": {
+        "median": 38.25,
+        "p95": 39.6,
+        "samples": 10
+      },
+      "refresh": {
+        "median": 213.4,
+        "p95": 219,
+        "samples": 10
+      },
+      "version-picker": {
+        "median": 36.55,
+        "p95": 38.6,
+        "samples": 10
+      },
+      "install-flow": {
+        "median": 809,
+        "p95": 824.1,
+        "samples": 10
+      },
+      "uninstall-flow": {
+        "median": 34.2,
+        "p95": 36.1,
+        "samples": 10
+      }
+    }
+  },
+  "comparisons": {},
+  "runId": 48066234843
 }
