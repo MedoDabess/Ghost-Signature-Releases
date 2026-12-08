@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T05:55:50+00:00",
+  "updatedAt": "2026-12-08T06:00:06+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -68,7 +68,7 @@
                 "id": "remaining",
                 "title": "Remaining performance optimizations",
                 "detail": "Review and implement remaining approved performance work.",
-                "status": "planned"
+                "status": "development"
               },
               {
                 "id": "benchmark",
@@ -139,8 +139,8 @@
           {
             "id": "browser",
             "title": "Browser verification",
-            "detail": "Automated verification of the current source revision passed.",
-            "status": "complete"
+            "detail": "Automated verification of the current source revision is running or queued.",
+            "status": "testing"
           },
           {
             "id": "windows",
