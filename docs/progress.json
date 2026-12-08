@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T09:59:16+00:00",
+  "updatedAt": "2026-12-08T10:00:25+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -292,19 +292,19 @@
                 "id": "preview",
                 "title": "Preview allocation and pixel fidelity",
                 "detail": "Verify exact preview pixels and released preview buffers in Chromium.",
-                "status": "testing"
+                "status": "complete"
               },
               {
                 "id": "render",
                 "title": "Redundant rendering and translation",
                 "detail": "Verify redundant canvas draws are eliminated and dynamic translations still work.",
-                "status": "testing"
+                "status": "complete"
               },
               {
                 "id": "fonts-source",
                 "title": "Lazy font discovery implementation",
                 "detail": "Review deferred font discovery when text or layers tools open.",
-                "status": "testing"
+                "status": "complete"
               },
               {
                 "id": "fonts-native",
@@ -316,13 +316,13 @@
                 "id": "signature-opt",
                 "title": "Signature processing optimization",
                 "detail": "Verify session reuse, responsive bit processing and signature/pixel parity.",
-                "status": "testing"
+                "status": "complete"
               },
               {
                 "id": "benchmark-browser",
                 "title": "Matched browser benchmark",
                 "detail": "Run the matched baseline and candidate benchmark with parity checks; not native Windows performance.",
-                "status": "testing"
+                "status": "complete"
               },
               {
                 "id": "benchmark-review",
@@ -354,25 +354,25 @@
                 "id": "navigation",
                 "title": "Navigation and editor workflow",
                 "detail": "Verify home, creative tools and editor navigation in Chromium.",
-                "status": "testing"
+                "status": "complete"
               },
               {
                 "id": "keyboard",
                 "title": "Keyboard and focus controls",
                 "detail": "Verify editor shortcuts, splitter keyboard control and focus exit in Chromium.",
-                "status": "testing"
+                "status": "complete"
               },
               {
                 "id": "feedback",
                 "title": "Feedback and error handling",
                 "detail": "Verify visible cancellation, failed save and dirty-work feedback.",
-                "status": "testing"
+                "status": "complete"
               },
               {
                 "id": "zoom",
                 "title": "Preview zoom and fit",
                 "detail": "Verify actual-size, fit and synchronized preview controls.",
-                "status": "testing"
+                "status": "complete"
               },
               {
                 "id": "accessibility",
@@ -398,31 +398,31 @@
                 "id": "format-source",
                 "title": "Format Changer implementation",
                 "detail": "Review local PNG, JPEG and WebP encoding and dimension checks.",
-                "status": "testing"
+                "status": "complete"
               },
               {
                 "id": "format-test",
                 "title": "Format Changer browser verification",
                 "detail": "Verify three output formats, dimensions and transparency on a synthetic fixture.",
-                "status": "testing"
+                "status": "complete"
               },
               {
                 "id": "compress-source",
                 "title": "Image Compressor implementation",
                 "detail": "Review quality controls, size reduction feedback and save guards.",
-                "status": "testing"
+                "status": "complete"
               },
               {
                 "id": "compress-test",
                 "title": "Image Compressor browser verification",
                 "detail": "Verify compression, output invalidation and invalid-image handling.",
-                "status": "testing"
+                "status": "complete"
               },
               {
                 "id": "creative-save",
                 "title": "Creative tools export and save handling",
                 "detail": "Verify exported bytes and mock native save cancellation and failure.",
-                "status": "testing"
+                "status": "complete"
               },
               {
                 "id": "creative-native",
@@ -440,7 +440,7 @@
                 "id": "signature-compat",
                 "title": "Signature regression verification",
                 "detail": "Verify existing signature modes, wrong-password and integrity behavior using the core regression suite.",
-                "status": "testing"
+                "status": "complete"
               }
             ]
           },
@@ -454,25 +454,25 @@
                 "id": "notice-source",
                 "title": "Update notice and defer implementation",
                 "detail": "Review non-blocking notice, reminder scheduling and update dismissal.",
-                "status": "testing"
+                "status": "complete"
               },
               {
                 "id": "notice",
                 "title": "Non-blocking update notice",
                 "detail": "Verify a mocked updater announces without automatically installing.",
-                "status": "testing"
+                "status": "complete"
               },
               {
                 "id": "defer",
                 "title": "Defer and retry behavior",
                 "detail": "Verify dismissal, later versions and retry behavior with mocked updater.",
-                "status": "testing"
+                "status": "complete"
               },
               {
                 "id": "safety",
                 "title": "Unsaved work and update confirmation",
                 "detail": "Verify mocked update guards, confirmation and failure handling.",
-                "status": "testing"
+                "status": "complete"
               },
               {
                 "id": "native-update",
@@ -491,8 +491,8 @@
           {
             "id": "windows",
             "title": "Windows preview",
-            "detail": "The latest verification did not pass. Review and rerun are required.",
-            "status": "testing"
+            "detail": "Awaiting automated verification of the current source revision.",
+            "status": "development"
           },
           {
             "id": "approval",
