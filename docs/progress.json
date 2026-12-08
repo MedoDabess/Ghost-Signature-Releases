@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T11:29:17+00:00",
+  "updatedAt": "2026-12-08T11:31:47+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -497,8 +497,8 @@
           {
             "id": "windows",
             "title": "Windows preview",
-            "detail": "Automated verification of the current source revision is running or queued.",
-            "status": "testing"
+            "detail": "Awaiting automated verification of the current source revision.",
+            "status": "development"
           },
           {
             "id": "approval",
@@ -554,7 +554,7 @@
             },
             {
               "title": "Updated product branding",
-              "detail": "Use the approved Ghost Signature artwork in the app and Windows icon generator. Native verification is pending.",
+              "detail": "Use the approved Ghost Signature artwork in the app header.",
               "status": "testing"
             }
           ],
