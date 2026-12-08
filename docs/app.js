@@ -9,7 +9,7 @@ localizeStatic();
 let light=false;try{light=localStorage.getItem('md-studio-theme')==='light';}catch(_){}theme(light);$('theme').onclick=()=>theme(!document.documentElement.classList.contains('light'));
 const states={complete:'Complete',testing:'Testing',development:'In development',planned:'Planned',ready:'Ready',released:'Released'};
 const version=/^\d+\.\d+\.\d+$/;
-function renderHistory(p){if(!p.history?.length)return;const box=el('details','historyCard');box.append(el('summary','','Completed development cycles'));for(const h of [...p.history].reverse()){const row=el('div','archiveRow');row.append(el('strong','','v'+h.version+' · '+h.title),el('span','subtle','Released'));const a=link('Official release notes','https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v'+h.version,'archiveLink');row.append(a);box.append(row);}$('progressList').append(box);}
+function renderHistory(p,target=$('progressList')){if(!p.history?.length)return;const box=el('details','historyCard');box.append(el('summary','','Completed development cycles'));for(const h of [...p.history].reverse()){const row=el('div','archiveRow');row.append(el('strong','','v'+h.version+' · '+h.title),el('span','subtle','Released'));const a=link('Official release notes','https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v'+h.version,'archiveLink');row.append(a);box.append(row);}target.append(box);}
 // An original software-release timeline: the gradient represents the verified percentage,
 // and each milestone marker reflects its actual status, even when work finishes out of order.
 let roadmapSerial=0;
@@ -45,8 +45,8 @@ function renderReadiness(p,milestones,percent,weights){
  const last=[...milestones].reverse().find(x=>x.status==='complete'),active=milestones.find(x=>x.status==='testing'||x.status==='development')||milestones.find(x=>x.status!=='complete');
  const stats=el('div','readinessStats'),latest=el('div','readinessStat latestMilestone'),from=el('div','readinessStat'),to=el('div','readinessStat');
  latest.append(el('span','statLabel','LATEST VERIFIED MILESTONE'),el('strong','statValue',last?.title||'Not started'));
- from.append(el('span','statLabel','RELEASED'),el('strong','statValue','v'+p.released.version));
- to.append(el('span','statLabel','IN DEVELOPMENT'),el('strong','statValue','v'+p.next.version));
+ from.append(el('span','statLabel','RELEASED'),el('strong','statValue',p.released?'v'+p.released.version:'Not released'));
+ to.append(el('span','statLabel','IN DEVELOPMENT'),el('strong','statValue',p.next.version?'v'+p.next.version:'Not announced'));
  stats.append(latest,from,to);wrap.append(stats);
  // Keep a native progress element for accessibility; the visible chart is SVG.
  const accessible=el('progress','srProgress');accessible.max=100;if(percent!==null)accessible.value=percent;accessible.setAttribute('aria-label',t('Release readiness'));wrap.append(accessible);
@@ -80,12 +80,18 @@ function renderReadiness(p,milestones,percent,weights){
  const next=el('div','readinessFoot');next.append(el('span','',active?'Next gate: '+active.title:'All recorded readiness milestones complete'),el('span','',p.next.blockers?.length?String(p.next.blockers.length)+' outstanding release requirements':'No outstanding requirements recorded'));wrap.append(next);return wrap;
 }
 
+function productDisclosure(p,percent){
+ const group=el('details','progressCard productDisclosure');group.dataset.productId=p.id;group.open=p.id==='md-launcher';
+ const summary=el('summary','changesSummary'),label=el('span','changesLabel'),toggle=el('span','tag',group.open?'−':'+');toggle.setAttribute('aria-hidden','true');
+ label.append(el('strong','',p.name),el('span','subtle',p.next?(p.next.version?'v'+p.next.version+' · ':'')+p.next.title+' · '+percentLabel(percent):'Development status'));
+ summary.append(label,toggle);group.append(summary);group.addEventListener('toggle',()=>{toggle.textContent=group.open?'−':'+';});$('progressList').append(group);return group;
+}
 function render(m){if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');$('count').textContent=t(m.products.length+' product'+(m.products.length===1?'':'s'));$('updated').textContent=t('Reviewed '+m.updatedAt);$('methodology').textContent=t(m.methodology.description);
-for(const p of m.products){if(!version.test(p.released.version))throw Error('Invalid release version');const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');mark.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v-3a11 11 0 0 1 22 0v13l-5-3-6 3-6-3-5 3Z"/><circle cx="12" cy="15" r="1" fill="currentColor"/><circle cx="20" cy="15" r="1" fill="currentColor"/></svg>';row.append(mark,el('span','tag','v'+p.released.version+' · Released'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+' · Local processing'));const actions=el('div','actions');actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));card.append(actions);$('productList').append(card);
-const resources=[['User guide','Installation, tools and troubleshooting.',p.guide],['Changelog','Published features and improvements.',p.changelog],['All releases','Official version history and downloads.',p.releases]];for(const [title,desc,url] of resources){const a=link('',url,'resource');a.append(el('strong','',p.name+' · '+title),el('p','',desc));$('resourceList').append(a);}
-if(!p.next){const idle=el('article','progressCard');idle.append(el('h3','',p.name),el('p','subtle','The latest version is published. The next development cycle has not been announced.'));$('progressList').append(idle);renderHistory(p);continue;}if(!version.test(p.next.version))throw Error('Invalid target version');
-const milestones=p.next.milestones||[],weights=m.methodology.weights,percent=readinessPercent(milestones,weights);
-const c=el('article','progressCard'),head=el('div','row');head.append(el('h3','',p.name),el('span','subtle',p.next.title));c.append(head);
+for(const p of [...m.products].sort((a,b)=>Number(b.id==='md-launcher')-Number(a.id==='md-launcher'))){if(p.released&&!version.test(p.released.version))throw Error('Invalid release version');const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');mark.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v-3a11 11 0 0 1 22 0v13l-5-3-6 3-6-3-5 3Z"/><circle cx="12" cy="15" r="1" fill="currentColor"/><circle cx="20" cy="15" r="1" fill="currentColor"/></svg>';if(p.id==='md-launcher')mark.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><rect x="18" y="5" width="9" height="9" rx="2"/><rect x="5" y="18" width="9" height="9" rx="2"/><rect x="18" y="18" width="9" height="9" rx="2"/></svg>';row.append(mark,el('span','tag',p.released?'v'+p.released.version+' · Released':'Coming soon'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+(p.id==='ghost-signature'?' · Local processing':'')));const actions=el('div','actions');if(p.released)actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));else{const pending=el('button','btn','Download — coming soon');pending.disabled=true;pending.type='button';actions.append(pending);}card.append(actions);$('productList').append(card);
+const resources=[['User guide','Installation, tools and troubleshooting.',p.guide],['Changelog','Published features and improvements.',p.changelog],['All releases','Official version history and downloads.',p.releases]];for(const [title,desc,url] of resources){if(!url)continue;const a=link('',url,'resource');a.append(el('strong','',p.name+' · '+title),el('p','',desc));$('resourceList').append(a);}
+if(!p.next){const idle=productDisclosure(p,null);idle.append(el('p','subtle',p.released?'The latest version is published. The next development cycle has not been announced.':'Development roadmap has not been announced.'));renderHistory(p,idle);continue;}if(p.next.version!=null&&!version.test(p.next.version))throw Error('Invalid target version');
+const milestones=p.next.milestones||[],weights=p.id==='ghost-signature'?m.methodology.weights:p.weights,percent=readinessPercent(milestones,weights);
+const c=productDisclosure(p,percent);
 if(p.next.summary)c.append(el('p','updateSummary',p.next.summary));
 c.append(renderReadiness(p,milestones,percent,weights));
 const blockerPanel=el('section','blockerPanel');blockerPanel.append(el('h4','','What is blocking release?'),el('p','subtle','Outstanding requirements before this update becomes publicly available.'));
@@ -95,7 +101,7 @@ const changes=el('details','changes');const changesSummary=el('summary','changes
 for(const [key,label,mark] of [['added','Added','+'],['changed','Changed','↻'],['fixed','Fixed','✓'],['removed','Removed / replaced','−'],['compatibility','Compatibility','↔']]){const group=el('details','changeGroup '+key);const heading=el('summary');heading.append(el('span','changeMark',mark),el('strong','',label),el('span','changeCount',String((p.next.changes?.[key]||[]).length)));group.append(heading);const items=p.next.changes?.[key]||[];if(!items.length)group.append(el('p','subtle','None recorded.'));for(const x of items){const item=el('div','changeItem'),body=el('div');body.append(el('strong','',x.title),el('p','',x.detail));if(x.checks?.length){const list=el('ul','subcheckList');for(const c of x.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',states[c.status]||'Pending'));list.append(li);}body.append(list);}item.append(body,el('span','status',states[x.status]||'Pending'));group.append(item);}changes.append(group);}c.append(changes);
 const ms=el('details','milestonePanel');ms.append(el('summary','','Verification milestones'));for(const x of milestones){if(!states[x.status])throw Error('Unknown milestone status');const a=el('div','milestone '+x.status),body=el('div');body.append(el('strong','',x.title),el('p','',x.detail));a.append(el('span','state',x.status==='complete'?'✓':x.status==='testing'?'◔':'○'),body,el('span','status',states[x.status]));ms.append(a);}c.append(ms);
 if(p.next.notes?.length){const note=el('div','knownNotes');note.append(el('h4','','Current limitations & notes'));const ul=el('ul');for(const x of p.next.notes)ul.append(el('li','',x));note.append(ul);c.append(note);}
-$('progressList').append(c);renderHistory(p);
+renderHistory(p,c);
 }}
 const cmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]-y[i];}return 0;};
 
@@ -119,7 +125,7 @@ async function publicVersionList(){const found=[];try{for(let page=1;page<=20;pa
 function renderComparisons(data,manifest,live){
  if(data.schemaVersion!==2||!Array.isArray(data.products))throw Error('Unsupported comparison data');
  const host=$('comparisonList');host.replaceChildren();
- for(const product of data.products){const published=manifest.products.find(p=>p.id===product.id)?.released.version;if(!published)continue;
+ for(const product of data.products){const published=manifest.products.find(p=>p.id===product.id)?.released?.version;if(!published)continue;
  const records=new Map(product.versions.map(v=>[v.version,v]));const choices=[...new Set([...(live||[]),...product.versions.filter(x=>cmp(x.version,published)<=0).map(x=>x.version),published])].filter(v=>version.test(v)).sort(cmp);if(!choices.length)continue;
  const card=el('article','comparisonCard'),head=el('div','comparisonHead');head.append(el('h3','',product.name),el('span','subtle','Published versions only'));card.append(head,el('p','comparisonSummary','The two latest published versions are selected by default. Choose any two releases to compare; detailed data is shown when verified.'));
  const controls=el('div','compareSelectors');function select(label,id){const wrap=el('label','compareVersionPicker');wrap.append(el('span','statLabel',label));const s=el('select','comparisonSelect');s.id=id;s.setAttribute('aria-label',t(label));for(const v of choices){const opt=el('option','','v'+v+(records.get(v)?.kind==='Update validation build'?' · validation':''));opt.value=v;s.append(opt);}wrap.append(s);controls.append(wrap);return s;}
@@ -183,13 +189,14 @@ async function refreshLiveProgress(){
   const r=await fetch('progress.json',{cache:'no-cache'});if(!r.ok)throw Error('Progress data unavailable');
   const m=await refreshOfficialRelease(await r.json());const snapshot=JSON.stringify(m),previous=lastSnapshot;
   if(snapshot!==lastSnapshot){
-   const opened=[...document.querySelectorAll('#progressList details')].map(x=>x.open);
-   const previousVersion=previous?JSON.parse(previous).products[0]?.next?.version:null;
+   const opened=new Map([...document.querySelectorAll('#progressList > .productDisclosure')].map(x=>[x.dataset.productId,{open:x.open,nested:[...x.querySelectorAll('details')].map(y=>y.open)}]));
+   const previousProducts=previous?JSON.parse(previous).products:[];
+   const previousGhost=previousProducts.find(p=>p.id==='ghost-signature');
    for(const id of ['productList','progressList','resourceList'])$(id).replaceChildren();
    render(m);
    finishReloadNavigation();
-   if(previousVersion===m.products[0]?.next?.version)document.querySelectorAll('#progressList details').forEach((x,i)=>x.open=!!opened[i]);
-   const releaseChanged=!previous||JSON.parse(previous).products[0]?.released?.version!==m.products[0]?.released?.version;
+   for(const x of document.querySelectorAll('#progressList > .productDisclosure')){const saved=opened.get(x.dataset.productId);if(!saved)continue;x.open=saved.open;const old=previousProducts.find(p=>p.id===x.dataset.productId),now=m.products.find(p=>p.id===x.dataset.productId);if(old?.next?.version===now?.next?.version)x.querySelectorAll('details').forEach((y,i)=>y.open=!!saved.nested[i]);}
+   const releaseChanged=!previous||previousGhost?.released?.version!==m.products.find(p=>p.id==='ghost-signature')?.released?.version;
    if(releaseChanged){
     const a=$('compare-version-a'),b=$('compare-version-b'),manual=a?.closest('.compareSelectors')?.dataset.userSelected==='true';
     const choice=manual?[a.value,b.value]:null,expanded=!!document.querySelector('.featureDisclosure')?.open;
