@@ -38,31 +38,155 @@
             "id": "foundation",
             "title": "Application interface",
             "detail": "Desktop shell and navigation are implemented; interactive Windows validation remains pending.",
-            "status": "testing"
+            "status": "testing",
+            "checks": [
+              {
+                "id": "shell",
+                "title": "Desktop shell source",
+                "detail": "Desktop shell and catalog container are present in source.",
+                "status": "complete"
+              },
+              {
+                "id": "views",
+                "title": "Interface preferences source",
+                "detail": "Catalog UI and stored preferences are present in source.",
+                "status": "complete"
+              },
+              {
+                "id": "runtime",
+                "title": "Native interface smoke test",
+                "detail": "Launch and exercise the interface on Windows.",
+                "status": "testing"
+              }
+            ]
           },
           {
             "id": "library",
             "title": "App library and management",
             "detail": "Ghost Signature release listing is connected; installed-version detection and launching local apps remain pending.",
-            "status": "development"
+            "status": "development",
+            "checks": [
+              {
+                "id": "release-list",
+                "title": "Release catalog implementation",
+                "detail": "GitHub release query and draft filtering are present in source.",
+                "status": "complete"
+              },
+              {
+                "id": "version-choice",
+                "title": "Version selection implementation",
+                "detail": "Version and installer selectors and pre-release filtering are present in source.",
+                "status": "complete"
+              },
+              {
+                "id": "installed",
+                "title": "Installed version detection",
+                "detail": "Detect local installations and their versions.",
+                "status": "planned"
+              },
+              {
+                "id": "launch",
+                "title": "Launch installed applications",
+                "detail": "Open installed applications from the launcher.",
+                "status": "planned"
+              },
+              {
+                "id": "runtime",
+                "title": "Catalog runtime verification",
+                "detail": "Exercise real catalog and local application workflows.",
+                "status": "testing"
+              }
+            ]
           },
           {
             "id": "downloads",
             "title": "Download and update system",
             "detail": "Selected installers are downloaded with size and SHA-256 integrity checks; end-to-end verification and installation remain pending.",
-            "status": "testing"
+            "status": "testing",
+            "checks": [
+              {
+                "id": "download",
+                "title": "Download implementation",
+                "detail": "Native installer download and receipt handling are present in source.",
+                "status": "complete"
+              },
+              {
+                "id": "integrity",
+                "title": "Integrity check implementation",
+                "detail": "SHA-256 and exact file-size checks are present in source.",
+                "status": "complete"
+              },
+              {
+                "id": "install",
+                "title": "Installer execution",
+                "detail": "Run the selected installer safely and observe completion.",
+                "status": "planned"
+              },
+              {
+                "id": "runtime",
+                "title": "End-to-end download test",
+                "detail": "Test download success, interruption and checksum failure on Windows.",
+                "status": "testing"
+              }
+            ]
           },
           {
             "id": "security",
             "title": "Security and performance",
             "detail": "Download safeguards are implemented; security, failure recovery and performance validation remain pending.",
-            "status": "testing"
+            "status": "testing",
+            "checks": [
+              {
+                "id": "allowlist",
+                "title": "Download URL allowlist implementation",
+                "detail": "HTTPS GitHub host and release-path checks are present in source.",
+                "status": "complete"
+              },
+              {
+                "id": "safe-save",
+                "title": "Safe file handling implementation",
+                "detail": "Size cap and no-clobber save logic are present in source.",
+                "status": "complete"
+              },
+              {
+                "id": "review",
+                "title": "Security and failure testing",
+                "detail": "Test negative cases, redirects and recovery.",
+                "status": "testing"
+              },
+              {
+                "id": "performance",
+                "title": "Native resource benchmarks",
+                "detail": "Measure memory, startup and download behavior.",
+                "status": "planned"
+              }
+            ]
           },
           {
             "id": "browser",
             "title": "Automated verification",
             "detail": "Desktop JavaScript syntax checks are included in CI; comprehensive workflow tests remain pending.",
-            "status": "testing"
+            "status": "testing",
+            "checks": [
+              {
+                "id": "js-syntax",
+                "title": "Desktop JavaScript syntax",
+                "detail": "Current desktop JavaScript parses successfully; Windows CI also checked syntax.",
+                "status": "complete"
+              },
+              {
+                "id": "workflow",
+                "title": "Interactive workflow tests",
+                "detail": "Exercise desktop commands and UI state.",
+                "status": "testing"
+              },
+              {
+                "id": "regression",
+                "title": "Regression coverage",
+                "detail": "Run automated functional and failure-path tests.",
+                "status": "planned"
+              }
+            ]
           },
           {
             "id": "windows",
@@ -118,7 +242,7 @@
           }
         ],
         "notes": [
-          "Launcher milestone weights are provisional pending owner approval. A successful Windows build is not a native runtime test or an official release."
+          "Launcher milestone weights are provisional pending owner approval. Completed source-implementation subchecks reflect reviewed code, not native runtime acceptance. A successful Windows build is not an official release."
         ],
         "version": "1.0.1"
       },
