@@ -156,6 +156,26 @@ async function refreshOfficialRelease(m){
   }catch(_){$('releaseSource').textContent=t('Using the last synchronized release snapshot. Check All releases for the newest published version.');}
   return m;
 }
+// On an actual browser reload, start at the development section, not the previous anchor.
+let reloadToProgress=performance.getEntriesByType('navigation')[0]?.type==='reload';
+if(reloadToProgress){
+ if('scrollRestoration' in history)history.scrollRestoration='manual';
+ history.replaceState(history.state,'',location.pathname+location.search+'#progress');
+ // Respect an intentional navigation or scrolling gesture while the feed loads.
+ const cancelReloadScroll=()=>{reloadToProgress=false;};
+ window.addEventListener('hashchange',cancelReloadScroll,{once:true});
+ window.addEventListener('wheel',cancelReloadScroll,{once:true,passive:true});
+ window.addEventListener('touchmove',cancelReloadScroll,{once:true,passive:true});
+ document.addEventListener('keydown',e=>{if(['PageUp','PageDown','Home','End','ArrowUp','ArrowDown',' '].includes(e.key))cancelReloadScroll();});
+ document.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))cancelReloadScroll();});
+}
+function finishReloadNavigation(){
+ if(!reloadToProgress)return;
+ reloadToProgress=false;
+ // The asynchronously rendered products above this section change its position.
+ // Scroll once after that content exists; never jump on background refreshes.
+ requestAnimationFrame(()=>$('progress').scrollIntoView({block:'start',behavior:'instant'}));
+}
 let lastSnapshot=null,refreshing=false;
 async function refreshLiveProgress(){
  if(refreshing)return;refreshing=true;
@@ -167,6 +187,7 @@ async function refreshLiveProgress(){
    const previousVersion=previous?JSON.parse(previous).products[0]?.next?.version:null;
    for(const id of ['productList','progressList','resourceList'])$(id).replaceChildren();
    render(m);
+   finishReloadNavigation();
    if(previousVersion===m.products[0]?.next?.version)document.querySelectorAll('#progressList details').forEach((x,i)=>x.open=!!opened[i]);
    const releaseChanged=!previous||JSON.parse(previous).products[0]?.released?.version!==m.products[0]?.released?.version;
    if(releaseChanged){
@@ -183,7 +204,7 @@ async function refreshLiveProgress(){
  }catch(_){
   $('liveStatus').textContent=t('Live check unavailable · showing last verified snapshot');
   if(!lastSnapshot){$('error').textContent=t('Progress information is temporarily unavailable. Use the official release page for downloads.');$('error').append(document.createElement('br'),link('Official release page','https://github.com/MedoDabess/Ghost-Signature-Releases/releases/latest'));$('count').textContent=t('Unavailable');}
- }finally{refreshing=false;}
+ }finally{finishReloadNavigation();refreshing=false;}
 }
 refreshLiveProgress();
 setInterval(()=>{if(!document.hidden)refreshLiveProgress();},60000);

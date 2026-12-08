@@ -72,6 +72,29 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   if(touched){await a.selectOption('1.4.2');await b.selectOption('1.5.0');}
   releaseResponse();await a.locator('option[value="1.5.3"]').waitFor({state:'attached'});assert.equal(await a.inputValue(),touched?'1.4.2':'1.5.2');assert.equal(await b.inputValue(),touched?'1.5.0':'1.5.3');assert.equal(await a.locator('option').count(),5);assert.equal(await q.locator('.compareVersion strong').first().textContent(),'v'+(touched?'1.4.2':'1.5.2'));assert.equal(await q.locator('.compareVersion strong').last().textContent(),'v'+(touched?'1.5.0':'1.5.3'));await q.close();
  }
+ // Actual reloads land on What's next, even if a different hash was selected.
+ for(const engine of [chromium,webkit]){
+  const navBrowser=await engine.launch({headless:true});
+  try{
+   const q=await navBrowser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+   await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));
+   await q.goto(url+'/#products');await q.locator('.readinessHero').waitFor();
+   assert.equal(new URL(q.url()).hash,'#products','First visit preserves explicit links');
+   for(const target of ['products','comparison']){
+    await q.locator('nav a[href="#'+target+'"]').click();
+    await q.waitForFunction(t=>location.hash==='#'+t,target);
+    await q.reload();await q.locator('.readinessHero').waitFor();
+    await q.waitForFunction(()=>location.hash==='#progress'&&Math.abs(document.querySelector('#progress').getBoundingClientRect().top)<=25);
+   }
+   await q.locator('nav a[href="#products"]').click();
+   await q.waitForFunction(()=>location.hash==='#products'&&Math.abs(document.querySelector('#products').getBoundingClientRect().top)<=25);
+   await q.evaluate(()=>refreshLiveProgress());
+   assert.equal(new URL(q.url()).hash,'#products','Background refresh must not change navigation');
+   await q.waitForFunction(()=>Math.abs(document.querySelector('#products').getBoundingClientRect().top)<=25);
+   await q.close();
+  }finally{await navBrowser.close();}
+ }
+ console.log('PASS refresh opens development section and manual navigation remains available');
  // Refresh while the page stays open and preserve expanded details.
  const live=await browser.newPage();let snapshot=structuredClone(manifest);await live.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));await live.route('**/progress.json',r=>r.fulfill({json:snapshot}));await live.goto(url);await live.locator('.featureDisclosure').waitFor();assert.deepEqual(await live.evaluate(({ids,w})=>{const a=ids.map(id=>({id,status:'planned'}));return [readinessPercent(a,w),readinessPercent(a.map(x=>x.id==='windows'?{...x,status:'complete'}:x),w),readinessPercent(a.map(x=>x.id==='windows'?{...x,status:'testing'}:x),w),readinessPercent(a.map(x=>({...x,status:'complete'})),w),readinessPercent(a.slice(1),w)];},{ids:Object.keys(manifest.methodology.weights),w:manifest.methodology.weights}),[0,3,0,100,null]);await live.locator('details.changes > summary').click();snapshot.products[0].next.milestones.forEach(x=>{x.status='complete';for(const c of x.checks||[])c.status='complete';});await live.evaluate(()=>refreshLiveProgress());await live.waitForFunction(()=>document.querySelector('.percentValue')?.textContent==='100.0%');assert.equal(await live.locator('details.changes').evaluate(x=>x.open),true);assert.equal(await live.locator('.product').count(),manifest.products.length);assert.match(await live.locator('#liveStatus').textContent(),/last checked/);await live.close();
 

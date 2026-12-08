@@ -60,3 +60,6 @@ The language selector switches the entire site to reviewed Arabic (التوقي�
 
 ### Temporary public hold
 At the owner's request, Arabic is hidden from the public website until further development. `ARABIC_PUBLIC_ENABLED` in `docs/locale.js` is false; saved Arabic preferences are ignored while disabled, but retained. The language button is hidden, not deleted. The English site, theme switch and live progress remain active. Browser tests verify the public hold and exercise the retained Arabic implementation using isolated test-only script interception. To restore public Arabic after owner approval, enable the flag and verify both languages again.
+
+## Refresh navigation
+An actual browser reload selects `#progress` (What's next) and positions the page after the initial asynchronous product render. Explicit links on a first visit are preserved. Manual navigation cancels the pending initial scroll; periodic live-data refreshes do not change the selected section. Chromium and WebKit browser tests cover reload navigation and manual section selection.
