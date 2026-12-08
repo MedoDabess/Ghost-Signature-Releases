@@ -439,7 +439,11 @@ const ARABIC = {
   "Awaiting benchmark": "بانتظار القياس",
   "Measured baseline": "خط أساس مقاس",
   "Native Windows startup": "بدء ويندوز الفعلي",
-  "Native Windows RAM": "ذاكرة ويندوز الفعلية"
+  "Native Windows RAM": "ذاكرة ويندوز الفعلية",
+  "Interface & catalog": "الواجهة والكتالوج",
+  "Simulated install & uninstall": "محاكاة التثبيت والإزالة",
+  "Native Windows": "ويندوز الفعلي",
+  "Measured baseline · shorter bars mean faster within each group. Simulated operations are not real Windows installation times.": "خط أساس مقاس؛ الأشرطة الأقصر تعني زمنًا أقل داخل كل مجموعة. العمليات المحاكاة ليست أزمنة تثبيت فعلية على ويندوز."
 };
 let siteLanguage='en';
 // Owner-approved temporary hold: retain the Arabic implementation but disable public access.

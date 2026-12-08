@@ -50,4 +50,4 @@ const launchComparison=comparisons.products.find(x=>x.id==='md-launcher');assert
 
 const launcherPerf=JSON.parse(fs.readFileSync('docs/launcher-performance.json','utf8'));assert.equal(launcherPerf.schemaVersion,1);assert.equal(comparisons.products.find(x=>x.id==='md-launcher').metricDefinitions.length,9);assert(script.includes('loadLauncherPerformance'));console.log('PASS Launcher baseline schema and pending/verified performance rendering');
 
-assert(script.includes('launcherPerfFill'));assert(script.includes('launcherActiveReadiness'));assert(script.includes('shorter means faster'));console.log('PASS compact Launcher timing bars and active readiness styling');
+assert(script.includes('launcherPerfMeasured'));assert(script.includes('launcherActiveReadiness'));assert(script.includes('shorter bars mean faster'));console.log('PASS compact Launcher timing bars and active readiness styling');

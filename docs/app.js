@@ -170,14 +170,21 @@ function renderComparisons(data,manifest,live){
  if(product.id==='md-launcher'){
  const group=el('details','launcherPerfDisclosure');const summary=el('summary','featureDisclosureSummary');summary.append(el('strong','','Performance & speed'),el('span','featureDisclosureToggle'));group.append(summary);
  const content=el('div','launcherPerfContent'),baseline=product.performanceBaseline;
- content.append(el('p','subtle','Baseline timing bars · shorter means faster. Simulated operations are not real Windows install or download timings.'));
- const scale=Math.max(1,...product.metricDefinitions.map(d=>baseline?.metrics?.[d.id]?.median||0));
- for(const def of product.metricDefinitions){
+ content.append(el('p','subtle','Measured baseline · shorter bars mean faster within each group. Simulated operations are not real Windows installation times.'));
+ const simulated=new Set(['install-flow','uninstall-flow']);
+ for(const [label,defs] of [['Interface & catalog',product.metricDefinitions.filter(d=>!simulated.has(d.id))],['Simulated install & uninstall',product.metricDefinitions.filter(d=>simulated.has(d.id))]]){
+ const section=el('div','launcherPerfSection');section.append(el('h5','launcherPerfSectionTitle',label));
+ const scale=Math.max(1,...defs.map(d=>baseline?.metrics?.[d.id]?.median||0));
+ for(const def of defs){
  const metric=baseline?.metrics?.[def.id],row=el('div','launcherPerfRow'),heading=el('div','compareMetricHead');
  heading.append(el('strong','',def.label));if(!metric)heading.append(el('span','compareUnknown','Awaiting benchmark'));row.append(heading);
- const track=el('div','launcherPerfTrack');if(metric){const fill=el('div','launcherPerfFill');fill.style.width=(100*metric.median/scale)+'%';track.append(fill);track.setAttribute('role','img');track.setAttribute('aria-label',t(def.label+' · Measured baseline'));}else track.classList.add('launcherPerfPending');row.append(track);content.append(row);
+ const track=comparisonBar(metric?.median||0,scale,def.label+' · '+(metric?'Measured baseline':'Awaiting benchmark'));track.classList.add('launcherPerfTrack');if(metric)track.classList.add('launcherPerfMeasured');else track.classList.add('launcherPerfPending');row.append(track);section.append(row);
  }
- for(const label of ['Native Windows startup','Native Windows RAM']){const row=el('div','launcherPerfRow'),heading=el('div','compareMetricHead');heading.append(el('strong','',label),el('span','compareUnknown','Not measured'));row.append(heading,el('div','launcherPerfTrack launcherPerfPending'));content.append(row);}
+ content.append(section);
+ }
+ const nativeSection=el('div','launcherPerfSection');nativeSection.append(el('h5','launcherPerfSectionTitle','Native Windows'));
+ for(const label of ['Native Windows startup','Native Windows RAM']){const row=el('div','launcherPerfRow'),heading=el('div','compareMetricHead');heading.append(el('strong','',label),el('span','compareUnknown','Not measured'));const track=comparisonBar(0,1,label+' · Not measured');track.classList.add('launcherPerfTrack','launcherPerfPending');row.append(heading,track);nativeSection.append(row);}
+ content.append(nativeSection);
  group.append(content);group.open=true;card.append(group);
  }
 
