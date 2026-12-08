@@ -1,122 +1,235 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "products": [
     {
       "id": "ghost-signature",
       "name": "Ghost Signature",
-      "pairs": [
+      "versions": [
         {
-          "from": "1.5.0",
-          "to": "1.5.1",
-          "summary": "From the foundational editor to a more direct, professional creative workspace.",
-          "metrics": [
-            {
-              "id": "startup",
-              "label": "Startup speed",
-              "unit": "ms",
-              "direction": "lower",
-              "before": null,
-              "after": null,
-              "detail": "Comparable startup timings for these published versions are not available."
+          "version": "1.4.2",
+          "kind": "Update validation build",
+          "features": {
+            "workspace": {
+              "state": "unknown",
+              "text": "No detailed workspace record"
             },
-            {
-              "id": "image-open",
-              "label": "Image loading speed",
-              "unit": "ms",
-              "direction": "lower",
-              "before": null,
-              "after": null,
-              "detail": "Requires a matched image-opening benchmark."
+            "text": {
+              "state": "unknown",
+              "text": "Historical details not verified"
             },
-            {
-              "id": "ram",
-              "label": "Peak memory usage",
-              "unit": "MB",
-              "direction": "lower",
-              "before": null,
-              "after": null,
-              "detail": "Requires process memory measurements on the same Windows hardware."
+            "objects": {
+              "state": "unknown",
+              "text": "Historical details not verified"
             },
-            {
-              "id": "signing",
-              "label": "Signature processing speed",
-              "unit": "ms",
-              "direction": "lower",
-              "before": null,
-              "after": null,
-              "detail": "No matched signing benchmark is available."
+            "menus": {
+              "state": "unknown",
+              "text": "Historical details not verified"
+            },
+            "shapes": {
+              "state": "unknown",
+              "text": "Historical details not verified"
+            },
+            "recent": {
+              "state": "unknown",
+              "text": "Historical details not verified"
+            },
+            "brush": {
+              "state": "unknown",
+              "text": "Historical details not verified"
+            },
+            "adjustments": {
+              "state": "unknown",
+              "text": "Historical details not verified"
+            },
+            "signature": {
+              "state": "available",
+              "text": "Existing signature formats and verification"
+            },
+            "updates": {
+              "state": "available",
+              "text": "Signed update-validation build"
+            },
+            "export": {
+              "state": "unknown",
+              "text": "Historical format details not verified"
             }
-          ],
-          "capabilities": [
-            {
-              "id": "direct-text",
-              "label": "Direct canvas text interactions",
-              "before": 0,
-              "after": 3,
-              "total": 3,
-              "detail": "Click to type, drag to move, corner handles to resize. The older modal text tool is not counted as direct canvas editing."
+          }
+        },
+        {
+          "version": "1.5.0",
+          "kind": "Published release",
+          "features": {
+            "workspace": {
+              "state": "available",
+              "text": "Dedicated foundational image editor"
             },
-            {
-              "id": "menus",
-              "label": "Dedicated workspace menu groups",
-              "before": 0,
-              "after": 5,
-              "total": 5,
-              "detail": "File, Edit, View, Settings and Help."
+            "text": {
+              "state": "available",
+              "text": "Text input dialog"
             },
-            {
-              "id": "fill",
-              "label": "Fillable shape types",
-              "before": 0,
-              "after": 2,
-              "total": 2,
-              "detail": "Filled rectangles and ellipses in addition to existing outline shapes."
+            "objects": {
+              "state": "unavailable",
+              "text": "No independently editable on-canvas text objects"
             },
-            {
-              "id": "recent",
-              "label": "Recent-file display modes",
-              "before": 1,
-              "after": 2,
-              "total": 2,
-              "detail": "List view plus grid view; actual image thumbnails are not included."
+            "menus": {
+              "state": "unavailable",
+              "text": "No dedicated File/Edit/View/Settings/Help menu groups"
+            },
+            "shapes": {
+              "state": "unavailable",
+              "text": "Outline shapes only"
+            },
+            "recent": {
+              "state": "available",
+              "text": "Opt-in list and local search"
+            },
+            "brush": {
+              "state": "available",
+              "text": "Brush, pending-stroke eraser and outline shapes"
+            },
+            "adjustments": {
+              "state": "available",
+              "text": "Brightness, contrast, saturation and filters"
+            },
+            "signature": {
+              "state": "available",
+              "text": "Existing signature formats and verification"
+            },
+            "updates": {
+              "state": "available",
+              "text": "Optional signed updates"
+            },
+            "export": {
+              "state": "available",
+              "text": "PNG and JPEG export"
             }
-          ],
-          "features": [
-            {
-              "label": "Text editing",
-              "before": "Modal text input",
-              "after": "Direct on-image editing and multiple pending text objects"
+          }
+        },
+        {
+          "version": "1.5.1",
+          "kind": "Published release",
+          "features": {
+            "workspace": {
+              "state": "improved",
+              "text": "Larger canvas, icon tool rail and contextual properties"
             },
-            {
-              "label": "Editor layout",
-              "before": "Dedicated foundational editor",
-              "after": "Restored desktop design, icon rail and contextual properties"
+            "text": {
+              "state": "improved",
+              "text": "Type directly on the image, move and resize text"
             },
-            {
-              "label": "Drawing and shapes",
-              "before": "Brush, eraser and outline shapes",
-              "after": "Reorganized tools and filled shapes"
+            "objects": {
+              "state": "available",
+              "text": "Multiple independent text objects before Apply"
             },
-            {
-              "label": "Recent files",
-              "before": "Opt-in list and search",
-              "after": "List and grid views"
+            "menus": {
+              "state": "available",
+              "text": "File, Edit, View, Settings and Help"
             },
-            {
-              "label": "Secret Signature",
-              "before": "Existing encrypted signature formats",
-              "after": "Existing formats retained; no new signature protocol"
+            "shapes": {
+              "state": "available",
+              "text": "Filled rectangles and ellipses"
             },
-            {
-              "label": "Software updates",
-              "before": "Optional signed updates",
-              "after": "Optional signed updates"
+            "recent": {
+              "state": "improved",
+              "text": "List and grid views; no image thumbnails"
+            },
+            "brush": {
+              "state": "improved",
+              "text": "Reorganized drawing and shape controls"
+            },
+            "adjustments": {
+              "state": "available",
+              "text": "Brightness, contrast, saturation and filters retained"
+            },
+            "signature": {
+              "state": "available",
+              "text": "Existing signature formats and verification retained"
+            },
+            "updates": {
+              "state": "available",
+              "text": "Optional signed updates"
+            },
+            "export": {
+              "state": "available",
+              "text": "PNG and JPEG export retained"
             }
-          ],
-          "evidence": "Published release changelog and historical version source inspection. Capability counts describe only the named capabilities, not overall quality or speed.",
-          "source": "https://github.com/MedoDabess/Ghost-Signature-Releases/blob/main/CHANGELOG.md"
+          }
         }
-      ]
+      ],
+      "featureDefinitions": [
+        {
+          "id": "workspace",
+          "label": "Dedicated image editor"
+        },
+        {
+          "id": "text",
+          "label": "Visible text editing"
+        },
+        {
+          "id": "objects",
+          "label": "Multiple editable text objects"
+        },
+        {
+          "id": "menus",
+          "label": "Desktop workspace menus"
+        },
+        {
+          "id": "shapes",
+          "label": "Filled shapes"
+        },
+        {
+          "id": "recent",
+          "label": "Recent files"
+        },
+        {
+          "id": "brush",
+          "label": "Drawing tools"
+        },
+        {
+          "id": "adjustments",
+          "label": "Image adjustments"
+        },
+        {
+          "id": "signature",
+          "label": "Secret Signature"
+        },
+        {
+          "id": "updates",
+          "label": "Signed software updates"
+        },
+        {
+          "id": "export",
+          "label": "Ordinary image export"
+        }
+      ],
+      "metricDefinitions": [
+        {
+          "id": "startup",
+          "label": "Startup speed",
+          "unit": "ms",
+          "direction": "lower"
+        },
+        {
+          "id": "image-open",
+          "label": "Image loading speed",
+          "unit": "ms",
+          "direction": "lower"
+        },
+        {
+          "id": "ram",
+          "label": "Peak memory usage",
+          "unit": "MB",
+          "direction": "lower"
+        },
+        {
+          "id": "signing",
+          "label": "Signature processing speed",
+          "unit": "ms",
+          "direction": "lower"
+        }
+      ],
+      "benchmarks": [],
+      "source": "https://github.com/MedoDabess/Ghost-Signature-Releases/blob/main/CHANGELOG.md"
     }
   ]
 }
