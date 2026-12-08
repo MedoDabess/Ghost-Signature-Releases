@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T12:13:12+00:00",
+  "updatedAt": "2026-12-08T12:29:20+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -24,262 +24,107 @@
       "platform": "Windows x64",
       "released": null,
       "next": {
-        "title": "Launcher application & signed release",
-        "summary": "App catalog, install, launch, uninstall and signed self-update are implemented. Current Windows verification, performance checks and signed publication remain separate gates.",
-        "status": "development",
+        "version": "1.0.3",
+        "title": "MD Launcher v1.0.3 development cycle",
+        "summary": "New development cycle. The feature scope is awaiting confirmation; only verified v1.0.3 work earns readiness credit.",
+        "status": "planned",
         "milestones": [
           {
             "id": "scope",
-            "title": "Scope approval",
-            "detail": "Core launcher direction is defined; release milestone weights and acceptance criteria await owner review.",
+            "title": "Update scope & planning",
+            "detail": "Define and approve the actual v1.0.3 changes and acceptance criteria.",
             "status": "planned"
           },
           {
             "id": "foundation",
-            "title": "Application interface",
-            "detail": "Desktop shell and navigation are implemented; interactive Windows validation remains pending.",
-            "status": "testing",
+            "title": "Interface & usability",
+            "detail": "Implement approved interface and usability improvements; verify Windows startup.",
+            "status": "planned",
             "checks": [
               {
-                "id": "shell",
-                "title": "Desktop shell source",
-                "detail": "Desktop shell and catalog container are present in source.",
-                "status": "complete"
-              },
-              {
-                "id": "views",
-                "title": "Interface preferences source",
-                "detail": "Catalog UI and stored preferences are present in source.",
-                "status": "complete"
+                "id": "interface-v103",
+                "title": "Version-specific interface improvements",
+                "detail": "Implement the approved changes for this version.",
+                "status": "planned"
               },
               {
                 "id": "runtime",
-                "title": "Native interface smoke test",
-                "detail": "Current Windows executable remained running during the CI startup smoke test; full interaction acceptance is separate.",
-                "status": "complete"
+                "title": "Windows startup smoke test",
+                "detail": "Verify the v1.0.3 executable starts.",
+                "status": "planned"
               }
             ]
           },
           {
             "id": "library",
-            "title": "App library and management",
-            "detail": "Release selection, installed-version detection, opening and uninstalling are implemented; full Windows catalog acceptance remains pending.",
-            "status": "development",
-            "checks": [
-              {
-                "id": "release-list",
-                "title": "Release catalog implementation",
-                "detail": "GitHub release query and draft filtering are present in source.",
-                "status": "complete"
-              },
-              {
-                "id": "version-choice",
-                "title": "Version selection implementation",
-                "detail": "Version and installer selectors and pre-release filtering are present in source.",
-                "status": "complete"
-              },
-              {
-                "id": "installed",
-                "title": "Installed version detection",
-                "detail": "Windows registry detection and installed-version UI are implemented.",
-                "status": "complete"
-              },
-              {
-                "id": "launch",
-                "title": "Launch installed applications",
-                "detail": "Launch command resolves and opens the installed executable.",
-                "status": "complete"
-              },
-              {
-                "id": "uninstall",
-                "title": "Uninstall implementation",
-                "detail": "Native uninstall and installed-state refresh are implemented.",
-                "status": "complete"
-              },
-              {
-                "id": "runtime",
-                "title": "Catalog runtime verification",
-                "detail": "Exercise real catalog and local application workflows.",
-                "status": "testing"
-              }
-            ]
+            "title": "App library & management",
+            "detail": "Implement approved catalog, install, launch and uninstall improvements; verify actual behavior.",
+            "status": "planned"
           },
           {
             "id": "downloads",
-            "title": "Download and update system",
-            "detail": "Download integrity, installer execution and signed self-update are implemented; end-to-end Windows verification remains pending.",
-            "status": "testing",
-            "checks": [
-              {
-                "id": "download",
-                "title": "Download implementation",
-                "detail": "Native verified download is called by the installation command.",
-                "status": "complete"
-              },
-              {
-                "id": "integrity",
-                "title": "Integrity check implementation",
-                "detail": "SHA-256 and exact file-size checks are present in source.",
-                "status": "complete"
-              },
-              {
-                "id": "install",
-                "title": "Installer execution",
-                "detail": "Verified installer execution and exit-code handling are implemented.",
-                "status": "complete"
-              },
-              {
-                "id": "self-update",
-                "title": "Launcher self-update implementation",
-                "detail": "Signed update lookup, confirmation and installer handoff are implemented; signed runtime acceptance remains pending.",
-                "status": "complete"
-              },
-              {
-                "id": "runtime",
-                "title": "End-to-end download test",
-                "detail": "Test download success, interruption and checksum failure on Windows.",
-                "status": "testing"
-              }
-            ]
+            "title": "Downloads & updates",
+            "detail": "Implement approved download and updater changes; verify successful and interrupted flows.",
+            "status": "planned"
           },
           {
             "id": "security",
-            "title": "Security and performance",
-            "detail": "Download safeguards are implemented; security, failure recovery and performance validation remain pending.",
-            "status": "testing",
-            "checks": [
-              {
-                "id": "allowlist",
-                "title": "Download URL allowlist implementation",
-                "detail": "HTTPS GitHub host and release-path checks are present in source.",
-                "status": "complete"
-              },
-              {
-                "id": "safe-save",
-                "title": "Safe file handling implementation",
-                "detail": "Size cap and no-clobber save logic are present in source.",
-                "status": "complete"
-              },
-              {
-                "id": "review",
-                "title": "Security and failure testing",
-                "detail": "Test negative cases, redirects and recovery.",
-                "status": "testing"
-              },
-              {
-                "id": "performance",
-                "title": "Native resource benchmarks",
-                "detail": "Measure memory, startup and download behavior.",
-                "status": "planned"
-              }
-            ]
+            "title": "Security & performance",
+            "detail": "Review failure handling and security; measure startup, memory and responsiveness.",
+            "status": "planned"
           },
           {
             "id": "browser",
             "title": "Automated verification",
-            "detail": "Desktop JavaScript syntax checks are included in CI; comprehensive workflow tests remain pending.",
-            "status": "testing",
-            "checks": [
-              {
-                "id": "js-syntax",
-                "title": "Desktop JavaScript syntax",
-                "detail": "Current desktop JavaScript parses successfully; Windows CI also checked syntax.",
-                "status": "complete"
-              },
-              {
-                "id": "workflow",
-                "title": "Interactive workflow tests",
-                "detail": "Exercise desktop commands and UI state.",
-                "status": "testing"
-              },
-              {
-                "id": "regression",
-                "title": "Regression coverage",
-                "detail": "Run automated functional and failure-path tests.",
-                "status": "planned"
-              }
-            ]
+            "detail": "Run version-specific functional and regression tests against the new revision.",
+            "status": "planned"
           },
           {
             "id": "windows",
             "title": "Windows build",
-            "detail": "Current Windows installer build, startup smoke test and artifact upload passed.",
-            "status": "complete"
+            "detail": "Build and smoke-test the v1.0.3 Windows installer.",
+            "status": "planned"
           },
           {
             "id": "approval",
             "title": "Final acceptance",
-            "detail": "Owner and native Windows runtime review pending.",
+            "detail": "Obtain owner acceptance of the new Windows build.",
             "status": "planned"
           },
           {
             "id": "packaging",
             "title": "Signed release readiness",
-            "detail": "Signed installer, update manifest, startup test and artifact upload passed for the current revision; public publication is separate.",
-            "status": "complete"
+            "detail": "Verify signed v1.0.3 installer and updater artifacts before publication.",
+            "status": "planned"
           }
         ],
         "changes": {
-          "added": [
-            {
-              "title": "Windows desktop launcher foundation",
-              "detail": "Tauri desktop shell and Windows installer build.",
-              "status": "testing"
-            },
-            {
-              "title": "Ghost Signature release connection",
-              "detail": "Select releases and download the selected installer with integrity checks.",
-              "status": "testing"
-            },
-            {
-              "title": "Install, launch and uninstall Ghost Signature",
-              "detail": "Native application management and installed version refresh are implemented.",
-              "status": "testing"
-            },
-            {
-              "title": "Signed Launcher self-update",
-              "detail": "Update lookup and installation are implemented; signed artifact and native update verification remain pending.",
-              "status": "testing"
-            }
-          ],
-          "changed": [
-            {
-              "title": "Updated product branding",
-              "detail": "Use the approved app-library artwork and matching Ghost Signature artwork in the launcher and Windows icon build. Native verification is pending.",
-              "status": "testing"
-            }
-          ],
-          "fixed": [
-            {
-              "title": "GitHub release lookup and uninstall refresh",
-              "detail": "Release catalog fallback and revised uninstall completion detection are implemented; end-to-end verification remains pending.",
-              "status": "testing"
-            }
-          ],
+          "added": [],
+          "changed": [],
+          "fixed": [],
           "removed": [],
           "compatibility": []
         },
         "blockers": [
           {
-            "id": "runtime",
-            "title": "Native runtime and installer validation",
-            "detail": "Current Windows installation, app management, update recovery and resource benchmarks require acceptance evidence.",
-            "impact": "Required before public release",
-            "status": "testing"
+            "id": "scope",
+            "title": "Update scope confirmation",
+            "detail": "The specific v1.0.3 changes and acceptance criteria have not yet been confirmed.",
+            "impact": "Required before implementation credit",
+            "status": "planned"
           },
           {
             "id": "release",
-            "title": "Official release",
-            "detail": "Signed updater packaging and official public installer publication are separate gates.",
-            "impact": "Public download remains disabled",
+            "title": "Version-specific verification and release",
+            "detail": "New runtime tests, signed artifacts and owner acceptance are required.",
+            "impact": "Required before official v1.0.3 release",
             "status": "planned"
           }
         ],
         "notes": [
-          "Launcher milestone weights are provisional pending owner approval. Completed source-implementation subchecks reflect reviewed code, not native runtime acceptance. A successful Windows build is not an official release.",
-          "Implementation credit is separate from Windows acceptance. Source checks are reconciled on code changes, and signed packaging is not credited for an unsigned build."
-        ],
-        "version": "1.0.2"
+          "Readiness starts from zero for the new cycle. Prior-version implementation and CI success do not count as v1.0.3 evidence.",
+          "Existing milestone weights are retained provisionally until the update scope is confirmed."
+        ]
       },
       "history": [],
       "weights": {
