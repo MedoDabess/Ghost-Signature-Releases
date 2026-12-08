@@ -167,6 +167,13 @@ function renderComparisons(data,manifest,live){
  const record=records.get(choices[0]),card=el('article','comparisonCard');
  card.append(comparisonHeading('Published versions only'),el('p','comparisonSummary',"This is the first published version. Feature details are available now; a performance comparison requires a second public release and matched measurements."));
  const versionBox=el('div','compareVersion');versionBox.append(el('strong','','v'+choices[0]),el('span','subtle',record?.kind||'Published · detailed data pending'));card.append(versionBox);
+ if(product.id==='md-launcher'){
+ const group=el('div','compareGroup');group.append(el('h4','','Performance & speed baseline'),el('p','subtle','Measured UI timings with fixed simulated Tauri operations. These are not native Windows startup, internet download, installer duration or RAM measurements.'));
+ const baseline=product.performanceBaseline;
+ group.append(el('p','subtle',baseline?'Median · 10 measured trials after warmup':'Awaiting measured baseline'));
+ for(const def of product.metricDefinitions){const metric=baseline?.metrics?.[def.id],row=el('div','compareMetric'),heading=el('div','compareMetricHead');heading.append(el('strong','',def.label),el('span',metric?'':'compareUnknown',metric?metricNumber(metric.median)+' ms':'Not measured'));row.append(heading);if(metric){const tail=el('p','subtle','P95: '+metricNumber(metric.p95)+' ms');row.append(tail);}group.append(row);}
+ const native=el('div','compareMetricHead');native.append(el('strong','','Native Windows startup and RAM'),el('span','compareUnknown','Not measured'));group.append(native);card.append(group);
+ }
  if(record){const disclosure=el('details','featureDisclosure'),summary=el('summary','featureDisclosureSummary');summary.append(el('strong','',"More details · Release features"),el('span','featureDisclosureToggle'));disclosure.append(summary);const group=el('div','compareGroup featureComparison');for(const def of product.featureDefinitions){const row=el('div','featureCompareRow');row.append(el('strong','',def.label),featureCell(record.version,record.features[def.id]||missingFeature));group.append(row);}disclosure.append(group);card.append(disclosure,el('h4','',"Release verification"),el('p','compareEvidence',record.evidence));}
  if(product.source)card.append(link('View published changelog',product.source,'archiveLink'));host.append(card);return;
  }
@@ -175,7 +182,7 @@ function renderComparisons(data,manifest,live){
  const a=select('Version A','compare-version-a'),b=select('Version B','compare-version-b');const remembered=comparisonSelections.get(product.id);a.value=remembered&&choices.includes(remembered.a)?remembered.a:choices[Math.max(0,choices.length-2)];b.value=remembered&&choices.includes(remembered.b)?remembered.b:choices[choices.length-1];card.append(controls);const body=el('div','comparisonBody');card.append(body);
  function show(){const current=body.querySelector('.featureDisclosure');const expanded=current?current.open:(comparisonSelections.get(product.id)?.expanded||false);comparisonSelections.set(product.id,{...comparisonSelections.get(product.id),expanded});const from=a.value,to=b.value,va=records.get(from),vb=records.get(to);body.replaceChildren();if(from===to){body.append(el('p','comparisonSummary','Choose two different versions to see changes.'));return;}
  const versions=el('div','compareVersions');for(const [v,t,r] of [[from,'Version A',va],[to,'Version B',vb]]){const item=el('div','compareVersion');item.append(el('span','statLabel',t),el('strong','','v'+v),el('span','subtle',r?.kind||'Published · detailed data pending'));versions.append(item);}body.append(versions);
- const metrics=el('div','compareGroup');metrics.append(el('h4','','Performance & speed'),el('p','subtle','Measured browser-engine performance on identical workloads, not native Windows app timings. Percentages compare Version B with Version A.'));
+ const metrics=el('div','compareGroup');metrics.append(el('h4','','Performance & speed'),el('p','subtle',product.id==='md-launcher'?'Measured UI timings with fixed simulated Tauri operations. These are not native Windows startup, internet download, installer duration or RAM measurements.':'Measured browser-engine performance on identical workloads, not native Windows app timings. Percentages compare Version B with Version A.'));
  const pair=product.benchmarks.find(x=>x.from===from&&x.to===to||x.from===to&&x.to===from);
  for(const def of product.metricDefinitions){const value=pair?.metrics.find(x=>x.id===def.id),reverse=pair&&pair.from!==from;if(def.optional&&!value)continue;metrics.append(compareMetric({...def,before:value?(reverse?value.after:value.before):null,after:value?(reverse?value.before:value.after):null,detail:value?.detail},from,to));}body.append(metrics);
  const disclosure=el('details','featureDisclosure');disclosure.open=expanded;disclosure.addEventListener('toggle',()=>{if(!disclosure.isConnected)return;comparisonSelections.set(product.id,{...comparisonSelections.get(product.id),expanded:disclosure.open});});const summary=el('summary','featureDisclosureSummary');const label=el('span','featureDisclosureLabel');label.append(el('strong','','More details · Feature comparison'),el('span','subtle',product.featureDefinitions.length+' features — expand to compare'));summary.append(label,el('span','featureDisclosureToggle'));disclosure.append(summary);const featureGroup=el('div','compareGroup featureComparison');featureGroup.append(el('h4','','Feature comparison'),el('p','subtle','See exactly what each version offers. Not verified means evidence is missing, not that a feature is absent.'));
@@ -185,7 +192,15 @@ function renderComparisons(data,manifest,live){
  }
  if(!host.children.length)host.append(el('p','subtle','No published-version comparison is available yet.'));
 }
-async function loadComparisons(manifest){try{const r=await fetch('comparisons.json',{cache:'no-cache'});if(!r.ok)throw Error('Unavailable');const data=await r.json();renderComparisons(data,manifest,null);const live=await publicVersionList();if(live)renderComparisons(data,manifest,live);}catch(_){$('comparisonList').textContent=t('Version comparisons are temporarily unavailable.');}}
+async function loadLauncherPerformance(data){
+ try{const response=await fetch('launcher-performance.json',{cache:'no-cache'});if(!response.ok)return;const report=await response.json(),p=data.products.find(x=>x.id==='md-launcher');if(!p||report.schemaVersion!==1)return;
+ const valid=r=>r&&r.method==='chromium-mocked-bridge-v1'&&version.test(r.version||'')&&p.metricDefinitions.every(d=>{const m=r.metrics?.[d.id];return m&&Number.isFinite(m.median)&&m.median>=0&&Number.isFinite(m.p95)&&m.p95>=m.median&&m.samples===10;});
+ if(valid(report.baseline)&&report.baseline.version==='1.0.2')p.performanceBaseline=report.baseline;
+ for(const [v,pair] of Object.entries(report.comparisons||{})){if(!valid(pair.baseline)||!valid(pair.candidate)||pair.baseline.version!=='1.0.2'||pair.candidate.version!==v||v==='1.0.2')continue;
+ p.benchmarks.push({from:'1.0.2',to:v,metrics:p.metricDefinitions.map(d=>({id:d.id,before:pair.baseline.metrics[d.id].median,after:pair.candidate.metrics[d.id].median,detail:'Matched simulated Launcher UI operations on the same runner; not actual installation or download duration.'}))});}
+ }catch(_){}
+}
+async function loadComparisons(manifest){try{const r=await fetch('comparisons.json',{cache:'no-cache'});if(!r.ok)throw Error('Unavailable');const data=await r.json();await loadLauncherPerformance(data);renderComparisons(data,manifest,null);const live=await publicVersionList();if(live)renderComparisons(data,manifest,live);}catch(_){$('comparisonList').textContent=t('Version comparisons are temporarily unavailable.');}}
 
 async function refreshOfficialRelease(m){
   // Independent public read-only checks for BOTH products, regardless of the selected dashboard.

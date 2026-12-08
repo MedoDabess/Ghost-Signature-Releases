@@ -1219,7 +1219,62 @@
           "label": "Approved Launcher artwork"
         }
       ],
-      "metricDefinitions": [],
+      "metricDefinitions": [
+        {
+          "id": "ui-startup",
+          "label": "UI startup",
+          "unit": "ms",
+          "direction": "lower"
+        },
+        {
+          "id": "catalog-ready",
+          "label": "Initial catalog ready",
+          "unit": "ms",
+          "direction": "lower"
+        },
+        {
+          "id": "search",
+          "label": "Search response",
+          "unit": "ms",
+          "direction": "lower"
+        },
+        {
+          "id": "details",
+          "label": "Open app details",
+          "unit": "ms",
+          "direction": "lower"
+        },
+        {
+          "id": "settings",
+          "label": "Open settings",
+          "unit": "ms",
+          "direction": "lower"
+        },
+        {
+          "id": "refresh",
+          "label": "Catalog refresh",
+          "unit": "ms",
+          "direction": "lower"
+        },
+        {
+          "id": "version-picker",
+          "label": "Open version picker",
+          "unit": "ms",
+          "direction": "lower"
+        },
+        {
+          "id": "install-flow",
+          "label": "Simulated install flow",
+          "unit": "ms",
+          "direction": "lower"
+        },
+        {
+          "id": "uninstall-flow",
+          "label": "Simulated uninstall flow",
+          "unit": "ms",
+          "direction": "lower"
+        }
+      ],
       "benchmarks": [],
       "source": "https://github.com/MedoDabess/MD-Launcher-Releases/releases/tag/v1.0.2",
       "benchmarkMethodology": "No matched previous public version."

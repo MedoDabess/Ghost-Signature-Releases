@@ -1,6 +1,6 @@
 'use strict';
 const ARABIC = {
-"Development has not started. No changes or milestones have been announced.": "لم يبدأ التطوير بعد. لم يُعلن عن أي تغييرات أو مراحل تحقق.",
+  "Development has not started. No changes or milestones have been announced.": "لم يبدأ التطوير بعد. لم يُعلن عن أي تغييرات أو مراحل تحقق.",
   "Use the approved Ghost Signature artwork in the app header.": "استخدام شعار التوقيع الشبح المعتمد في ترويسة البرنامج.",
   "Compress PNG, JPG or WebP locally to a requested maximum file size while retaining the original format; automatically reduce dimensions if necessary and show the result before saving.": "اضغط صور PNG أو JPG أو WebP محليًا إلى حد الحجم المطلوب مع الاحتفاظ بالصيغة الأصلية؛ تُخفّض الأبعاد تلقائيًا عند الحاجة وتُعرض النتيجة قبل الحفظ.",
   "Review target size validation, original format preservation, actual output size and save guards.": "راجع التحقق من الحجم المطلوب والحفاظ على الصيغة الأصلية والحجم الفعلي وضوابط الحفظ.",
@@ -419,7 +419,22 @@ const ARABIC = {
   "Matched Chromium candidate benchmark, median; run 48061314971. Not installed Windows performance.": "قياس أداء متطابق للنسخة المرشحة في Chromium، القيمة الوسيطة؛ التشغيل 48061314971. ليس أداء ويندوز المثبت.",
   "This is the first published version. Feature details are available now; a performance comparison requires a second public release and matched measurements.": "هذا أول إصدار منشور. تفاصيل الميزات متاحة الآن؛ تتطلب مقارنة الأداء إصدارًا عامًا ثانيًا وقياسات متطابقة.",
   "More details · Release features": "المزيد من التفاصيل · ميزات الإصدار",
-  "Release verification": "التحقق من الإصدار"
+  "Release verification": "التحقق من الإصدار",
+  "UI startup": "بدء الواجهة",
+  "Initial catalog ready": "جاهزية الكتالوج الأولية",
+  "Search response": "استجابة البحث",
+  "Open app details": "فتح تفاصيل البرنامج",
+  "Open settings": "فتح الإعدادات",
+  "Catalog refresh": "تحديث الكتالوج",
+  "Open version picker": "فتح اختيار الإصدار",
+  "Simulated install flow": "مسار التثبيت المحاكى",
+  "Simulated uninstall flow": "مسار إلغاء التثبيت المحاكى",
+  "Performance & speed baseline": "خط أساس الأداء والسرعة",
+  "Measured UI timings with fixed simulated Tauri operations. These are not native Windows startup, internet download, installer duration or RAM measurements.": "قياسات الواجهة بعمليات Tauri محاكاة ثابتة. ليست قياسات بدء ويندوز أو تنزيل الإنترنت أو مدة المثبت أو الذاكرة.",
+  "Awaiting measured baseline": "بانتظار قياس خط الأساس",
+  "Median · 10 measured trials after warmup": "الوسيط · عشر تجارب مقاسة بعد الإحماء",
+  "Native Windows startup and RAM": "بدء ويندوز والذاكرة الفعليان",
+  "Matched simulated Launcher UI operations on the same runner; not actual installation or download duration.": "عمليات واجهة محاكاة متطابقة على نفس المشغل؛ ليست مدة تثبيت أو تنزيل فعلية."
 };
 let siteLanguage='en';
 // Owner-approved temporary hold: retain the Arabic implementation but disable public access.
