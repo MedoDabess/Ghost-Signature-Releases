@@ -10,50 +10,107 @@
           "kind": "Update validation build",
           "features": {
             "workspace": {
-              "state": "unknown",
-              "text": "No detailed workspace record"
+              "state": "unavailable",
+              "text": "Image preparation tools inside Embed; no separate Image Editor workspace"
             },
             "text": {
-              "state": "unknown",
-              "text": "Historical details not verified"
+              "state": "available",
+              "text": "Text dialog with font, size, color and click-to-position preview"
             },
             "objects": {
-              "state": "unknown",
-              "text": "Historical details not verified"
+              "state": "unavailable",
+              "text": "Text is applied directly to the working image; no independent editable objects"
             },
             "menus": {
-              "state": "unknown",
-              "text": "Historical details not verified"
+              "state": "unavailable",
+              "text": "Embed/Verify tabs and Settings; no dedicated desktop menu groups"
             },
             "shapes": {
-              "state": "unknown",
-              "text": "Historical details not verified"
+              "state": "unavailable",
+              "text": "No shape drawing tool"
             },
             "recent": {
-              "state": "unknown",
-              "text": "Historical details not verified"
+              "state": "available",
+              "text": "Opt-in native recent-files dialog with local file paths"
             },
             "brush": {
-              "state": "unknown",
-              "text": "Historical details not verified"
+              "state": "unavailable",
+              "text": "No brush or eraser tool"
             },
             "adjustments": {
-              "state": "unknown",
-              "text": "Historical details not verified"
+              "state": "unavailable",
+              "text": "No dedicated brightness, contrast, saturation or filter controls"
             },
             "signature": {
               "state": "available",
-              "text": "Existing signature formats and verification"
+              "text": "Encrypted credit embedding and password-based verification"
             },
             "updates": {
               "state": "available",
-              "text": "Signed update-validation build"
+              "text": "Optional signed update checks, notification and Later button"
             },
             "export": {
-              "state": "unknown",
-              "text": "Historical format details not verified"
+              "state": "unavailable",
+              "text": "Signed PNG, receipt JSON and diagnostic image exports; no dedicated ordinary PNG/JPEG export workspace"
+            },
+            "geometry": {
+              "state": "available",
+              "text": "Visual or exact-pixel crop/trim/resize; rotate, flip, undo/redo"
+            },
+            "embed": {
+              "state": "available",
+              "text": "Custom encrypted text credit, password, preview and signed PNG download"
+            },
+            "verify": {
+              "state": "available",
+              "text": "Verify with original password and recover authenticated text"
+            },
+            "visual": {
+              "state": "available",
+              "text": "Actual hidden PNG glyph mask for supported format; labeled reconstruction for other formats"
+            },
+            "carrier": {
+              "state": "available",
+              "text": "View and save diagnostic map of actual data locations"
+            },
+            "legacy": {
+              "state": "available",
+              "text": "Legacy demo and compatible legacy reader"
+            },
+            "verify-export": {
+              "state": "available",
+              "text": "Copy recovered text; save revealed signature and carrier map as PNG"
+            },
+            "modes": {
+              "state": "available",
+              "text": "Invisible PNG plus experimental JPEG Low/Medium/High; recovery not guaranteed after changes"
+            },
+            "logo": {
+              "state": "available",
+              "text": "PNG visual mask customization: font, size, position and monochrome logo"
+            },
+            "profiles": {
+              "state": "available",
+              "text": "Save, load and delete local credit/style presets; no saved passwords or logo files"
+            },
+            "receipt": {
+              "state": "available",
+              "text": "Save private JSON receipt; send signed image directly to Verify"
+            },
+            "batch": {
+              "state": "available",
+              "text": "Up to 20 files; progress, cancel after current file, ZIP signed outputs"
+            },
+            "lab": {
+              "state": "available",
+              "text": "Test JPEG compression, 50% resize and 80% crop on temporary copies"
+            },
+            "offline": {
+              "state": "available",
+              "text": "Local image processing; optional online update checks only"
             }
-          }
+          },
+          "evidence": "Source-reviewed against the historical 1.4.2 application HTML, JavaScript handlers and published update-validation release notes; no new native installer test."
         },
         {
           "version": "1.5.0",
@@ -102,8 +159,65 @@
             "export": {
               "state": "available",
               "text": "PNG and JPEG export"
+            },
+            "geometry": {
+              "state": "improved",
+              "text": "Integrated geometry and undo/redo in dedicated editor"
+            },
+            "embed": {
+              "state": "available",
+              "text": "Custom encrypted text credit, password, preview and signed PNG download"
+            },
+            "verify": {
+              "state": "available",
+              "text": "Verify with original password and recover authenticated text"
+            },
+            "visual": {
+              "state": "available",
+              "text": "Actual hidden PNG glyph mask for supported format; labeled reconstruction for other formats"
+            },
+            "carrier": {
+              "state": "available",
+              "text": "View and save diagnostic map of actual data locations"
+            },
+            "legacy": {
+              "state": "available",
+              "text": "Legacy demo and compatible legacy reader"
+            },
+            "verify-export": {
+              "state": "available",
+              "text": "Copy recovered text; save revealed signature and carrier map as PNG"
+            },
+            "modes": {
+              "state": "available",
+              "text": "Invisible PNG plus experimental JPEG Low/Medium/High; recovery not guaranteed after changes"
+            },
+            "logo": {
+              "state": "available",
+              "text": "PNG visual mask customization: font, size, position and monochrome logo"
+            },
+            "profiles": {
+              "state": "available",
+              "text": "Save, load and delete local credit/style presets; no saved passwords or logo files"
+            },
+            "receipt": {
+              "state": "available",
+              "text": "Save private JSON receipt; send signed image directly to Verify"
+            },
+            "batch": {
+              "state": "available",
+              "text": "Up to 20 files; progress, cancel after current file, ZIP signed outputs"
+            },
+            "lab": {
+              "state": "available",
+              "text": "Test JPEG compression, 50% resize and 80% crop on temporary copies"
+            },
+            "offline": {
+              "state": "available",
+              "text": "Local image processing; optional online update checks only"
             }
-          }
+          },
+          "evidence": "Source-reviewed against historical application UI and handlers and published release notes; no new native installer test."
         },
         {
           "version": "1.5.1",
@@ -152,11 +266,124 @@
             "export": {
               "state": "available",
               "text": "PNG and JPEG export retained"
+            },
+            "geometry": {
+              "state": "improved",
+              "text": "Contextual geometry tools, rotate/flip and undo/redo"
+            },
+            "embed": {
+              "state": "available",
+              "text": "Custom encrypted text credit, password, preview and signed PNG download"
+            },
+            "verify": {
+              "state": "available",
+              "text": "Verify with original password and recover authenticated text"
+            },
+            "visual": {
+              "state": "available",
+              "text": "Actual hidden PNG glyph mask for supported format; labeled reconstruction for other formats"
+            },
+            "carrier": {
+              "state": "available",
+              "text": "View and save diagnostic map of actual data locations"
+            },
+            "legacy": {
+              "state": "available",
+              "text": "Legacy demo and compatible legacy reader"
+            },
+            "verify-export": {
+              "state": "available",
+              "text": "Copy recovered text; save revealed signature and carrier map as PNG"
+            },
+            "modes": {
+              "state": "available",
+              "text": "Invisible PNG plus experimental JPEG Low/Medium/High; recovery not guaranteed after changes"
+            },
+            "logo": {
+              "state": "available",
+              "text": "PNG visual mask customization: font, size, position and monochrome logo"
+            },
+            "profiles": {
+              "state": "available",
+              "text": "Save, load and delete local credit/style presets; no saved passwords or logo files"
+            },
+            "receipt": {
+              "state": "available",
+              "text": "Save private JSON receipt; send signed image directly to Verify"
+            },
+            "batch": {
+              "state": "available",
+              "text": "Up to 20 files; progress, cancel after current file, ZIP signed outputs"
+            },
+            "lab": {
+              "state": "available",
+              "text": "Test JPEG compression, 50% resize and 80% crop on temporary copies"
+            },
+            "offline": {
+              "state": "available",
+              "text": "Local image processing; optional online update checks only"
             }
-          }
+          },
+          "evidence": "Source-reviewed against historical application UI and handlers and published release notes; no new native installer test."
         }
       ],
       "featureDefinitions": [
+        {
+          "id": "signature",
+          "label": "Secret Signature"
+        },
+        {
+          "id": "embed",
+          "label": "Embed Signature"
+        },
+        {
+          "id": "verify",
+          "label": "Verify & Reveal"
+        },
+        {
+          "id": "visual",
+          "label": "Visual signature reveal"
+        },
+        {
+          "id": "carrier",
+          "label": "Carrier map"
+        },
+        {
+          "id": "legacy",
+          "label": "Legacy signature recovery"
+        },
+        {
+          "id": "verify-export",
+          "label": "Verification result export"
+        },
+        {
+          "id": "modes",
+          "label": "Protection modes"
+        },
+        {
+          "id": "logo",
+          "label": "Hidden logo and signature styling"
+        },
+        {
+          "id": "profiles",
+          "label": "Local signature profiles"
+        },
+        {
+          "id": "receipt",
+          "label": "Signature receipt & handoff"
+        },
+        {
+          "id": "batch",
+          "label": "Batch sign & verify"
+        },
+        {
+          "id": "lab",
+          "label": "Compression laboratory"
+        },
+        {
+          "id": "offline",
+          "label": "Offline processing"
+        },
         {
           "id": "workspace",
           "label": "Dedicated image editor"
@@ -190,16 +417,16 @@
           "label": "Image adjustments"
         },
         {
-          "id": "signature",
-          "label": "Secret Signature"
-        },
-        {
           "id": "updates",
           "label": "Signed software updates"
         },
         {
           "id": "export",
           "label": "Ordinary image export"
+        },
+        {
+          "id": "geometry",
+          "label": "Crop, trim, resize & transform"
         }
       ],
       "metricDefinitions": [
