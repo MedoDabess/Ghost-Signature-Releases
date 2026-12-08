@@ -23,7 +23,7 @@ const locale=fs.readFileSync('docs/locale.js','utf8');const dictionary=JSON.pars
 // Execute the actual pure readiness functions from app.js, not a duplicate implementation.
 const calcSource=script.slice(script.indexOf('function milestoneWeights('),script.indexOf('function percentLabel('));
 const calculate=new Function(calcSource+';return readinessPercent;')();
-const w=m.methodology.weights,ids=Object.keys(w),fixture=ids.map(id=>({id,status:'planned'}));
+const w=m.methodology.weights,weightIds=Object.keys(w),fixture=weightIds.map(id=>({id,status:'planned'}));
 const set=(id,status,checks)=>fixture.map(x=>x.id===id?{...x,status,checks}:x);
 assert.equal(calculate(fixture,w),0);
 assert.equal(calculate(set('windows','complete'),w),3);
