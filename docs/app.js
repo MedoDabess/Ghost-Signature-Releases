@@ -220,3 +220,10 @@ async function refreshLiveProgress(){
 refreshLiveProgress();
 setInterval(()=>{if(!document.hidden)refreshLiveProgress();},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLiveProgress();});
+
+// Staging integration is retained for isolated acceptance testing, not public use.
+const REPORT_STAGING_PUBLIC_ENABLED = false;
+(()=>{if(!REPORT_STAGING_PUBLIC_ENABLED)return;const form=$('websiteReportForm'),status=$('websiteReportStatus');form.hidden=false;$('reportUnavailable').hidden=true;let submitting=false,payloadKey='',requestId='';
+const message=v=>status.textContent=t(v);
+form.onsubmit=async e=>{e.preventDefault();if(submitting||!form.reportValidity())return;const title=$('websiteReportTitle').value.trim(),description=$('websiteReportDescription').value.trim();if(title.length<3||description.length<10){message('Enter a title and description.');return;}const data={product:'Ghost Signature',version:'1.5.3',source:'website',category:$('websiteReportCategory').value,title,description,consent:$('websiteReportConsent').checked},key=JSON.stringify(data);if(payloadKey!==key){payloadKey=key;requestId=crypto.randomUUID();}submitting=true;for(const el of form.elements)el.disabled=true;message('Sending test report…');
+try{const r=await fetch('https://md-report-intake-staging.mohammeddabess359.workers.dev/api/v1/reports',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000),body:JSON.stringify({...data,requestId})});if(r.status===429){message('Report limit reached. Try again later.');return;}if(!r.ok)throw Error('Rejected');const receipt=await r.json();if(receipt.id!==requestId||receipt.environment!=='staging'||receipt.status!=='new')throw Error('Invalid receipt');form.reset();payloadKey='';requestId='';message('Test report received.');status.append(document.createTextNode(' '+receipt.id));}catch{message('Report not confirmed. Check your connection and retry.');}finally{submitting=false;for(const el of form.elements)el.disabled=false;}};})();

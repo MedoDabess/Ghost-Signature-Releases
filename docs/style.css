@@ -235,3 +235,5 @@ details.changes[open]{padding-bottom:10px}
 
 /* Shared desktop product identities; use static icons with optional hover motion. */
 .productIcon{background:transparent;width:56px;height:56px}.productIcon .productLogo{display:block;width:100%;height:100%;object-fit:contain;transition:transform .22s ease,filter .22s ease}.product:hover .productLogo{transform:translateY(-2px);filter:drop-shadow(0 3px 6px #758cff44)}@media(prefers-reduced-motion:reduce){.productIcon .productLogo{transition:none!important;transform:none!important}}
+
+.reportForm[hidden]{display:none!important}.reportForm{display:grid;gap:10px;max-width:680px;margin-top:16px}.reportForm input:not([type=checkbox]),.reportForm textarea,.reportForm select{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line);color:var(--text);font:inherit;padding:10px;border-radius:8px}.reportForm textarea{resize:vertical}.reportConsent{display:flex;align-items:flex-start;gap:8px}.reportForm button{justify-self:start;min-height:44px}.reportForm [role=status]{overflow-wrap:anywhere}
