@@ -20,7 +20,7 @@
       "next": {
         "version": "1.5.2",
         "title": "Editor Experience & Polish",
-        "summary": "The editor upgrade has passed browser, JavaScript, Rust and Windows preview checks. The owner has requested official release preparation. Signed packaging is underway; manual Windows acceptance and final publication are not yet recorded.",
+        "summary": "Owner approval received. Final release browser and historical compatibility checks passed. The signed Windows installer and update manifest are being prepared; the release is not yet public.",
         "status": "testing",
         "milestones": [
           {
@@ -48,9 +48,15 @@
             "status": "complete"
           },
           {
-            "id": "review",
-            "title": "Final acceptance",
-            "detail": "Owner requested official release preparation. Signed packaging and final desktop acceptance remain outstanding.",
+            "id": "approval",
+            "title": "Owner release approval",
+            "detail": "The owner has explicitly requested publication of 1.5.2. This records approval to release, not independent manual Windows test evidence.",
+            "status": "complete"
+          },
+          {
+            "id": "packaging",
+            "title": "Signed release readiness",
+            "detail": "Final release browser checks passed. Signed Windows packaging, checksum, update manifest and draft asset validation are in progress. Publication follows readiness.",
             "status": "testing"
           }
         ],
@@ -153,32 +159,26 @@
         },
         "blockers": [
           {
-            "id": "desktop",
-            "title": "Manual Windows preview testing",
-            "detail": "Confirm actual installed-font selection, Arabic and English text rendering, fullscreen behavior, mouse controls, export consistency and usability on a real Windows device.",
-            "status": "testing",
-            "impact": "Required for final acceptance"
-          },
-          {
-            "id": "owner",
-            "title": "Final owner publication",
-            "detail": "The owner requested release preparation. Final publication of the signed draft remains pending.",
-            "status": "planned",
-            "impact": "Required to make the release publicly available"
-          },
-          {
             "id": "release",
             "title": "Signed release packaging and publication",
             "detail": "Prepare and validate the signed installer, checksum and update manifest. Publish only the verified draft.",
             "status": "development",
             "impact": "Required for public availability"
+          },
+          {
+            "id": "publication",
+            "title": "Official publication",
+            "detail": "Publish the verified signed draft after packaging succeeds. The current public release remains 1.5.1.",
+            "status": "planned",
+            "impact": "Required to make 1.5.2 publicly available"
           }
         ],
         "notes": [
           "No core user-facing feature is known to have been removed; the Removed section records replaced interface controls.",
           "Text objects are editable before Apply; persistent project layers and multi-document editing remain outside this release.",
-          "Native font availability and preview/export fidelity require desktop confirmation.",
-          "This public development snapshot is maintained through the official website synchronization workflow; feature status changes are recorded only after review."
+          "This public development snapshot is maintained through the official website synchronization workflow; feature status changes are recorded only after review.",
+          "Owner approval to publish is recorded. Native Windows runtime acceptance has not been independently verified; font availability and preview/export fidelity depend on the device.",
+          "Readiness counts six equal-weight milestones, including separate owner approval and signed packaging. Public availability is verified independently against the release channel."
         ]
       },
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
