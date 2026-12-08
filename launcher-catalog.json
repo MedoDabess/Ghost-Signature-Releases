@@ -1,0 +1,66 @@
+[
+  {
+    "tag_name": "v1.5.2",
+    "published_at": "2026-12-08T05:18:04Z",
+    "body": "# Ghost Signature 1.5.2\r\n\r\n**by Medo Daabes**\r\n\r\nA refined editor experience with richer typography, smart object controls and more efficient canvas handling.\r\n\r\n## Added\r\n\r\n- Animated light/dark appearance switch, subtle transitions, accessible tooltips and editor keyboard shortcuts.\r\n- Resizable properties panel and focused fullscreen editing.\r\n- Direct left/center/right text alignment, local installed font selection, underline, strikethrough, line and letter spacing.\r\n- Configurable text shadows, outlines and backgrounds.\r\n- Text rotation handles and independent wrapping-width adjustment.\r\n- Smart alignment guides, optional snapping, Shift-click text-object selection, keyboard nudging, duplication and geometry feedback.\r\n- Object-level undo/redo for pending text edits, alongside committed image-edit history.\r\n\r\n## Changed\r\n\r\n- Shared canvas rendering for text preview and export.\r\n- Coalesced pointer updates and zoom without redundant full-image compositing.\r\n- Drawing buffers allocated on demand; editor canvas resources released when leaving the editor or replacing the image.\r\n- In a 4K Chromium comparison with 1.5.1, estimated idle canvas backing decreased from 135.83 MB to 102.65 MB (24.4%); after returning home it decreased from 135.83 MB to 36.30 MB (73.3%). Ten zoom changes triggered zero instrumented image redraws rather than twenty. These are specific browser measurements, not total Windows RAM or universal speed claims.\r\n\r\n## Fixed\r\n\r\n- Redundant filtered drawing and zoom-triggered compositing.\r\n- Retention of unused editor canvases and saved-image references after switching images.\r\n\r\n## Compatibility\r\n\r\n- Existing encrypted signature formats, Embed, Verify, profiles, batch processing, compression laboratory and signed optional updater are retained.\r\n- Historical signature recovery and wrong-password regression checks passed. No signature protocol migration.\r\n- JavaScript, Rust, browser interaction and Windows preview build checks passed before signed release preparation.\r\n\r\n## Known limitations\r\n\r\n- Text objects remain editable until Apply; persistent project layers are not supported.\r\n- Local font availability and native preview/export behavior depend on the Windows device. Manual desktop acceptance is recommended.\r\n- JPEG watermark protection is experimental; preserve original signed PNGs. Transparency is flattened and source metadata is not preserved.\r\n- Updates remain optional in 1.5.2. Save your work before installing a new version.\r\n",
+    "prerelease": false,
+    "draft": false,
+    "assets": [
+      {
+        "id": 848849212,
+        "name": "Ghost-Signature-1.5.2-x64-setup.exe",
+        "browser_download_url": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases/download/v1.5.2/Ghost-Signature-1.5.2-x64-setup.exe",
+        "digest": "sha256:7e7899cc6e08cc2ab65bc2b267b549cc92e30e9dc17f794b07d90e81b1887ecd",
+        "size": 3261255
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.5.1",
+    "published_at": "2026-12-07T17:27:20Z",
+    "body": "# Ghost Signature 1.5.1\r\n\r\n**by Medo Daabes**\r\n\r\n- Restored the approved desktop design: File, Edit, View, Settings and Help menus, icon tool rail, contextual properties and larger canvas.\r\n- Type directly on the image, select and move text, resize with corner handles and customize font, size, bold, italic, color, opacity and alignment.\r\n- Multiple editable text objects before applying; applied text becomes part of the image and can be undone.\r\n- Improved drawing and shape controls, including filled shapes, and recent-file list/grid views.\r\n- Retained the existing Secret Signature formats, verification, batch tools and signed update mechanism.\r\n\r\nText objects are editable before applying, not saved as persistent project layers. JPEG protection remains experimental; preserve original images. The existing image size and transparency limitations remain unchanged.\r\n",
+    "prerelease": false,
+    "draft": false,
+    "assets": [
+      {
+        "id": 846601343,
+        "name": "Ghost-Signature-1.5.1-x64-setup.exe",
+        "browser_download_url": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases/download/v1.5.1/Ghost-Signature-1.5.1-x64-setup.exe",
+        "digest": "sha256:34836ab45fce6a55fdb26b702beacc67674ef1d0ffa7e4820a54f50d4332c4b8",
+        "size": 3230223
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.5.0",
+    "published_at": "2026-12-07T16:21:30Z",
+    "body": "# Ghost Signature 1.5.0\r\n\r\nA redesigned workspace with Secret Signature at its center.\r\n\r\n- Home with opt-in recent files, local search and quick access to signing and verification.\r\n- Dedicated image editor with brush, pending-overlay eraser, shapes, text, crop, trim, resize, rotation, flip, undo/redo and zoom.\r\n- Color and opacity controls, brightness, contrast, saturation and filters.\r\n- Ordinary PNG and JPEG export; use Embed Signature for a signed PNG.\r\n- Retained hidden signature formats, profiles, batch operations and compression laboratory.\r\n- Dark/light appearance and expanded Arabic interface labels.\r\n\r\nImages are processed locally. PNG signing requires lossless preservation; JPEG protection remains experimental. The app does not certify ownership or creation time. Keep original images. Transparency is flattened and source metadata is not preserved. This release candidate requires signed packaging and release approval; it is not yet published.\r\n",
+    "prerelease": false,
+    "draft": false,
+    "assets": [
+      {
+        "id": 846373551,
+        "name": "Ghost-Signature-1.5.0-x64-setup.exe",
+        "browser_download_url": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases/download/v1.5.0/Ghost-Signature-1.5.0-x64-setup.exe",
+        "digest": "sha256:c580a03a0cdcfe4c841288534c7aa8e86cc83c056c319d62337f22d4a4b6a067",
+        "size": 3220111
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.4.2",
+    "published_at": "2026-12-07T14:57:37Z",
+    "body": "# Ghost Signature 1.4.2\r\n\r\n**Update validation build — not a production release.**\r\n\r\n- Clearer status when the update channel is unavailable or has no published update.\r\n- Signed in-app update test from 1.4.1 to 1.4.2.\r\n- Existing image tools and embedded signature formats are unchanged.\r\n\r\nThis candidate is for controlled testing. Updater signature validation is separate from Windows Authenticode signing. Image watermark robustness and production security are not certified. Keep original images and back up your work before updating.\r\n",
+    "prerelease": false,
+    "draft": false,
+    "assets": [
+      {
+        "id": 846023186,
+        "name": "Ghost-Signature-1.4.2-x64-setup.exe",
+        "browser_download_url": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases/download/v1.4.2/Ghost-Signature-1.4.2-x64-setup.exe",
+        "digest": "sha256:03b4447bd48be63f3f8dd72ef64b49b40c6d39c9258c62955fa507c39ce41454",
+        "size": 3212731
+      }
+    ]
+  }
+]
