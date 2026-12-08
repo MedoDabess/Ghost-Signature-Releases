@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T06:10:09+00:00",
+  "updatedAt": "2026-12-08T06:12:58+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -167,6 +167,11 @@
               "title": "Lazy local font discovery",
               "detail": "Load Windows font families when the text or layers tool is first used.",
               "status": "testing"
+            },
+            {
+              "title": "In-app and website reporting",
+              "detail": "Planned reporting for bugs, feedback and feature requests, with user-reviewed diagnostics and no automatic upload of private images or passwords.",
+              "status": "planned"
             }
           ],
           "changed": [
