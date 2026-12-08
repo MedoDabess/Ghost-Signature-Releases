@@ -191,3 +191,23 @@ details.changes[open]{padding-bottom:10px}
 }
 @media(max-width:380px){.top nav a{font-size:12px}.readinessTop .percentValue{font-size:clamp(46px,15vw,62px)}}
 @media(prefers-reduced-motion:reduce){.themeTrack::before{transition:none}}
+
+/* English/Arabic control and logical RTL layout. */
+.headerControls{display:flex;align-items:center;gap:8px;flex:none}
+.languageButton{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);font-size:13px;font-weight:650;color:var(--text);white-space:nowrap}
+.languageButton:hover{border-color:var(--accent)}
+[dir=rtl]{font-family:Tahoma,Arial,system-ui,sans-serif}
+[dir=rtl] body{font-family:Tahoma,Arial,system-ui,sans-serif}
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3,[dir=rtl] .eyebrow,[dir=rtl] .readinessKicker,[dir=rtl] .statLabel{letter-spacing:0}
+[dir=rtl] .hero h1{line-height:1.25}
+[dir=rtl] .themeTrack,[dir=rtl] .percentValue,[dir=rtl] .statValue:not(.latestMilestone .statValue),[dir=rtl] .compareVersion strong,[dir=rtl] .comparisonSelect{direction:ltr;unicode-bidi:isolate}
+[dir=rtl] .legendItem{text-align:start}
+[dir=rtl] .changeCount{margin-left:0;margin-inline-start:auto}
+[dir=rtl] .changeGroup summary::after,[dir=rtl] .milestonePanel summary::after{margin-left:0;margin-inline-start:8px}
+[dir=rtl] .knownNotes ul{padding-left:0;padding-inline-start:20px}
+[dir=rtl] .compareBarLine strong,[dir=rtl] .featureResult{text-align:end}
+[dir=rtl] .compareBarLine{direction:ltr}
+[dir=rtl] .roadmapSvg{transform:scaleX(-1)}
+[dir=rtl] .roadmapGlyph{transform-box:fill-box;transform-origin:center;transform:scaleX(-1)}
+@media(max-width:860px){.headerControls{grid-column:2;grid-row:1;gap:4px}.headerControls .switch{width:84px}.languageButton{padding:6px 8px}}
+@media(max-width:380px){.headerControls{gap:2px}.languageButton{font-size:12px;padding:6px}.brand{font-size:12px;white-space:normal}.headerControls .switch{width:76px}.headerControls .themeTrack{width:74px}.headerControls .themeTrack::before{width:31px}.headerControls .switch[aria-checked=true] .themeTrack::before{transform:translateX(35px)}}

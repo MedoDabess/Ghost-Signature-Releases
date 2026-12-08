@@ -1,10 +1,11 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=t(text);return n;};
 const allowedHost='github.com',allowedPath='/MedoDabess/Ghost-Signature-Releases';
 function safeLink(url){const u=new URL(url);if(u.protocol!=='https:'||u.hostname!==allowedHost||u.username||u.password||!(u.pathname===allowedPath||u.pathname.startsWith(allowedPath+'/')))throw Error('Unexpected link');return u.href;}
 function link(label,url,cls='btn'){const a=el('a',cls,label);a.href=safeLink(url);return a;}
 function theme(light){document.documentElement.classList.toggle('light',light);$('theme').setAttribute('aria-checked',String(light));try{localStorage.setItem('md-studio-theme',light?'light':'dark');}catch(_){}}
+localizeStatic();
 let light=false;try{light=localStorage.getItem('md-studio-theme')==='light';}catch(_){}theme(light);$('theme').onclick=()=>theme(!document.documentElement.classList.contains('light'));
 const states={complete:'Complete',testing:'Testing',development:'In development',planned:'Planned',ready:'Ready',released:'Released'};
 const version=/^\d+\.\d+\.\d+$/;
@@ -34,7 +35,7 @@ function renderReadiness(p,milestones,percent){
  to.append(el('span','statLabel','IN DEVELOPMENT'),el('strong','statValue','v'+p.next.version));
  stats.append(latest,from,to);wrap.append(stats);
  // Keep a native progress element for accessibility; the visible chart is SVG.
- const accessible=el('progress','srProgress');accessible.max=100;if(percent!==null)accessible.value=percent;accessible.setAttribute('aria-label','Release readiness');wrap.append(accessible);
+ const accessible=el('progress','srProgress');accessible.max=100;if(percent!==null)accessible.value=percent;accessible.setAttribute('aria-label',t('Release readiness'));wrap.append(accessible);
  const diagram=el('div','readinessDiagram'),id='roadmap-'+(++roadmapSerial);
  const svg=svgEl('svg',{viewBox:'0 0 680 154',class:'roadmapSvg','aria-hidden':'true',focusable:'false'});
  const defs=svgEl('defs'),gradient=svgEl('linearGradient',{id:id+'-gradient',x1:0,y1:0,x2:1,y2:0,gradientUnits:'objectBoundingBox'});
@@ -46,7 +47,7 @@ function renderReadiness(p,milestones,percent){
  // Separators correspond to equal-weight milestones, not invented build positions.
  for(let i=1;i<n;i++)svg.append(svgEl('line',{x1:left+width*i/n,x2:left+width*i/n,y1:barY,y2:barY+30,class:'roadmapDivider','clip-path':'url(#'+id+'-clip)'}));
  const selectedDetail=el('div','milestoneDetail');selectedDetail.setAttribute('aria-live','polite');const legend=el('div','roadmapLegend'),nodes=[],buttons=[];
- function selectMilestone(i){const m=milestones[i];if(!m)return;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));nodes.forEach((g,j)=>g.classList.toggle('isSelected',j===i));selectedDetail.replaceChildren();const row=el('div','milestoneDetailHeading');row.append(el('strong','',m.title),el('span','detailState',states[m.status]||'Pending'));selectedDetail.append(row,el('p','',m.detail));if(m.checks?.length){const ul=el('ul','subcheckList');for(const c of m.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',states[c.status]||'Pending'));li.title=c.detail;ul.append(li);}selectedDetail.append(ul);}}
+ function selectMilestone(i){const m=milestones[i];if(!m)return;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));nodes.forEach((g,j)=>g.classList.toggle('isSelected',j===i));selectedDetail.replaceChildren();const row=el('div','milestoneDetailHeading');row.append(el('strong','',m.title),el('span','detailState',states[m.status]||'Pending'));selectedDetail.append(row,el('p','',m.detail));if(m.checks?.length){const ul=el('ul','subcheckList');for(const c of m.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',states[c.status]||'Pending'));li.title=t(c.detail);ul.append(li);}selectedDetail.append(ul);}}
  // Center markers above their own segment. Each connector terminates at its end threshold.
  milestones.forEach((m,i)=>{
    const x=left+width*(i+.5)/n,endX=left+width*(i+1)/n,y=i%2===0?35:48;
@@ -56,7 +57,7 @@ function renderReadiness(p,milestones,percent){
    g.append(svgEl('circle',{cx:x,cy:y,r:19,class:'roadmapCircle'}));
    g.append(svgEl('text',{x,y:y+1,'text-anchor':'middle','dominant-baseline':'middle',class:'roadmapGlyph'},m.status==='complete'?'✓':m.status==='testing'?'◔':m.status==='development'?'↻':String(i+1)));
    svg.append(g);nodes.push(g);
-   const b=el('button','legendItem');b.type='button';b.dataset.state=m.status;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',m.title+' — '+(states[m.status]||'Pending'));b.append(el('span','legendDot'),el('span','legendLabel',compactNames[m.id]||m.title),el('span','legendState',states[m.status]||'Pending'));b.addEventListener('click',()=>selectMilestone(i));buttons.push(b);legend.append(b);
+   const b=el('button','legendItem');b.type='button';b.dataset.state=m.status;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',t(m.title+' — '+(states[m.status]||'Pending')));b.append(el('span','legendDot'),el('span','legendLabel',compactNames[m.id]||m.title),el('span','legendState',states[m.status]||'Pending'));b.addEventListener('click',()=>selectMilestone(i));buttons.push(b);legend.append(b);
  });
  if(percent!==null){const x=left+width*percent/100;svg.append(svgEl('line',{x1:x,x2:x,y1:barY-6,y2:barY+36,class:'roadmapCursor'}));svg.append(svgEl('circle',{cx:x,cy:barY+15,r:5,class:'roadmapCursorDot'}));}
  diagram.append(svg);wrap.append(diagram,legend);
@@ -64,7 +65,7 @@ function renderReadiness(p,milestones,percent){
  const next=el('div','readinessFoot');next.append(el('span','',active?'Next gate: '+active.title:'All recorded readiness milestones complete'),el('span','',p.next.blockers?.length?String(p.next.blockers.length)+' outstanding release requirements':'No outstanding requirements recorded'));wrap.append(next);return wrap;
 }
 
-function render(m){if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');$('count').textContent=m.products.length+' product'+(m.products.length===1?'':'s');$('updated').textContent='Reviewed '+m.updatedAt;$('methodology').textContent=m.methodology.description;
+function render(m){if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');$('count').textContent=t(m.products.length+' product'+(m.products.length===1?'':'s'));$('updated').textContent=t('Reviewed '+m.updatedAt);$('methodology').textContent=t(m.methodology.description);
 for(const p of m.products){if(!version.test(p.released.version))throw Error('Invalid release version');const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');mark.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v-3a11 11 0 0 1 22 0v13l-5-3-6 3-6-3-5 3Z"/><circle cx="12" cy="15" r="1" fill="currentColor"/><circle cx="20" cy="15" r="1" fill="currentColor"/></svg>';row.append(mark,el('span','tag','v'+p.released.version+' · Released'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+' · Local processing'));const actions=el('div','actions');actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));card.append(actions);$('productList').append(card);
 const resources=[['User guide','Installation, tools and troubleshooting.',p.guide],['Changelog','Published features and improvements.',p.changelog],['All releases','Official version history and downloads.',p.releases]];for(const [title,desc,url] of resources){const a=link('',url,'resource');a.append(el('strong','',p.name+' · '+title),el('p','',desc));$('resourceList').append(a);}
 if(!p.next){const idle=el('article','progressCard');idle.append(el('h3','',p.name),el('p','subtle','The latest version is published. The next development cycle has not been announced.'));$('progressList').append(idle);renderHistory(p);continue;}if(!version.test(p.next.version))throw Error('Invalid target version');
@@ -84,7 +85,7 @@ $('progressList').append(c);renderHistory(p);
 const cmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]-y[i];}return 0;};
 
 const metricNumber=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
-function comparisonBar(value,max,label){const bar=el('progress','compareBar');bar.max=max||1;bar.value=value;bar.setAttribute('aria-label',label);return bar;}
+function comparisonBar(value,max,label){const bar=el('progress','compareBar');bar.max=max||1;bar.value=value;bar.setAttribute('aria-label',t(label));return bar;}
 function compareMetric(m,from,to){
  const row=el('div','compareMetric'),head=el('div','compareMetricHead');head.append(el('strong','',m.label));row.append(head);
  const known=Number.isFinite(m.before)&&Number.isFinite(m.after)&&m.before>=0&&m.after>=0;
@@ -93,7 +94,7 @@ function compareMetric(m,from,to){
  head.append(el('span',delta>0?'compareGain':delta<0?'compareLoss':'compareUnknown',delta===null?'Percentage unavailable':delta===0?'No measured change':metricNumber(Math.abs(delta))+'% '+(delta>0?'better':'worse')));
  const scale=Math.max(m.before,m.after,1);
  for(const [v,n,k] of [[from,m.before,'old'],[to,m.after,'new']]){const line=el('div','compareBarLine '+k);line.append(el('span','','v'+v),comparisonBar(n,scale,m.label+' v'+v),el('strong','',metricNumber(n)+' '+m.unit));row.append(line);}
- if(m.detail)row.title=m.detail;return row;
+ if(m.detail)row.title=t(m.detail);return row;
 }
 const missingFeature={state:'unknown',text:'Not documented for this version'};
 const featureStates={available:'Available',improved:'Available',unavailable:'Not available',unknown:'Not verified'};
@@ -106,7 +107,7 @@ function renderComparisons(data,manifest,live){
  for(const product of data.products){const published=manifest.products.find(p=>p.id===product.id)?.released.version;if(!published)continue;
  const records=new Map(product.versions.map(v=>[v.version,v]));const choices=[...new Set([...(live||[]),...product.versions.filter(x=>cmp(x.version,published)<=0).map(x=>x.version),published])].filter(v=>version.test(v)).sort(cmp);if(!choices.length)continue;
  const card=el('article','comparisonCard'),head=el('div','comparisonHead');head.append(el('h3','',product.name),el('span','subtle','Published versions only'));card.append(head,el('p','comparisonSummary','The two latest published versions are selected by default. Choose any two releases to compare; detailed data is shown when verified.'));
- const controls=el('div','compareSelectors');function select(label,id){const wrap=el('label','compareVersionPicker');wrap.append(el('span','statLabel',label));const s=el('select','comparisonSelect');s.id=id;s.setAttribute('aria-label',label);for(const v of choices){const opt=el('option','','v'+v+(records.get(v)?.kind==='Update validation build'?' · validation':''));opt.value=v;s.append(opt);}wrap.append(s);controls.append(wrap);return s;}
+ const controls=el('div','compareSelectors');function select(label,id){const wrap=el('label','compareVersionPicker');wrap.append(el('span','statLabel',label));const s=el('select','comparisonSelect');s.id=id;s.setAttribute('aria-label',t(label));for(const v of choices){const opt=el('option','','v'+v+(records.get(v)?.kind==='Update validation build'?' · validation':''));opt.value=v;s.append(opt);}wrap.append(s);controls.append(wrap);return s;}
  const a=select('Version A','compare-version-a'),b=select('Version B','compare-version-b');a.value=choices[Math.max(0,choices.length-2)];b.value=choices[choices.length-1];card.append(controls);const body=el('div','comparisonBody');card.append(body);
  function show(){const expanded=body.querySelector('.featureDisclosure')?.open||false;const from=a.value,to=b.value,va=records.get(from),vb=records.get(to);body.replaceChildren();if(from===to){body.append(el('p','comparisonSummary','Choose two different versions to see changes.'));return;}
  const versions=el('div','compareVersions');for(const [v,t,r] of [[from,'Version A',va],[to,'Version B',vb]]){const item=el('div','compareVersion');item.append(el('span','statLabel',t),el('strong','','v'+v),el('span','subtle',r?.kind||'Published · detailed data pending'));versions.append(item);}body.append(versions);
@@ -120,7 +121,7 @@ function renderComparisons(data,manifest,live){
  }
  if(!host.children.length)host.append(el('p','subtle','No published-version comparison is available yet.'));
 }
-async function loadComparisons(manifest){try{const r=await fetch('comparisons.json',{cache:'no-cache'});if(!r.ok)throw Error('Unavailable');const data=await r.json();renderComparisons(data,manifest,null);const live=await publicVersionList();if(live){const a=$('compare-version-a'),b=$('compare-version-b');if(a&&b){const controls=a.closest('.compareSelectors'),previous=[a.value,b.value],values=[...new Set([...Array.from(a.options).map(o=>o.value),...live])].sort(cmp),selected=controls.dataset.userSelected==='true'?previous:[values[Math.max(0,values.length-2)],values[values.length-1]];for(const [i,s] of [a,b].entries()){const labels=new Map(Array.from(s.options).map(o=>[o.value,o.textContent]));s.replaceChildren();for(const v of values){const opt=el('option','',labels.get(v)||'v'+v);opt.value=v;s.append(opt);}s.value=selected[i];}controls.dispatchEvent(new Event('comparison-refresh'));}}}catch(_){$('comparisonList').textContent='Version comparisons are temporarily unavailable.';}}
+async function loadComparisons(manifest){try{const r=await fetch('comparisons.json',{cache:'no-cache'});if(!r.ok)throw Error('Unavailable');const data=await r.json();renderComparisons(data,manifest,null);const live=await publicVersionList();if(live){const a=$('compare-version-a'),b=$('compare-version-b');if(a&&b){const controls=a.closest('.compareSelectors'),previous=[a.value,b.value],values=[...new Set([...Array.from(a.options).map(o=>o.value),...live])].sort(cmp),selected=controls.dataset.userSelected==='true'?previous:[values[Math.max(0,values.length-2)],values[values.length-1]];for(const [i,s] of [a,b].entries()){const labels=new Map(Array.from(s.options).map(o=>[o.value,o.textContent]));s.replaceChildren();for(const v of values){const opt=el('option','',labels.get(v)||'v'+v);opt.value=v;s.append(opt);}s.value=selected[i];}controls.dispatchEvent(new Event('comparison-refresh'));}}}catch(_){$('comparisonList').textContent=t('Version comparisons are temporarily unavailable.');}}
 
 async function refreshOfficialRelease(m){
   // A public, read-only API check. The site never receives repository secrets.
@@ -136,8 +137,8 @@ async function refreshOfficialRelease(m){
     const current={version:v,publishedAt:latest.published_at,url:safeLink(latest.html_url),download:safeLink(asset.browser_download_url)};
     p.released=current;
     if(p.next&&cmp(p.next.version,v)<=0){p.history=p.history||[];if(!p.history.some(x=>x.version===p.next.version))p.history.push({version:p.next.version,title:p.next.title,changes:p.next.changes});p.next=null;}
-    $('releaseSource').textContent='Official download version checked against GitHub Releases.';
-  }catch(_){$('releaseSource').textContent='Using the last synchronized release snapshot. Check All releases for the newest published version.';}
+    $('releaseSource').textContent=t('Official download version checked against GitHub Releases.');
+  }catch(_){$('releaseSource').textContent=t('Using the last synchronized release snapshot. Check All releases for the newest published version.');}
   return m;
 }
 let lastSnapshot=null,refreshing=false;
@@ -162,11 +163,11 @@ async function refreshLiveProgress(){
    }
    lastSnapshot=snapshot;
   }
-  $('liveStatus').textContent='Live · last checked '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  $('liveStatus').textContent=t('Live · last checked '+new Date().toLocaleTimeString(isArabic?'ar':'en', {hour:'2-digit',minute:'2-digit',second:'2-digit'}));
   $('error').textContent='';
  }catch(_){
-  $('liveStatus').textContent='Live check unavailable · showing last verified snapshot';
-  if(!lastSnapshot){$('error').textContent='Progress information is temporarily unavailable. Use the official release page for downloads.';$('error').append(document.createElement('br'),link('Official release page','https://github.com/MedoDabess/Ghost-Signature-Releases/releases/latest'));$('count').textContent='Unavailable';}
+  $('liveStatus').textContent=t('Live check unavailable · showing last verified snapshot');
+  if(!lastSnapshot){$('error').textContent=t('Progress information is temporarily unavailable. Use the official release page for downloads.');$('error').append(document.createElement('br'),link('Official release page','https://github.com/MedoDabess/Ghost-Signature-Releases/releases/latest'));$('count').textContent=t('Unavailable');}
  }finally{refreshing=false;}
 }
 refreshLiveProgress();

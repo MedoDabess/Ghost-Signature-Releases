@@ -54,3 +54,6 @@ Every future release must include reviewed evidence for all feature rows (includ
 
 ## Granular live readiness
 Display one decimal place. Each agreed milestone retains equal weight; optional reviewed subchecks earn a fraction of that milestone when complete, with one additional share reserved for final milestone acceptance. A build, edit, timer or testing state alone does not earn credit. Independent CI/owner/package gates remain binary. Record verified subchecks with evidence in the same source commit; the automatic feed preserves them. Adding or revising scope can change the percentage, and regressions can reduce it. The website checks the feed every 60 seconds while visible.
+
+## Arabic language
+The language selector switches the entire site to reviewed Arabic (التوقيع الشبح) and RTL, with local persistence. The official filenames, URLs and version IDs remain unchanged. Maintain the English-to-Arabic dictionary in docs/locale.js for every new public data string, comparison record, milestone, error and note. CI rejects missing translations in the current data; an untranslated future live-feed item is explicitly labeled as pending translation, never silently presented as verified Arabic. External GitHub pages are outside the website localization. Language changes reload the page; theme preference is retained.

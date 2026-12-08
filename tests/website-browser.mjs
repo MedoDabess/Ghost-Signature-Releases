@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const manifest=JSON.parse(fs.readFileSync('docs/progress.json','utf8'));
 const comparisonCatalog=JSON.parse(fs.readFileSync('docs/comparisons.json','utf8'));
-const server=createServer((req,res)=>{const n=req.url.split('?')[0]==='/'?'index.html':req.url.split('?')[0].slice(1);if(!['index.html','app.js','style.css','progress.json','comparisons.json'].includes(n)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',n.endsWith('.js')?'application/javascript':n.endsWith('.css')?'text/css':n.endsWith('.json')?'application/json':'text/html; charset=utf-8');res.end(fs.readFileSync('docs/'+n));});
+const server=createServer((req,res)=>{const n=req.url.split('?')[0]==='/'?'index.html':req.url.split('?')[0].slice(1);if(!['index.html','app.js','locale.js','style.css','progress.json','comparisons.json'].includes(n)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',n.endsWith('.js')?'application/javascript':n.endsWith('.css')?'text/css':n.endsWith('.json')?'application/json':'text/html; charset=utf-8');res.end(fs.readFileSync('docs/'+n));});
 
 async function assertReadableNotes(page){
  const violations=await page.evaluate(()=>{
@@ -19,7 +19,7 @@ async function assertReadableNotes(page){
    const mobile=innerWidth<=630;
    if(b.width<r.width*(mobile&&change?.95:.48))failures.push('Narrow body: '+body.textContent.slice(0,70)+' ('+b.width+'/'+r.width+')');
    if(overlaps(b,s))failures.push('Overlapping status: '+body.textContent.slice(0,70));
-   if(mobile&&(s.top<b.bottom-.5||s.left<b.left-.5||s.right>r.right+.5))failures.push('Incorrect stacked status: '+body.textContent.slice(0,70));
+   if(mobile&&(s.top<b.bottom-.5||(document.documentElement.dir!=='rtl'&&s.left<b.left-.5)||s.right>r.right+.5))failures.push('Incorrect stacked status: '+body.textContent.slice(0,70));
    if(b.left<r.left-.5||b.right>r.right+.5||body.scrollWidth>body.clientWidth+1)failures.push('Text overflow: '+body.textContent.slice(0,70));
   }
   if(document.documentElement.scrollWidth>innerWidth+1)failures.push('Page overflow');
@@ -93,6 +93,30 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   }
  }finally{await safari.close();}
  console.log('PASS WebKit mobile expanded release notes, readable text, non-overlapping status labels and both themes');
+
+ // Arabic is a complete site mode, not a partial label translation.
+ for(const engine of [chromium,webkit]){
+  const arBrowser=await engine.launch({headless:true});
+  try{for(const width of [390,1280]){
+   const q=await arBrowser.newPage({viewport:{width,height:844}});
+   await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));
+   await q.goto(url);await q.locator('.readinessHero').waitFor();
+   await q.locator('#language').click();await q.locator('.readinessHero').waitFor();await q.locator('.comparisonCard').waitFor();
+   assert.equal(await q.locator('html').getAttribute('lang'),'ar');assert.equal(await q.locator('html').getAttribute('dir'),'rtl');
+   assert.equal(await q.locator('.product h3').first().textContent(),'التوقيع الشبح');
+   assert.equal(await q.locator('nav a').first().textContent(),'البرامج');
+   await openAllNotes(q);await q.locator('.featureDisclosure > summary').click();
+   assert(await q.locator('.featureCell').count()>0);
+   assert(!(await q.locator('body').innerText()).includes('الترجمة العربية قيد المراجعة'),'Current Arabic catalog must be complete');
+   await assertReadableNotes(q);
+   await q.screenshot({path:'progress-arabic-'+engine.name()+'-'+width+'-dark.png',fullPage:true});
+   await q.locator('#theme').click();await assertReadableNotes(q);
+   await q.reload();await q.locator('.readinessHero').waitFor();assert.equal(await q.locator('html').getAttribute('lang'),'ar');
+   assert(await q.locator('html').evaluate(e=>e.classList.contains('light')));
+   await q.locator('#language').click();await q.locator('.readinessHero').waitFor();assert.equal(await q.locator('html').getAttribute('lang'),'en');await q.close();
+  }}finally{await arBrowser.close();}
+ }
+ console.log('PASS English/Arabic switch, persistence, RTL layout, dynamic data and both browser engines');
  console.log('PASS newest published default, asynchronous release list and preservation of manual choice');
  console.log('PASS responsive gradient roadmap, selectable milestones, light/dark modes, current progress, zero-progress and release API fallback');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
