@@ -25,3 +25,6 @@ No automatic private-repo synchronization, admin dashboard, analytics, feedback 
 
 ## Validation
 Run `node --check docs/app.js && node tests/website-check.mjs`. Browser and hosted validation are separate.
+
+## Automated synchronization
+Development pushes and new numeric development branches trigger a private-source workflow that writes only the reviewed public progress manifest to this Pages branch. The site additionally checks the public GitHub Releases API for the official installer on page load, with a saved snapshot fallback. A completed upcoming version is moved out of active development; archived cycles link to their official release notes. The workflow does not infer feature status from raw code or commits; update the designated public manifest with each approved scope or status change. No secrets or private source are sent to the browser.
