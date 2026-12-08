@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T11:46:09+00:00",
+  "updatedAt": "2026-12-08T11:46:27+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -24,8 +24,8 @@
       "platform": "Windows x64",
       "released": null,
       "next": {
-        "title": "Launcher foundation & verified downloads",
-        "summary": "The Windows desktop foundation, Ghost Signature release selection and installer download integrity checks are implemented. Native runtime validation, installation and app management remain pending.",
+        "title": "Launcher application & signed release",
+        "summary": "App catalog, install, launch, uninstall and signed self-update are implemented. Current Windows verification, performance checks and signed publication remain separate gates.",
         "status": "development",
         "milestones": [
           {
@@ -63,7 +63,7 @@
           {
             "id": "library",
             "title": "App library and management",
-            "detail": "Ghost Signature release listing is connected; installed-version detection and launching local apps remain pending.",
+            "detail": "Release selection, installed-version detection, opening and uninstalling are implemented; full Windows catalog acceptance remains pending.",
             "status": "development",
             "checks": [
               {
@@ -81,14 +81,20 @@
               {
                 "id": "installed",
                 "title": "Installed version detection",
-                "detail": "Detect local installations and their versions.",
-                "status": "planned"
+                "detail": "Windows registry detection and installed-version UI are implemented.",
+                "status": "complete"
               },
               {
                 "id": "launch",
                 "title": "Launch installed applications",
-                "detail": "Open installed applications from the launcher.",
-                "status": "planned"
+                "detail": "Launch command resolves and opens the installed executable.",
+                "status": "complete"
+              },
+              {
+                "id": "uninstall",
+                "title": "Uninstall implementation",
+                "detail": "Native uninstall and installed-state refresh are implemented.",
+                "status": "complete"
               },
               {
                 "id": "runtime",
@@ -101,7 +107,7 @@
           {
             "id": "downloads",
             "title": "Download and update system",
-            "detail": "Selected installers are downloaded with size and SHA-256 integrity checks; end-to-end verification and installation remain pending.",
+            "detail": "Download integrity, installer execution and signed self-update are implemented; end-to-end Windows verification remains pending.",
             "status": "testing",
             "checks": [
               {
@@ -119,8 +125,14 @@
               {
                 "id": "install",
                 "title": "Installer execution",
-                "detail": "Run the selected installer safely and observe completion.",
-                "status": "planned"
+                "detail": "Verified installer execution and exit-code handling are implemented.",
+                "status": "complete"
+              },
+              {
+                "id": "self-update",
+                "title": "Launcher self-update implementation",
+                "detail": "Signed update lookup, confirmation and installer handoff are implemented; signed runtime acceptance remains pending.",
+                "status": "complete"
               },
               {
                 "id": "runtime",
@@ -191,8 +203,8 @@
           {
             "id": "windows",
             "title": "Windows build",
-            "detail": "Windows installer build and artifact upload passed in GitHub Actions for the current application revision. Native runtime testing remains pending.",
-            "status": "complete"
+            "detail": "A successful Windows build for the current application revision has not yet been verified.",
+            "status": "testing"
           },
           {
             "id": "approval",
@@ -218,6 +230,16 @@
               "title": "Ghost Signature release connection",
               "detail": "Select releases and download the selected installer with integrity checks.",
               "status": "testing"
+            },
+            {
+              "title": "Install, launch and uninstall Ghost Signature",
+              "detail": "Native application management and installed version refresh are implemented.",
+              "status": "testing"
+            },
+            {
+              "title": "Signed Launcher self-update",
+              "detail": "Update lookup and installation are implemented; signed artifact and native update verification remain pending.",
+              "status": "testing"
             }
           ],
           "changed": [
@@ -227,7 +249,13 @@
               "status": "testing"
             }
           ],
-          "fixed": [],
+          "fixed": [
+            {
+              "title": "GitHub release lookup and uninstall refresh",
+              "detail": "Release catalog fallback and revised uninstall completion detection are implemented; end-to-end verification remains pending.",
+              "status": "testing"
+            }
+          ],
           "removed": [],
           "compatibility": []
         },
@@ -235,20 +263,21 @@
           {
             "id": "runtime",
             "title": "Native runtime and installer validation",
-            "detail": "Installation, installed-version detection, app launching and runtime download verification are not yet verified.",
+            "detail": "Current Windows installation, app management, update recovery and resource benchmarks require acceptance evidence.",
             "impact": "Required before public release",
             "status": "testing"
           },
           {
             "id": "release",
             "title": "Official release",
-            "detail": "No official public installer release has been recorded.",
+            "detail": "Signed updater packaging and official public installer publication are separate gates.",
             "impact": "Public download remains disabled",
             "status": "planned"
           }
         ],
         "notes": [
-          "Launcher milestone weights are provisional pending owner approval. Completed source-implementation subchecks reflect reviewed code, not native runtime acceptance. A successful Windows build is not an official release."
+          "Launcher milestone weights are provisional pending owner approval. Completed source-implementation subchecks reflect reviewed code, not native runtime acceptance. A successful Windows build is not an official release.",
+          "Implementation credit is separate from Windows acceptance. Source checks are reconciled on code changes, and signed packaging is not credited for an unsigned build."
         ],
         "version": "1.0.2"
       },
