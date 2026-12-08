@@ -8,6 +8,49 @@ Versions use numeric `MAJOR.MINOR.PATCH` identifiers. This public changelog reco
 
 ## Release history
 
+## 1.5.2 — 2026-12-08
+
+**by Medo Daabes**
+
+A refined editor experience with richer typography, smart object controls and more efficient canvas handling.
+
+### Added
+
+- Animated light/dark appearance switch, subtle transitions, accessible tooltips and editor keyboard shortcuts.
+- Resizable properties panel and focused fullscreen editing.
+- Direct left/center/right text alignment, local installed font selection, underline, strikethrough, line and letter spacing.
+- Configurable text shadows, outlines and backgrounds.
+- Text rotation handles and independent wrapping-width adjustment.
+- Smart alignment guides, optional snapping, Shift-click text-object selection, keyboard nudging, duplication and geometry feedback.
+- Object-level undo/redo for pending text edits, alongside committed image-edit history.
+
+### Changed
+
+- Shared canvas rendering for text preview and export.
+- Coalesced pointer updates and zoom without redundant full-image compositing.
+- Drawing buffers allocated on demand; editor canvas resources released when leaving the editor or replacing the image.
+- In a 4K Chromium comparison with 1.5.1, estimated idle canvas backing decreased from 135.83 MB to 102.65 MB (24.4%); after returning home it decreased from 135.83 MB to 36.30 MB (73.3%). Ten zoom changes triggered zero instrumented image redraws rather than twenty. These are specific browser measurements, not total Windows RAM or universal speed claims.
+
+### Fixed
+
+- Redundant filtered drawing and zoom-triggered compositing.
+- Retention of unused editor canvases and saved-image references after switching images.
+
+### Compatibility
+
+- Existing encrypted signature formats, Embed, Verify, profiles, batch processing, compression laboratory and signed optional updater are retained.
+- Historical signature recovery and wrong-password regression checks passed. No signature protocol migration.
+- JavaScript, Rust, browser interaction and Windows preview build checks passed before signed release preparation.
+
+### Known limitations
+
+- Text objects remain editable until Apply; persistent project layers are not supported.
+- Local font availability and native preview/export behavior depend on the Windows device. Manual desktop acceptance is recommended.
+- JPEG watermark protection is experimental; preserve original signed PNGs. Transparency is flattened and source metadata is not preserved.
+- Updates remain optional in 1.5.2. Save your work before installing a new version.
+
+[Download this version](https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v1.5.2)
+
 ## 1.5.1 — 2026-12-07
 
 A refined desktop workspace with direct on-image text editing and improved creative tools.
