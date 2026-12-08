@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-08T05:02:09+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness is calculated from five equally weighted milestones. Only completed milestones count. The percentage is a reviewed snapshot, not a live build estimate. Outstanding release gates are shown separately; publication is confirmed only from an official release."
@@ -38,13 +38,13 @@
           {
             "id": "browser",
             "title": "Editor and compatibility checks",
-            "detail": "Latest browser interaction, comparison and historical signature tests passed.",
-            "status": "complete"
+            "detail": "Awaiting automated verification of the current source revision.",
+            "status": "development"
           },
           {
             "id": "windows",
             "title": "Latest Windows preview",
-            "detail": "Latest JavaScript and Rust tests, Windows NSIS installer build and artifact upload passed.",
+            "detail": "Automated verification of the current source revision passed.",
             "status": "complete"
           },
           {
@@ -56,7 +56,7 @@
           {
             "id": "packaging",
             "title": "Signed release readiness",
-            "detail": "Final release browser checks passed. Signed Windows packaging, checksum, update manifest and draft asset validation are in progress. Publication follows readiness.",
+            "detail": "Automated verification of the current source revision is running or queued.",
             "status": "testing"
           }
         ],
