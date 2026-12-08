@@ -9,7 +9,7 @@ localizeStatic();
 let light=false;try{light=localStorage.getItem('md-studio-theme')==='light';}catch(_){}theme(light);$('theme').onclick=()=>theme(!document.documentElement.classList.contains('light'));
 const states={complete:'Complete',testing:'Testing',development:'In development',planned:'Planned',ready:'Ready',released:'Released'};
 const version=/^\d+\.\d+\.\d+$/;
-function renderHistory(p,target=$('progressList')){if(!p.history?.length)return;const box=el('details','historyCard');box.append(el('summary','','Completed development cycles'));for(const h of [...p.history].reverse()){const row=el('div','archiveRow');row.append(el('strong','','v'+h.version+' · '+h.title),el('span','subtle','Released'));const a=link('Official release notes','https://github.com/MedoDabess/'+(p.id==='md-launcher'?'MD-Launcher-Releases':'Ghost-Signature-Releases')+'/releases/tag/v'+h.version,'archiveLink');row.append(a);box.append(row);}target.append(box);}
+function renderHistory(p,target=$('progressList')){if(!p.history?.length)return;const box=el('details','historyCard');box.dataset.disclosure='history';box.append(el('summary','','Completed development cycles'));for(const h of [...p.history].reverse()){const row=el('div','archiveRow');row.append(el('strong','','v'+h.version+' · '+h.title),el('span','subtle','Released'));const a=link('Official release notes','https://github.com/MedoDabess/'+(p.id==='md-launcher'?'MD-Launcher-Releases':'Ghost-Signature-Releases')+'/releases/tag/v'+h.version,'archiveLink');row.append(a);box.append(row);}target.append(box);}
 // An original software-release timeline: the gradient represents the verified percentage,
 // and each milestone marker reflects its actual status, even when work finishes out of order.
 let roadmapSerial=0;
@@ -82,7 +82,7 @@ function renderReadiness(p,milestones,percent,weights){
 
 let progressProduct='md-launcher';
 function progressPanel(p,percent){
- const group=el('section','progressProductPanel');group.dataset.productId=p.id;group.hidden=p.id!==progressProduct;
+ const group=el('section','progressProductPanel');group.dataset.productId=p.id;group.dataset.version=p.next?.version||p.released?.version||'';group.hidden=p.id!==progressProduct;
  group.append(el('p','subtle',p.next?(p.next.version?'v'+p.next.version+' · ':'')+p.next.title:'Development status'));
  $('progressProductBody').append(group);return group;
 }
@@ -96,27 +96,25 @@ function progressPicker(products){
  const body=el('div','');body.id='progressProductBody';card.append(head,body);$('progressList').append(card);
  selector.onchange=()=>{progressProduct=selector.value;for(const panel of body.children)panel.hidden=panel.dataset.productId!==progressProduct;};
 }
-function showProgressDetails(panel){
- // All roadmap information is visible for the selected product. Use real
- // headings rather than nonfunctional accordion controls.
- for(const details of [...panel.querySelectorAll('details')]){
-   const section=el('section',details.className+' progressExpanded');
-   const summary=details.querySelector(':scope > summary');
-   if(summary){
-     const heading=el('h4','progressSectionHeading');
-     for(const child of [...summary.childNodes])heading.append(child);
-     heading.querySelectorAll('.changesToggle').forEach(x=>x.remove());
-     section.append(heading);summary.remove();
-   }
-   while(details.firstChild)section.append(details.firstChild);
-   details.replaceWith(section);
+// Preserve each product's disclosure state across background data refreshes.
+function captureProgressDetails(){
+ const saved=new Map();
+ for(const panel of document.querySelectorAll('#progressProductBody > .progressProductPanel')){
+  saved.set(panel.dataset.productId,{version:panel.dataset.version,open:new Set([...panel.querySelectorAll('details[open][data-disclosure]')].map(d=>d.dataset.disclosure))});
+ }
+ return saved;
+}
+function restoreProgressDetails(saved){
+ for(const panel of document.querySelectorAll('#progressProductBody > .progressProductPanel')){
+  const old=saved.get(panel.dataset.productId);if(!old||old.version!==panel.dataset.version)continue;
+  for(const d of panel.querySelectorAll('details[data-disclosure]'))d.open=old.open.has(d.dataset.disclosure);
  }
 }
 function render(m){if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');$('count').textContent=t(m.products.length+' product'+(m.products.length===1?'':'s'));$('updated').textContent=t('Reviewed '+m.updatedAt);$('methodology').textContent=t(m.methodology.description);
 const products=[...m.products].sort((a,b)=>Number(b.id==='md-launcher')-Number(a.id==='md-launcher'));progressPicker(products);
 for(const p of products){if(p.released&&!version.test(p.released.version))throw Error('Invalid release version');const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');const img=el('img','productLogo');img.src=p.id==='md-launcher'?'icons/launcher.png':'icons/ghost-signature.png';img.alt='';img.width=52;img.height=52;mark.append(img);row.append(mark,el('span','tag',p.released?'v'+p.released.version+' · Released':'Coming soon'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+(p.id==='ghost-signature'?' · Local processing':'')));const actions=el('div','actions');if(p.released)actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));else{const pending=el('button','btn','Download — coming soon');pending.disabled=true;pending.type='button';actions.append(pending);}card.append(actions);$('productList').append(card);
 const resources=[['User guide','Installation, tools and troubleshooting.',p.guide],['Changelog','Published features and improvements.',p.changelog],['All releases','Official version history and downloads.',p.releases]];for(const [title,desc,url] of resources){if(!url)continue;const a=link('',url,'resource');a.append(el('strong','',p.name+' · '+title),el('p','',desc));$('resourceList').append(a);}
-if(!p.next){const idle=progressPanel(p,null);idle.append(el('p','subtle',p.released?'The latest version is published. The next development cycle has not been announced.':'Development roadmap has not been announced.'));renderHistory(p,idle);showProgressDetails(idle);continue;}if(p.next.version!=null&&!version.test(p.next.version))throw Error('Invalid target version');
+if(!p.next){const idle=progressPanel(p,null);idle.append(el('p','subtle',p.released?'The latest version is published. The next development cycle has not been announced.':'Development roadmap has not been announced.'));renderHistory(p,idle);continue;}if(p.next.version!=null&&!version.test(p.next.version))throw Error('Invalid target version');
 const milestones=p.next.milestones||[],weights=p.id==='ghost-signature'?m.methodology.weights:p.weights,percent=readinessPercent(milestones,weights);
 const c=progressPanel(p,percent);
 if(p.next.summary)c.append(el('p','updateSummary',p.next.summary));
@@ -124,11 +122,11 @@ c.append(renderReadiness(p,milestones,percent,weights));
 const blockerPanel=el('section','blockerPanel');blockerPanel.append(el('h4','','What is blocking release?'),el('p','subtle','Outstanding requirements before this update becomes publicly available.'));
 const blockers=p.next.blockers||[];if(!blockers.length)blockerPanel.append(el('p','subtle','No outstanding blockers recorded.'));
 for(const b of blockers){const item=el('div','blockerItem'),body=el('div','blockerBody');body.append(el('strong','',b.title),el('p','',b.detail),el('small','',b.impact));item.append(el('span','blockerMark','!'),body,el('span','status',states[b.status]||'Pending'));blockerPanel.append(item);}c.append(blockerPanel);
-const changes=el('details','changes');const changesSummary=el('summary','changesSummary'),changesLabel=el('span','changesLabel');changesLabel.append(el('strong','','Detailed update notes'),el('span','subtle','Added, changed, fixed, removed and compatibility'));changesSummary.append(changesLabel,el('span','changesToggle',''));changes.append(changesSummary,el('p','subtle','Proposed changes for the upcoming release. Testing labels distinguish implementation from completed validation.'));
-for(const [key,label,mark] of [['added','Added','+'],['changed','Changed','↻'],['fixed','Fixed','✓'],['removed','Removed / replaced','−'],['compatibility','Compatibility','↔']]){const group=el('details','changeGroup '+key);const heading=el('summary');heading.append(el('span','changeMark',mark),el('strong','',label),el('span','changeCount',String((p.next.changes?.[key]||[]).length)));group.append(heading);const items=p.next.changes?.[key]||[];if(!items.length)group.append(el('p','subtle','None recorded.'));for(const x of items){const item=el('div','changeItem'),body=el('div');body.append(el('strong','',x.title),el('p','',x.detail));if(x.checks?.length){const list=el('ul','subcheckList');for(const c of x.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',states[c.status]||'Pending'));list.append(li);}body.append(list);}item.append(body,el('span','status',states[x.status]||'Pending'));group.append(item);}changes.append(group);}c.append(changes);
-const ms=el('details','milestonePanel');ms.append(el('summary','','Verification milestones'));for(const x of milestones){if(!states[x.status])throw Error('Unknown milestone status');const a=el('div','milestone '+x.status),body=el('div');body.append(el('strong','',x.title),el('p','',x.detail));a.append(el('span','state',x.status==='complete'?'✓':x.status==='testing'?'◔':'○'),body,el('span','status',states[x.status]));ms.append(a);}c.append(ms);
-if(p.next.notes?.length){const note=el('div','knownNotes');note.append(el('h4','','Current limitations & notes'));const ul=el('ul');for(const x of p.next.notes)ul.append(el('li','',x));note.append(ul);c.append(note);}
-renderHistory(p,c);showProgressDetails(c);
+const changes=el('details','changes');changes.dataset.disclosure='changes';const changesSummary=el('summary','changesSummary'),changesLabel=el('span','changesLabel');changesLabel.append(el('strong','','Detailed update notes'),el('span','subtle','Added, changed, fixed, removed and compatibility'));changesSummary.append(changesLabel,el('span','changesToggle',''));changes.append(changesSummary,el('p','subtle','Proposed changes for the upcoming release. Testing labels distinguish implementation from completed validation.'));
+for(const [key,label,mark] of [['added','Added','+'],['changed','Changed','↻'],['fixed','Fixed','✓'],['removed','Removed / replaced','−'],['compatibility','Compatibility','↔']]){const group=el('details','changeGroup '+key);group.dataset.disclosure='change-'+key;const heading=el('summary');heading.append(el('span','changeMark',mark),el('strong','',label),el('span','changeCount',String((p.next.changes?.[key]||[]).length)));group.append(heading);const items=p.next.changes?.[key]||[];if(!items.length)group.append(el('p','subtle','None recorded.'));for(const x of items){const item=el('div','changeItem'),body=el('div');body.append(el('strong','',x.title),el('p','',x.detail));if(x.checks?.length){const list=el('ul','subcheckList');for(const c of x.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',states[c.status]||'Pending'));list.append(li);}body.append(list);}item.append(body,el('span','status',states[x.status]||'Pending'));group.append(item);}changes.append(group);}c.append(changes);
+const ms=el('details','milestonePanel');ms.dataset.disclosure='milestones';ms.append(el('summary','','Verification milestones'));for(const x of milestones){if(!states[x.status])throw Error('Unknown milestone status');const a=el('div','milestone '+x.status),body=el('div');body.append(el('strong','',x.title),el('p','',x.detail));a.append(el('span','state',x.status==='complete'?'✓':x.status==='testing'?'◔':'○'),body,el('span','status',states[x.status]));ms.append(a);}c.append(ms);
+if(p.next.notes?.length){const note=el('details','knownNotes');note.dataset.disclosure='limitations';note.append(el('summary','','Current limitations & notes'));const ul=el('ul');for(const x of p.next.notes)ul.append(el('li','',x));note.append(ul);c.append(note);}
+renderHistory(p,c);
 }}
 const cmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]-y[i];}return 0;};
 
@@ -232,10 +230,12 @@ async function refreshLiveProgress(){
   const m=await refreshOfficialRelease(await r.json());const snapshot=JSON.stringify(m),previous=lastSnapshot;
   if(snapshot!==lastSnapshot){
    const pickerFocused=document.activeElement?.id==='progress-product';
+   const savedDetails=captureProgressDetails();
    const previousProducts=previous?JSON.parse(previous).products:[];
    const previousGhost=previousProducts.find(p=>p.id==='ghost-signature');
    for(const id of ['productList','progressList','resourceList'])$(id).replaceChildren();
    render(m);
+   restoreProgressDetails(savedDetails);
    finishReloadNavigation();
    if(pickerFocused)$('progress-product')?.focus({preventScroll:true});
    const releaseChanged=!previous||JSON.stringify(previousProducts.map(p=>[p.id,p.released?.version]))!==JSON.stringify(m.products.map(p=>[p.id,p.released?.version]));
