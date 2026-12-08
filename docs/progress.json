@@ -20,6 +20,8 @@
       "next": {
         "version": "1.5.2",
         "title": "Editor Experience & Polish",
+        "summary": "A substantial editor upgrade with more expressive typography, smarter object manipulation and a more responsive workspace. The Windows preview and browser checks have passed; final desktop acceptance is outstanding.",
+        "status": "testing",
         "milestones": [
           {
             "id": "scope",
@@ -52,8 +54,6 @@
             "status": "testing"
           }
         ],
-        "status": "testing",
-        "summary": "A substantial editor upgrade with more expressive typography, smarter object manipulation and a more responsive workspace. The Windows preview and browser checks have passed; final desktop acceptance is outstanding.",
         "changes": {
           "added": [
             {
@@ -180,28 +180,6 @@
           "Native font availability and preview/export fidelity require desktop confirmation."
         ]
       },
-      "features": [
-        {
-          "title": "Interface & workspace",
-          "detail": "Theme switch, shortcuts, adjustable properties panel and focused editing.",
-          "status": "testing"
-        },
-        {
-          "title": "Advanced typography",
-          "detail": "Text styling, local fonts, rotation and wrapping.",
-          "status": "testing"
-        },
-        {
-          "title": "Smart editing",
-          "detail": "Selection, duplication, guides and snapping.",
-          "status": "testing"
-        },
-        {
-          "title": "Performance & compatibility",
-          "detail": "Editor resource use, undo/redo and existing signature recovery.",
-          "status": "testing"
-        }
-      ],
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
       "changelog": "https://github.com/MedoDabess/Ghost-Signature-Releases/blob/main/CHANGELOG.md",
       "releases": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases"
