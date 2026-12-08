@@ -1,5 +1,7 @@
 'use strict';
 const ARABIC = {
+  "MD Launcher installation prerequisite": "اشتراط تثبيت MD Launcher",
+  "Windows setup requires MD Launcher to be installed first. Native verification is pending.": "يتطلب مثبّت Windows تثبيت MD Launcher أولًا. التحقق على Windows قيد الانتظار.",
   "Image Format Changer": "محول صيغ الصور",
   "Convert images locally to JPG, PNG or WebP without changing pixel dimensions; preserve transparency where supported.": "حوّل الصور محليًا إلى JPG أو PNG أو WebP دون تغيير أبعاد البكسل، مع الحفاظ على الشفافية في الصيغ الداعمة لها.",
   "Image Compressor": "ضاغط الصور",
