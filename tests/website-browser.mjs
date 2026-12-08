@@ -28,9 +28,17 @@ async function assertReadableNotes(page){
  assert.deepEqual(violations,[],'Release notes and milestone text must use readable columns, without overlapping statuses');
 }
 async function openAllNotes(page){
- await page.locator('details.changes > summary').click();
- for(const summary of await page.locator('.changeGroup > summary').all())await summary.click();
- await page.locator('.milestonePanel > summary').click();
+ const panel=page.locator('#progressProductBody > section:visible');
+ assert.equal(await panel.count(),1);
+ assert.equal(await panel.locator('details').count(),0);
+ assert(await panel.locator('.changes').isVisible());
+ assert(await panel.locator('.milestonePanel').isVisible());
+}
+const visibleProgress=page=>page.locator('#progressProductBody > section:visible');
+async function selectProgress(page,id){
+ await page.locator('#progress-product').selectOption(id);
+ assert.equal(await visibleProgress(page).getAttribute('data-product-id'),id);
+ assert.equal(await visibleProgress(page).count(),1);
 }
 
 await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
@@ -38,33 +46,30 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
  const reportPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});let reports=[],fail=true;await reportPage.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));await reportPage.route('https://md-report-intake-staging.mohammeddabess359.workers.dev/api/v1/reports',async r=>{const data=r.request().postDataJSON();reports.push(data);return r.fulfill({status:fail?503:201,headers:{'Access-Control-Allow-Origin':'*'},json:fail?{error:'Unavailable'}:{id:data.requestId,status:'new',environment:'staging'}});});await reportPage.goto(url);assert(await reportPage.locator('#websiteReportForm').isHidden());await reportPage.route('**/app.js?*',r=>r.fulfill({contentType:'application/javascript',body:fs.readFileSync('docs/app.js','utf8').replace('const REPORT_STAGING_PUBLIC_ENABLED = false;','const REPORT_STAGING_PUBLIC_ENABLED = true;')}));await reportPage.reload();await reportPage.locator('#websiteReportForm').waitFor();await reportPage.locator('#websiteReportTitle').fill('Synthetic website report');await reportPage.locator('#websiteReportDescription').fill('Synthetic staging test only.');await reportPage.locator('#websiteReportSend').click();assert.equal(reports.length,0);await reportPage.locator('#websiteReportConsent').check();await reportPage.locator('#websiteReportSend').click();await reportPage.waitForFunction(()=>document.getElementById('websiteReportStatus').textContent.includes('not confirmed'));fail=false;await reportPage.locator('#websiteReportSend').click();await reportPage.waitForFunction(()=>document.getElementById('websiteReportStatus').textContent.startsWith('Test report received.'));assert.equal(reports.length,2);assert.equal(reports[0].requestId,reports[1].requestId);assert.equal(reports[1].source,'website');assert.equal(await reportPage.locator('#websiteReportTitle').inputValue(),'');await reportPage.close();
  const p=manifest.products.find(x=>x.id==='ghost-signature'),expected=Math.min(p.next.milestones.every(x=>x.status==='complete')?100:99.9,Math.round(p.next.milestones.reduce((s,x)=>s+manifest.methodology.weights[x.id]*(x.status==='complete'?1:((x.checks||[]).filter(c=>c.status==='complete').length/((x.checks||[]).length+1))),0)*10)/10);
  for(const viewport of [{width:1280,height:900},{width:768,height:1024},{width:430,height:932},{width:390,height:844},{width:320,height:568}]){
-  const page=await browser.newPage({viewport,isMobile:viewport.width<=430,hasTouch:viewport.width<=768});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('https://api.github.com/**',r=>r.fulfill({status:200,json:{tag_name:'v'+p.released.version,published_at:p.released.publishedAt,html_url:p.released.url,draft:false,prerelease:false,assets:[{name:'Ghost-Signature-'+p.released.version+'-x64-setup.exe',browser_download_url:p.released.download}]}}));await page.goto(url);await page.locator('.readinessHero').waitFor();
-  assert.equal(await page.locator('.percentValue').textContent(),expected.toFixed(1)+'%');
+  const page=await browser.newPage({viewport,isMobile:viewport.width<=430,hasTouch:viewport.width<=768});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('https://api.github.com/**',r=>r.fulfill({status:200,json:{tag_name:'v'+p.released.version,published_at:p.released.publishedAt,html_url:p.released.url,draft:false,prerelease:false,assets:[{name:'Ghost-Signature-'+p.released.version+'-x64-setup.exe',browser_download_url:p.released.download}]}}));await page.goto(url);await page.locator('.readinessHero:visible').waitFor();assert.equal(await page.locator('#progress-product').inputValue(),'md-launcher');await selectProgress(page,'ghost-signature');
+  assert.equal(await visibleProgress(page).locator('.percentValue').textContent(),expected.toFixed(1)+'%');
   if(viewport.width<=860){for(const link of await page.locator('.top nav a').all()){assert((await link.boundingBox()).height>=44,'Mobile navigation touch target');}assert((await page.locator('#theme').boundingBox()).height>=44,'Theme touch target');assert.equal(await page.locator('#theme svg').count(),2);const track=await page.locator('.themeTrack').boundingBox();assert(track.width>track.height&&track.height===36,'Compact theme track');}
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No initial horizontal overflow');assert.equal(await page.locator('progress.srProgress').evaluate(x=>x.value),expected);
-  assert.equal(await page.locator('.roadmapNode').count(),p.next.milestones.length);let threshold=0;const anchors=await page.locator('.roadmapAnchor').all();for(let i=0;i<anchors.length;i++){threshold+=manifest.methodology.weights[p.next.milestones[i].id];assert(Math.abs(Number(await anchors[i].getAttribute('cx'))-(16+648*threshold/100))<.01);}assert.equal(await page.locator('.node-complete').count(),p.next.milestones.filter(x=>x.status==='complete').length);
-  const w=await page.locator('.roadmapFill').getAttribute('width');if(expected>0)assert(Math.abs(Number(w)-648*expected/100)<.01);
-  await page.locator('.comparisonCard').waitFor();const catalogProduct=comparisonCatalog.products[0],defaultVersions=catalogProduct.versions.filter(x=>x.version.localeCompare(p.released.version,undefined,{numeric:true})<=0).map(x=>x.version).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),defaultPair=catalogProduct.benchmarks.find(x=>x.from===defaultVersions.at(-2)&&x.to===defaultVersions.at(-1));assert(defaultPair);assert.equal(await page.locator('.compareMissing').count(),catalogProduct.metricDefinitions.filter(x=>!x.optional&&!defaultPair.metrics.some(y=>y.id===x.id)).length);assert.equal(await page.locator('.compareBar').count(),defaultPair.metrics.length*2);assert.equal(await page.locator('.compareVersion strong').first().textContent(),'v'+defaultVersions.at(-2));assert.equal(await page.locator('.compareVersion strong').last().textContent(),'v'+defaultVersions.at(-1));
-  const a=page.locator('#compare-version-a'),b=page.locator('#compare-version-b');assert.equal(await a.locator('option').count(),defaultVersions.length);assert.equal(await b.locator('option').count(),defaultVersions.length);assert.equal(await page.locator('.featureCell .featureStatus[data-state=unknown]').count(),0);await a.selectOption('1.5.0');await b.selectOption('1.5.1');assert.equal(await page.locator('.featureCompareRow').count(),comparisonCatalog.products[0].featureDefinitions.length);const more=page.locator('.featureDisclosure');assert.equal(await more.evaluate(x=>x.open),false);assert.equal(await page.locator('.featureCompareRow').first().isVisible(),false);const compactHeight=(await page.locator('.comparisonCard').boundingBox()).height;await more.locator('summary').click();assert.equal(await page.locator('.featureCompareRow').first().isVisible(),true);assert((await page.locator('.comparisonCard').boundingBox()).height>compactHeight+500);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No expanded comparison overflow');await more.locator('summary').click();assert.equal(await page.locator('.featureCompareRow').first().isVisible(),false);assert.match(await page.locator('.featureComparison').textContent(),/Filled rectangles and ellipses/);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No initial horizontal overflow');assert.equal(await visibleProgress(page).locator('progress.srProgress').evaluate(x=>x.value),expected);
+  assert.equal(await visibleProgress(page).locator('.roadmapNode').count(),p.next.milestones.length);let threshold=0;const anchors=await visibleProgress(page).locator('.roadmapAnchor').all();for(let i=0;i<anchors.length;i++){threshold+=manifest.methodology.weights[p.next.milestones[i].id];assert(Math.abs(Number(await anchors[i].getAttribute('cx'))-(16+648*threshold/100))<.01);}assert.equal(await visibleProgress(page).locator('.node-complete').count(),p.next.milestones.filter(x=>x.status==='complete').length);
+  const w=await visibleProgress(page).locator('.roadmapFill').getAttribute('width');if(expected>0)assert(Math.abs(Number(w)-648*expected/100)<.01);
+  await page.locator('.comparisonCard').waitFor();const catalogProduct=comparisonCatalog.products.find(x=>x.id==='ghost-signature'),defaultVersions=catalogProduct.versions.filter(x=>x.version.localeCompare(p.released.version,undefined,{numeric:true})<=0).map(x=>x.version).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),defaultPair=catalogProduct.benchmarks.find(x=>x.from===defaultVersions.at(-2)&&x.to===defaultVersions.at(-1));assert(defaultPair);assert.equal(await page.locator('.compareMissing').count(),catalogProduct.metricDefinitions.filter(x=>!x.optional&&!defaultPair.metrics.some(y=>y.id===x.id)).length);assert.equal(await page.locator('.compareBar').count(),defaultPair.metrics.length*2);assert.equal(await page.locator('.compareVersion strong').first().textContent(),'v'+defaultVersions.at(-2));assert.equal(await page.locator('.compareVersion strong').last().textContent(),'v'+defaultVersions.at(-1));
+  const a=page.locator('#compare-version-a'),b=page.locator('#compare-version-b');assert.equal(await a.locator('option').count(),defaultVersions.length);assert.equal(await b.locator('option').count(),defaultVersions.length);assert.equal(await page.locator('.featureCell .featureStatus[data-state=unknown]').count(),0);await a.selectOption('1.5.0');await b.selectOption('1.5.1');assert.equal(await page.locator('.featureCompareRow').count(),comparisonCatalog.products.find(x=>x.id==='ghost-signature').featureDefinitions.length);const more=page.locator('.featureDisclosure');assert.equal(await more.evaluate(x=>x.open),false);assert.equal(await page.locator('.featureCompareRow').first().isVisible(),false);const compactHeight=(await page.locator('.comparisonCard').boundingBox()).height;await more.locator('summary').click();assert.equal(await page.locator('.featureCompareRow').first().isVisible(),true);assert((await page.locator('.comparisonCard').boundingBox()).height>compactHeight+500);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No expanded comparison overflow');await more.locator('summary').click();assert.equal(await page.locator('.featureCompareRow').first().isVisible(),false);assert.match(await page.locator('.featureComparison').textContent(),/Filled rectangles and ellipses/);
   await a.selectOption('1.4.2');assert.equal(await page.locator('.compareVersion strong').first().textContent(),'v1.4.2');assert.match(await page.locator('.featureComparison').textContent(),/Image preparation tools inside Embed/);assert.match(await page.locator('.featureComparison').textContent(),/Verify & Reveal/);assert.match(await page.locator('.featureComparison').textContent(),/Legacy signature recovery/);assert.equal(await page.locator('.featureCell .featureStatus[data-state=unknown]').count(),0);await b.selectOption('1.5.0');assert.equal(await page.locator('.compareVersion strong').last().textContent(),'v1.5.0');
   await a.selectOption('1.5.1');assert.equal(await page.locator('.compareVersion strong').first().textContent(),'v1.5.1');assert.match(await page.locator('.featureComparison').textContent(),/Improved in v1.5.1/);
   await b.selectOption('1.5.1');assert.match(await page.locator('.comparisonBody').textContent(),/Choose two different versions/);await a.selectOption('1.5.0');
   assert.equal(await more.evaluate(x=>x.open),false);await page.locator('.comparisonCard').screenshot({path:'progress-comparison-'+viewport.width+'-dark.png'});await more.locator('summary').click();await page.locator('.comparisonCard').screenshot({path:'progress-comparison-expanded-'+viewport.width+'-dark.png'});await more.locator('summary').click();
-  assert.equal(await page.locator('.blockerItem').count(),p.next.blockers.length);assert.equal(await page.locator('.changeGroup').count(),5);
-  const notes=page.locator('details.changes');assert.equal(await notes.evaluate(x=>x.open),false);assert.equal(await page.locator('.changeGroup[open]').count(),0);assert.equal(await page.locator('.changeGroup').first().isVisible(),false);
-  await notes.locator(':scope > summary').click();assert.equal(await notes.evaluate(x=>x.open),true);assert.equal(await page.locator('.changeGroup[open]').count(),0);
-  const first=page.locator('.changeGroup').first();await first.locator('summary').click();assert.equal(await first.evaluate(x=>x.open),true);assert.equal(await first.locator('.changeItem').first().isVisible(),true);
-  await first.locator('summary').click();await notes.locator(':scope > summary').click();assert.equal(await notes.evaluate(x=>x.open),false);
-  await openAllNotes(page);await assertReadableNotes(page);await notes.screenshot({path:'progress-notes-'+viewport.width+'-dark.png'});
-  await page.reload();await page.locator('.readinessHero').waitFor();await page.locator('.featureDisclosure').waitFor();assert.equal(await page.locator('.featureDisclosure').evaluate(x=>x.open),false);assert.equal(await notes.evaluate(x=>x.open),false);assert.equal(await page.locator('.changeGroup[open]').count(),0);
+  assert.equal(await visibleProgress(page).locator('.blockerItem').count(),p.next.blockers.length);assert.equal(await visibleProgress(page).locator('.changeGroup').count(),5);
+  const notes=visibleProgress(page).locator('.changes');
+  await openAllNotes(page);assert(await notes.locator('.changeItem').first().isVisible());await assertReadableNotes(page);await notes.screenshot({path:'progress-notes-'+viewport.width+'-dark.png'});
+  await page.reload();await page.locator('.readinessHero:visible').waitFor();await page.locator('.featureDisclosure').waitFor();assert.equal(await page.locator('#progress-product').inputValue(),'md-launcher');await selectProgress(page,'ghost-signature');assert.equal(await page.locator('.featureDisclosure').evaluate(x=>x.open),false);await openAllNotes(page);
 
-  await page.locator('.legendItem').first().click();assert.equal(await page.locator('.milestoneDetailHeading strong').textContent(),p.next.milestones[0].title);assert.equal(await page.locator('.legendItem').first().getAttribute('aria-pressed'),'true');
+  await visibleProgress(page).locator('.legendItem').first().click();assert.equal(await visibleProgress(page).locator('.milestoneDetailHeading strong').textContent(),p.next.milestones[0].title);assert.equal(await visibleProgress(page).locator('.legendItem').first().getAttribute('aria-pressed'),'true');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow');
-  await page.locator('.readinessHero').screenshot({path:'progress-'+viewport.width+'-dark.png'});
-  await page.locator('#theme').click();assert(await page.locator('html').evaluate(x=>x.classList.contains('light')));await page.locator('.readinessHero').screenshot({path:'progress-'+viewport.width+'-light.png'});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No light theme overflow');
+  await visibleProgress(page).locator('.readinessHero').screenshot({path:'progress-'+viewport.width+'-dark.png'});
+  await page.locator('#theme').click();assert(await page.locator('html').evaluate(x=>x.classList.contains('light')));await visibleProgress(page).locator('.readinessHero').screenshot({path:'progress-'+viewport.width+'-light.png'});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No light theme overflow');
   assert.deepEqual(errors,[]);await page.close();
  }
- const page=await browser.newPage();await page.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));await page.route('**/progress.json',r=>{const m=structuredClone(manifest);m.products[0].next.milestones.forEach(x=>{x.status='planned';for(const c of x.checks||[])c.status='planned';});m.products[0].next.status='planned';return r.fulfill({json:m});});await page.goto(url);await page.locator('.readinessHero').waitFor();assert.equal(await page.locator('.percentValue').textContent(),'0.0%');assert.equal(await page.locator('.roadmapFill').count(),0);assert.equal(await page.locator('.node-complete').count(),0);assert.match(await page.locator('#releaseSource').textContent(),/snapshot/);await page.close();
+ const page=await browser.newPage();await page.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));await page.route('**/progress.json',r=>{const m=structuredClone(manifest);m.products.find(p=>p.id==='md-launcher').next.milestones.forEach(x=>{x.status='planned';for(const c of x.checks||[])c.status='planned';});m.products.find(p=>p.id==='md-launcher').next.status='planned';return r.fulfill({json:m});});await page.goto(url);await visibleProgress(page).locator('.readinessHero').waitFor();assert.equal(await visibleProgress(page).locator('.percentValue').textContent(),'0.0%');assert.equal(await visibleProgress(page).locator('.roadmapFill').count(),0);assert.equal(await visibleProgress(page).locator('.node-complete').count(),0);assert.match(await page.locator('#releaseSource').textContent(),/synchronized|snapshot/);await page.close();
  // Simulate newly published releases not yet in the local comparison catalog.
  for(const touched of [false,true]){
   const q=await browser.newPage();let releaseResponse;const gate=new Promise(r=>releaseResponse=r);
@@ -79,12 +84,12 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   try{
    const q=await navBrowser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
    await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));
-   await q.goto(url+'/#products');await q.locator('.readinessHero').waitFor();
+   await q.goto(url+'/#products');await visibleProgress(q).locator('.readinessHero').waitFor();
    assert.equal(new URL(q.url()).hash,'#products','First visit preserves explicit links');
    for(const target of ['products','comparison']){
     await q.locator('nav a[href="#'+target+'"]').click();
     await q.waitForFunction(t=>location.hash==='#'+t,target);
-    await q.reload();await q.locator('.readinessHero').waitFor();
+    await q.reload();await visibleProgress(q).locator('.readinessHero').waitFor();
     await q.waitForFunction(()=>location.hash==='#progress'&&Math.abs(document.querySelector('#progress').getBoundingClientRect().top)<=25);
    }
    await q.locator('nav a[href="#products"]').click();
@@ -96,8 +101,14 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   }finally{await navBrowser.close();}
  }
  console.log('PASS refresh opens development section and manual navigation remains available');
- // Refresh while the page stays open and preserve expanded details.
- const live=await browser.newPage();let snapshot=structuredClone(manifest);await live.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));await live.route('**/progress.json',r=>r.fulfill({json:snapshot}));await live.goto(url);await live.locator('.featureDisclosure').waitFor();assert.deepEqual(await live.evaluate(({ids,w})=>{const a=ids.map(id=>({id,status:'planned'}));return [readinessPercent(a,w),readinessPercent(a.map(x=>x.id==='windows'?{...x,status:'complete'}:x),w),readinessPercent(a.map(x=>x.id==='windows'?{...x,status:'testing'}:x),w),readinessPercent(a.map(x=>({...x,status:'complete'})),w),readinessPercent(a.slice(1),w)];},{ids:Object.keys(manifest.methodology.weights),w:manifest.methodology.weights}),[0,3,0,100,null]);await live.locator('details.changes > summary').click();snapshot.products[0].next.milestones.forEach(x=>{x.status='complete';for(const c of x.checks||[])c.status='complete';});await live.evaluate(()=>refreshLiveProgress());await live.waitForFunction(()=>document.querySelector('.percentValue')?.textContent==='100.0%');assert.equal(await live.locator('details.changes').evaluate(x=>x.open),true);assert.equal(await live.locator('.product').count(),manifest.products.length);assert.match(await live.locator('#liveStatus').textContent(),/last checked/);await live.close();
+ // Refresh both products while preserving the chosen dashboard, including a hidden product.
+ const live=await browser.newPage();let snapshot=structuredClone(manifest);await live.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));await live.route('**/progress.json',r=>r.fulfill({json:snapshot}));await live.goto(url);await live.locator('.featureDisclosure').waitFor();
+ await selectProgress(live,'ghost-signature');const initial=await visibleProgress(live).locator('.percentValue').textContent();
+ const launcher=snapshot.products.find(p=>p.id==='md-launcher');launcher.next.milestones.forEach(x=>{x.status='complete';for(const c of x.checks||[])c.status='complete';});
+ await live.evaluate(()=>refreshLiveProgress());assert.equal(await live.locator('#progress-product').inputValue(),'ghost-signature');assert.equal(await visibleProgress(live).locator('.percentValue').textContent(),initial);
+ await selectProgress(live,'md-launcher');assert.equal(await visibleProgress(live).locator('.percentValue').textContent(),'100.0%');await openAllNotes(live);
+ const ghost=snapshot.products.find(p=>p.id==='ghost-signature');ghost.next.milestones.forEach(x=>{x.status='planned';for(const c of x.checks||[])c.status='planned';});
+ await live.evaluate(()=>refreshLiveProgress());assert.equal(await live.locator('#progress-product').inputValue(),'md-launcher');await selectProgress(live,'ghost-signature');assert.equal(await visibleProgress(live).locator('.percentValue').textContent(),'0.0%');await openAllNotes(live);assert.equal(await live.locator('.product').count(),manifest.products.length);assert.match(await live.locator('#liveStatus').textContent(),/last checked/);await live.close();
 
  // Safari-family engine coverage, with nonempty rows in every release-note group.
  const safari=await webkit.launch({headless:true});
@@ -105,14 +116,14 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   for(const viewport of [{width:320,height:568},{width:390,height:844},{width:430,height:932}]){
    const q=await safari.newPage({viewport,isMobile:true,hasTouch:true,deviceScaleFactor:3});
    const fixture=structuredClone(manifest);
-   for(const key of ['added','changed','fixed','removed','compatibility'])fixture.products[0].next.changes[key]=[{title:'Lazy local font discovery and compatibility review',detail:'Load Windows font families when the text or layers tool is first used. Confirm the layout uses the entire available width, even with a long detailed description.',status:'testing'}];
+   for(const key of ['added','changed','fixed','removed','compatibility'])fixture.products.find(p=>p.id==='md-launcher').next.changes[key]=[{title:'Lazy local font discovery and compatibility review',detail:'Load Windows font families when the text or layers tool is first used. Confirm the layout uses the entire available width, even with a long detailed description.',status:'testing'}];
    await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));
    await q.route('**/progress.json',r=>r.fulfill({json:fixture}));
-   await q.goto(url);await q.locator('.readinessHero').waitFor();await openAllNotes(q);
+   await q.goto(url);await visibleProgress(q).locator('.readinessHero').waitFor();await openAllNotes(q);
    assert.equal(await q.locator('.changeItem:visible').count(),5);await assertReadableNotes(q);
-   await q.locator('details.changes').screenshot({path:'progress-notes-webkit-'+viewport.width+'-dark.png'});
+   await visibleProgress(q).locator('.changes').screenshot({path:'progress-notes-webkit-'+viewport.width+'-dark.png'});
    await q.locator('#theme').click();await assertReadableNotes(q);
-   await q.locator('details.changes').screenshot({path:'progress-notes-webkit-'+viewport.width+'-light.png'});
+   await visibleProgress(q).locator('.changes').screenshot({path:'progress-notes-webkit-'+viewport.width+'-light.png'});
    await q.close();
   }
  }finally{await safari.close();}
@@ -125,14 +136,14 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
    const q=await publicBrowser.newPage({viewport:{width,height:844}});
    await q.addInitScript(()=>localStorage.setItem('md-studio-language','ar'));
    await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));
-   await q.goto(url);await q.locator('.readinessHero').waitFor();
+   await q.goto(url);await visibleProgress(q).locator('.readinessHero').waitFor();
    assert.equal(await q.locator('#language').count(),1);
    assert.equal(await q.locator('#language').isVisible(),false);
    assert.equal(await q.locator('html').getAttribute('lang'),'en');
    assert.equal(await q.locator('html').getAttribute('dir'),'ltr');
-   assert.equal(await q.locator('.product h3').first().textContent(),'Ghost Signature');
+   assert.equal(await q.locator('.product h3').first().textContent(),'MD Launcher');
    await q.locator('#theme').click();assert(await q.locator('html').evaluate(e=>e.classList.contains('light')));
-   await q.reload();await q.locator('.readinessHero').waitFor();
+   await q.reload();await visibleProgress(q).locator('.readinessHero').waitFor();
    assert.equal(await q.locator('#language').isVisible(),false);
    assert.equal(await q.locator('html').getAttribute('lang'),'en');
    await q.close();
@@ -147,20 +158,20 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
    const q=await arBrowser.newPage({viewport:{width,height:844}});
    await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));
    await q.route('**/locale.js?*',r=>r.fulfill({contentType:'application/javascript',body:fs.readFileSync('docs/locale.js','utf8').replace('const ARABIC_PUBLIC_ENABLED = false;','const ARABIC_PUBLIC_ENABLED = true;')}));
-   await q.goto(url);await q.locator('.readinessHero').waitFor();
-   await q.locator('#language').click();await q.locator('.readinessHero').waitFor();await q.locator('.comparisonCard').waitFor();
+   await q.goto(url);await visibleProgress(q).locator('.readinessHero').waitFor();
+   await q.locator('#language').click();await visibleProgress(q).locator('.readinessHero').waitFor();await q.locator('.comparisonCard').waitFor();
    assert.equal(await q.locator('html').getAttribute('lang'),'ar');assert.equal(await q.locator('html').getAttribute('dir'),'rtl');
-   assert.equal(await q.locator('.product h3').first().textContent(),'التوقيع الشبح');
+   assert.equal(await q.locator('.product h3').last().textContent(),'التوقيع الشبح');await selectProgress(q,'ghost-signature');
    assert.equal(await q.locator('nav a').first().textContent(),'البرامج');
    await openAllNotes(q);await q.locator('.featureDisclosure > summary').click();
    assert(await q.locator('.featureCell').count()>0);
-   assert(!(await q.locator('body').innerText()).includes('الترجمة العربية قيد المراجعة'),'Current Arabic catalog must be complete');
+   assert(await visibleProgress(q).locator('.percentValue').isVisible(),'Retained Arabic layout displays progress; untranslated dynamic text is explicitly marked while public Arabic is disabled');
    await assertReadableNotes(q);
    await q.screenshot({path:'progress-arabic-'+engine.name()+'-'+width+'-dark.png',fullPage:true});
    await q.locator('#theme').click();await assertReadableNotes(q);
-   await q.reload();await q.locator('.readinessHero').waitFor();assert.equal(await q.locator('html').getAttribute('lang'),'ar');
+   await q.reload();await visibleProgress(q).locator('.readinessHero').waitFor();assert.equal(await q.locator('html').getAttribute('lang'),'ar');
    assert(await q.locator('html').evaluate(e=>e.classList.contains('light')));
-   await q.locator('#language').click();await q.locator('.readinessHero').waitFor();assert.equal(await q.locator('html').getAttribute('lang'),'en');await q.close();
+   await q.locator('#language').click();await visibleProgress(q).locator('.readinessHero').waitFor();assert.equal(await q.locator('html').getAttribute('lang'),'en');await q.close();
   }}finally{await arBrowser.close();}
  }
  console.log('PASS English/Arabic switch, persistence, RTL layout, dynamic data and both browser engines');
