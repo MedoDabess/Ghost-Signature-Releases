@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T10:13:55+00:00",
+  "updatedAt": "2026-12-08T10:16:01+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -321,8 +321,8 @@
               {
                 "id": "benchmark-browser",
                 "title": "Matched browser benchmark",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing"
+                "detail": "Run the matched baseline and candidate benchmark with parity checks; not native Windows performance.",
+                "status": "complete"
               },
               {
                 "id": "benchmark-review",
@@ -485,8 +485,8 @@
           {
             "id": "browser",
             "title": "Browser verification",
-            "detail": "Automated verification of the current source revision is running or queued.",
-            "status": "testing"
+            "detail": "Automated verification of the current source revision passed.",
+            "status": "complete"
           },
           {
             "id": "windows",
