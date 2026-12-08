@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T05:24:51+00:00",
+  "updatedAt": "2026-12-08T05:25:05+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness is calculated from the current version's equally weighted milestones. Only completed milestones count. Feature and performance verification are required release gates; official publication is checked independently."
@@ -62,8 +62,8 @@
           {
             "id": "windows",
             "title": "Windows preview",
-            "detail": "Automated verification of the current source revision is running or queued.",
-            "status": "testing"
+            "detail": "Awaiting automated verification of the current source revision.",
+            "status": "development"
           },
           {
             "id": "approval",
