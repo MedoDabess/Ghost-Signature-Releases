@@ -432,31 +432,359 @@
       "metricDefinitions": [
         {
           "id": "startup",
-          "label": "Startup speed",
+          "label": "Browser workspace startup",
           "unit": "ms",
           "direction": "lower"
         },
         {
           "id": "image-open",
-          "label": "Image loading speed",
+          "label": "4K PNG decoding & loading",
+          "unit": "ms",
+          "direction": "lower"
+        },
+        {
+          "id": "signing",
+          "label": "4K PNG signature embedding",
+          "unit": "ms",
+          "direction": "lower"
+        },
+        {
+          "id": "verify-speed",
+          "label": "4K signature verification",
+          "unit": "ms",
+          "direction": "lower"
+        },
+        {
+          "id": "png-export",
+          "label": "4K PNG encoding",
+          "unit": "ms",
+          "direction": "lower"
+        },
+        {
+          "id": "jpeg-export",
+          "label": "4K JPEG encoding (85% quality)",
           "unit": "ms",
           "direction": "lower"
         },
         {
           "id": "ram",
-          "label": "Peak memory usage",
+          "label": "Native Windows peak process RAM",
           "unit": "MB",
           "direction": "lower"
         },
         {
-          "id": "signing",
-          "label": "Signature processing speed",
-          "unit": "ms",
-          "direction": "lower"
+          "id": "canvas-idle",
+          "label": "4K editor canvas backing estimate",
+          "unit": "MB",
+          "direction": "lower",
+          "optional": true
+        },
+        {
+          "id": "canvas-exit",
+          "label": "Canvas backing estimate after editor exit",
+          "unit": "MB",
+          "direction": "lower",
+          "optional": true
+        },
+        {
+          "id": "zoom-draws",
+          "label": "Image redraws during 10 zoom changes",
+          "unit": "calls",
+          "direction": "lower",
+          "optional": true
         }
       ],
-      "benchmarks": [],
-      "source": "https://github.com/MedoDabess/Ghost-Signature-Releases/blob/main/CHANGELOG.md"
+      "benchmarks": [
+        {
+          "from": "1.4.2",
+          "to": "1.5.0",
+          "metrics": [
+            {
+              "id": "startup",
+              "before": 89.9826469999989,
+              "after": 99.00993000000017,
+              "detail": "Fresh browser navigation through two animation frames; median of five samples, not Windows cold startup. Run 47988488747."
+            },
+            {
+              "id": "image-open",
+              "before": 225.8000000000029,
+              "after": 223.1999999999971,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "signing",
+              "before": 144.60000000000582,
+              "after": 143.89999999999418,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "verify-speed",
+              "before": 85.39999999999418,
+              "after": 86.40000000000873,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "png-export",
+              "before": 141.09999999999127,
+              "after": 141.5,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "jpeg-export",
+              "before": 49.19999999999709,
+              "after": 48.20000000001164,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            }
+          ]
+        },
+        {
+          "from": "1.4.2",
+          "to": "1.5.1",
+          "metrics": [
+            {
+              "id": "startup",
+              "before": 89.9826469999989,
+              "after": 104.46887900000002,
+              "detail": "Fresh browser navigation through two animation frames; median of five samples, not Windows cold startup. Run 47988488747."
+            },
+            {
+              "id": "image-open",
+              "before": 225.8000000000029,
+              "after": 223,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "signing",
+              "before": 144.60000000000582,
+              "after": 146.60000000000582,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "verify-speed",
+              "before": 85.39999999999418,
+              "after": 87.60000000000582,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "png-export",
+              "before": 141.09999999999127,
+              "after": 143,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "jpeg-export",
+              "before": 49.19999999999709,
+              "after": 49.19999999999709,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            }
+          ]
+        },
+        {
+          "from": "1.4.2",
+          "to": "1.5.2",
+          "metrics": [
+            {
+              "id": "startup",
+              "before": 89.9826469999989,
+              "after": 110.40716999999859,
+              "detail": "Fresh browser navigation through two animation frames; median of five samples, not Windows cold startup. Run 47988488747."
+            },
+            {
+              "id": "image-open",
+              "before": 225.8000000000029,
+              "after": 227,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "signing",
+              "before": 144.60000000000582,
+              "after": 144.6999999999971,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "verify-speed",
+              "before": 85.39999999999418,
+              "after": 86.59999999999127,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "png-export",
+              "before": 141.09999999999127,
+              "after": 143.40000000000873,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "jpeg-export",
+              "before": 49.19999999999709,
+              "after": 48.39999999999418,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            }
+          ]
+        },
+        {
+          "from": "1.5.0",
+          "to": "1.5.1",
+          "metrics": [
+            {
+              "id": "startup",
+              "before": 99.00993000000017,
+              "after": 104.46887900000002,
+              "detail": "Fresh browser navigation through two animation frames; median of five samples, not Windows cold startup. Run 47988488747."
+            },
+            {
+              "id": "image-open",
+              "before": 223.1999999999971,
+              "after": 223,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "signing",
+              "before": 143.89999999999418,
+              "after": 146.60000000000582,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "verify-speed",
+              "before": 86.40000000000873,
+              "after": 87.60000000000582,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "png-export",
+              "before": 141.5,
+              "after": 143,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "jpeg-export",
+              "before": 48.20000000001164,
+              "after": 49.19999999999709,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            }
+          ]
+        },
+        {
+          "from": "1.5.0",
+          "to": "1.5.2",
+          "metrics": [
+            {
+              "id": "startup",
+              "before": 99.00993000000017,
+              "after": 110.40716999999859,
+              "detail": "Fresh browser navigation through two animation frames; median of five samples, not Windows cold startup. Run 47988488747."
+            },
+            {
+              "id": "image-open",
+              "before": 223.1999999999971,
+              "after": 227,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "signing",
+              "before": 143.89999999999418,
+              "after": 144.6999999999971,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "verify-speed",
+              "before": 86.40000000000873,
+              "after": 86.59999999999127,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "png-export",
+              "before": 141.5,
+              "after": 143.40000000000873,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "jpeg-export",
+              "before": 48.20000000001164,
+              "after": 48.39999999999418,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            }
+          ]
+        },
+        {
+          "from": "1.5.1",
+          "to": "1.5.2",
+          "metrics": [
+            {
+              "id": "startup",
+              "before": 104.46887900000002,
+              "after": 110.40716999999859,
+              "detail": "Fresh browser navigation through two animation frames; median of five samples, not Windows cold startup. Run 47988488747."
+            },
+            {
+              "id": "image-open",
+              "before": 223,
+              "after": 227,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "signing",
+              "before": 146.60000000000582,
+              "after": 144.6999999999971,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "verify-speed",
+              "before": 87.60000000000582,
+              "after": 86.59999999999127,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "png-export",
+              "before": 143,
+              "after": 143.40000000000873,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "jpeg-export",
+              "before": 49.19999999999709,
+              "after": 48.39999999999418,
+              "detail": "Median of five timed 4K samples, same synthetic image, Chromium on GitHub Actions Linux; not installed Windows app performance. Run 47988488747."
+            },
+            {
+              "id": "canvas-idle",
+              "before": 135.8288,
+              "after": 102.651204,
+              "detail": "Estimated RGBA canvas backing bytes (decimal MB), not total process RAM. Separate 4K editor test, run 47969349995."
+            },
+            {
+              "id": "canvas-exit",
+              "before": 135.8288,
+              "after": 36.296008,
+              "detail": "Estimated canvas backing after navigating Home; not total process RAM. Separate test run 47969349995."
+            },
+            {
+              "id": "zoom-draws",
+              "before": 20,
+              "after": 0,
+              "detail": "Instrumented canvas drawImage calls over ten zoom changes. Separate test run 47969349995."
+            }
+          ]
+        }
+      ],
+      "source": "https://github.com/MedoDabess/Ghost-Signature-Releases/blob/main/CHANGELOG.md",
+      "benchmarkMethodology": {
+        "environment": {
+          "platform": "linux",
+          "arch": "x64",
+          "cpu": "AMD EPYC 9V45 96-Core Processor",
+          "browser": "159.0.8154.6",
+          "node": "v22.23.5",
+          "runner": "Linux"
+        },
+        "protocol": "One discarded warmup and five measured repetitions per version per resolution, rotated version order, fresh Chromium pages, identical synthetic PNG source and password, lossless signature mode, JPEG quality 85%. Median and p95 (n=5) in ms. Startup is navigation through two animation frames, not native startup. Signing includes key derivation and embedding, not entire UI workflow. Verification is successful authenticated recovery. No native OS RAM measurement.",
+        "runId": 47988488747,
+        "measuredVersions": [
+          "1.4.2",
+          "1.5.0",
+          "1.5.1",
+          "1.5.2"
+        ]
+      }
     }
   ]
 }
