@@ -134,4 +134,35 @@ async function refreshOfficialRelease(m){
   }catch(_){$('releaseSource').textContent='Using the last synchronized release snapshot. Check All releases for the newest published version.';}
   return m;
 }
-fetch('progress.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Progress data unavailable');return r.json();}).then(refreshOfficialRelease).then(m=>{render(m);loadComparisons(m);}).catch(()=>{$('error').textContent='Progress information is temporarily unavailable. Use the official release page for downloads.';const a=link('Official release page','https://github.com/MedoDabess/Ghost-Signature-Releases/releases/latest');$('error').append(document.createElement('br'),a);$('count').textContent='Unavailable';});
+let lastSnapshot=null,refreshing=false;
+async function refreshLiveProgress(){
+ if(refreshing)return;refreshing=true;
+ try{
+  const r=await fetch('progress.json',{cache:'no-cache'});if(!r.ok)throw Error('Progress data unavailable');
+  const m=await refreshOfficialRelease(await r.json());const snapshot=JSON.stringify(m),previous=lastSnapshot;
+  if(snapshot!==lastSnapshot){
+   const opened=[...document.querySelectorAll('#progressList details')].map(x=>x.open);
+   const previousVersion=previous?JSON.parse(previous).products[0]?.next?.version:null;
+   for(const id of ['productList','progressList','resourceList'])$(id).replaceChildren();
+   render(m);
+   if(previousVersion===m.products[0]?.next?.version)document.querySelectorAll('#progressList details').forEach((x,i)=>x.open=!!opened[i]);
+   const releaseChanged=!previous||JSON.parse(previous).products[0]?.released?.version!==m.products[0]?.released?.version;
+   if(releaseChanged){
+    const a=$('compare-version-a'),b=$('compare-version-b'),manual=a?.closest('.compareSelectors')?.dataset.userSelected==='true';
+    const choice=manual?[a.value,b.value]:null,expanded=!!document.querySelector('.featureDisclosure')?.open;
+    await loadComparisons(m);
+    if(choice){const x=$('compare-version-a'),y=$('compare-version-b');if(x&&y&&[...x.options].some(o=>o.value===choice[0])&&[...y.options].some(o=>o.value===choice[1])){x.value=choice[0];y.value=choice[1];x.dispatchEvent(new Event('change'));}}
+    if(expanded&&document.querySelector('.featureDisclosure'))document.querySelector('.featureDisclosure').open=true;
+   }
+   lastSnapshot=snapshot;
+  }
+  $('liveStatus').textContent='Live · last checked '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  $('error').textContent='';
+ }catch(_){
+  $('liveStatus').textContent='Live check unavailable · showing last verified snapshot';
+  if(!lastSnapshot){$('error').textContent='Progress information is temporarily unavailable. Use the official release page for downloads.';$('error').append(document.createElement('br'),link('Official release page','https://github.com/MedoDabess/Ghost-Signature-Releases/releases/latest'));$('count').textContent='Unavailable';}
+ }finally{refreshing=false;}
+}
+refreshLiveProgress();
+setInterval(()=>{if(!document.hidden)refreshLiveProgress();},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLiveProgress();});
