@@ -1,5 +1,9 @@
 'use strict';
 const ARABIC = {
+  "Image Format Changer": "محول صيغ الصور",
+  "Convert images locally to JPG, PNG or WebP without changing pixel dimensions; preserve transparency where supported.": "حوّل الصور محليًا إلى JPG أو PNG أو WebP دون تغيير أبعاد البكسل، مع الحفاظ على الشفافية في الصيغ الداعمة لها.",
+  "Image Compressor": "ضاغط الصور",
+  "Preview and reduce image file size with quality controls, unchanged dimensions and explicit signature compatibility warnings.": "عاين حجم ملف الصورة وقلله مع التحكم في الجودة والحفاظ على الأبعاد وإظهار تنبيهات واضحة حول توافق التوقيع.",
   "Report System": "نظام البلاغات والملاحظات",
   "Planned for Ghost Signature v1.5.3": "مخطط للإصدار 1.5.3 من غوست سيغنتشر",
   "Report bugs and send feedback directly from the app or website.": "أبلغ عن الأخطاء وأرسل ملاحظاتك مباشرة من البرنامج أو الموقع.",
