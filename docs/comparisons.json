@@ -108,6 +108,14 @@
             "offline": {
               "state": "available",
               "text": "Local image processing; optional online update checks only"
+            },
+            "format-changer": {
+              "state": "unavailable",
+              "text": "Not introduced in this version."
+            },
+            "image-compressor": {
+              "state": "unavailable",
+              "text": "Not introduced in this version."
             }
           },
           "evidence": "Source-reviewed against the historical 1.4.2 application HTML, JavaScript handlers and published update-validation release notes; no new native installer test."
@@ -215,6 +223,14 @@
             "offline": {
               "state": "available",
               "text": "Local image processing; optional online update checks only"
+            },
+            "format-changer": {
+              "state": "unavailable",
+              "text": "Not introduced in this version."
+            },
+            "image-compressor": {
+              "state": "unavailable",
+              "text": "Not introduced in this version."
             }
           },
           "evidence": "Source-reviewed against historical application UI and handlers and published release notes; no new native installer test."
@@ -322,6 +338,14 @@
             "offline": {
               "state": "available",
               "text": "Local image processing; optional online update checks only"
+            },
+            "format-changer": {
+              "state": "unavailable",
+              "text": "Not introduced in this version."
+            },
+            "image-compressor": {
+              "state": "unavailable",
+              "text": "Not introduced in this version."
             }
           },
           "evidence": "Source-reviewed against historical application UI and handlers and published release notes; no new native installer test."
@@ -429,9 +453,132 @@
             "offline": {
               "state": "available",
               "text": "Local image processing; optional online update checks only"
+            },
+            "format-changer": {
+              "state": "unavailable",
+              "text": "Not introduced in this version."
+            },
+            "image-compressor": {
+              "state": "unavailable",
+              "text": "Not introduced in this version."
             }
           },
           "evidence": "Official 1.5.2 release notes and successful signed-release browser/package workflow; retained feature availability is release-note/source-level evidence, not individual native runtime verification. Native Windows fonts, export fidelity and full installed-app regression remain unverified."
+        },
+        {
+          "version": "1.5.3",
+          "kind": "Release candidate evidence",
+          "features": {
+            "workspace": {
+              "state": "improved",
+              "text": "Direct preview pixel writes and reduced redundant redraws; updated artwork and workflow polish. Browser preview pixel parity passed."
+            },
+            "text": {
+              "state": "improved",
+              "text": "Local fonts are discovered lazily; native font enumeration and fidelity require Windows evidence."
+            },
+            "objects": {
+              "state": "available",
+              "text": "Retained from 1.5.2; individual native runtime verification is not established by the candidate browser suite."
+            },
+            "menus": {
+              "state": "available",
+              "text": "Retained from 1.5.2; individual native runtime verification is not established by the candidate browser suite."
+            },
+            "shapes": {
+              "state": "available",
+              "text": "Retained from 1.5.2; individual native runtime verification is not established by the candidate browser suite."
+            },
+            "recent": {
+              "state": "available",
+              "text": "Retained from 1.5.2; individual native runtime verification is not established by the candidate browser suite."
+            },
+            "brush": {
+              "state": "available",
+              "text": "Retained from 1.5.2; individual native runtime verification is not established by the candidate browser suite."
+            },
+            "adjustments": {
+              "state": "available",
+              "text": "Retained from 1.5.2; individual native runtime verification is not established by the candidate browser suite."
+            },
+            "signature": {
+              "state": "improved",
+              "text": "Responsive signature processing and matching carrier pixel, position and vote parity for all modes passed core regression."
+            },
+            "updates": {
+              "state": "improved",
+              "text": "Non-blocking update notice and defer workflow; the final installed signed updater requires separate verification."
+            },
+            "export": {
+              "state": "available",
+              "text": "Ordinary PNG export benchmark completed; native Save As is separate from browser tests."
+            },
+            "geometry": {
+              "state": "available",
+              "text": "Browser rotation, undo and redo checks passed."
+            },
+            "embed": {
+              "state": "improved",
+              "text": "Core encrypted PNG text and mask tests passed; JPEG strength tests passed before compression."
+            },
+            "verify": {
+              "state": "improved",
+              "text": "Browser sign/verify and core wrong-password, unsigned-image and mask-tampering checks passed."
+            },
+            "visual": {
+              "state": "available",
+              "text": "Retained from 1.5.2; individual native runtime verification is not established by the candidate browser suite."
+            },
+            "carrier": {
+              "state": "available",
+              "text": "Retained from 1.5.2; individual native runtime verification is not established by the candidate browser suite."
+            },
+            "legacy": {
+              "state": "improved",
+              "text": "Historical 1.5.1 PNG and generated 1.1 compatibility packet recovery passed; not an archived original 1.1 file."
+            },
+            "verify-export": {
+              "state": "available",
+              "text": "Retained from 1.5.2; individual native runtime verification is not established by the candidate browser suite."
+            },
+            "modes": {
+              "state": "available",
+              "text": "Retained from 1.5.2; individual native runtime verification is not established by the candidate browser suite."
+            },
+            "logo": {
+              "state": "available",
+              "text": "Retained from 1.5.2; individual native runtime verification is not established by the candidate browser suite."
+            },
+            "profiles": {
+              "state": "available",
+              "text": "Retained from 1.5.2; individual native runtime verification is not established by the candidate browser suite."
+            },
+            "receipt": {
+              "state": "available",
+              "text": "Retained from 1.5.2; individual native runtime verification is not established by the candidate browser suite."
+            },
+            "batch": {
+              "state": "available",
+              "text": "Batch ZIP headers, payload, CRC and directory tests passed."
+            },
+            "lab": {
+              "state": "available",
+              "text": "Retained from 1.5.2; individual native runtime verification is not established by the candidate browser suite."
+            },
+            "offline": {
+              "state": "available",
+              "text": "Retained from 1.5.2; individual native runtime verification is not established by the candidate browser suite."
+            },
+            "format-changer": {
+              "state": "available",
+              "text": "Local JPG, PNG and WebP conversion with unchanged dimensions and transparency where supported."
+            },
+            "image-compressor": {
+              "state": "available",
+              "text": "Target maximum file size with original format preserved; dimensions may be reduced and output is previewed before saving."
+            }
+          },
+          "evidence": "Candidate browser run 48061314971 passed core, batch, reporting staging, browser smoke, editor comparison, phase-one and matched performance checks. Candidate measurements are not final installed Windows measurements; native acceptance, signed packaging and final release identity must be verified separately. Reporting tests cover staging, not a public reporting service."
         }
       ],
       "featureDefinitions": [
@@ -534,6 +681,14 @@
         {
           "id": "geometry",
           "label": "Crop, trim, resize & transform"
+        },
+        {
+          "id": "format-changer",
+          "label": "Image Format Changer"
+        },
+        {
+          "id": "image-compressor",
+          "label": "Image Compressor"
         }
       ],
       "metricDefinitions": [
@@ -597,6 +752,41 @@
           "id": "zoom-draws",
           "label": "Image redraws during 10 zoom changes",
           "unit": "calls",
+          "direction": "lower",
+          "optional": true
+        },
+        {
+          "id": "preview-render",
+          "label": "4K preview render",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true
+        },
+        {
+          "id": "editor-open",
+          "label": "4K editor open",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true
+        },
+        {
+          "id": "first-adjustment",
+          "label": "4K first adjustment",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true
+        },
+        {
+          "id": "open-adjustment",
+          "label": "4K open and first adjustment",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true
+        },
+        {
+          "id": "editor-png",
+          "label": "4K editor PNG export",
+          "unit": "ms",
           "direction": "lower",
           "optional": true
         }
@@ -871,6 +1061,72 @@
               "detail": "Instrumented canvas drawImage calls over ten zoom changes. Separate test run 47969349995."
             }
           ]
+        },
+        {
+          "from": "1.5.2",
+          "to": "1.5.3",
+          "metrics": [
+            {
+              "id": "startup",
+              "before": 123.363931,
+              "after": 120.723632,
+              "detail": "Matched Chromium candidate benchmark, median; run 48061314971. Not installed Windows performance."
+            },
+            {
+              "id": "image-open",
+              "before": 310.6,
+              "after": 308.7,
+              "detail": "Matched Chromium candidate benchmark, median; run 48061314971. Not installed Windows performance."
+            },
+            {
+              "id": "signing",
+              "before": 165.8,
+              "after": 135.3,
+              "detail": "Matched Chromium candidate benchmark, median; run 48061314971. Not installed Windows performance."
+            },
+            {
+              "id": "verify-speed",
+              "before": 109.2,
+              "after": 63.2,
+              "detail": "Matched Chromium candidate benchmark, median; run 48061314971. Not installed Windows performance."
+            },
+            {
+              "id": "png-export",
+              "before": 224.3,
+              "after": 215,
+              "detail": "Matched Chromium candidate benchmark, median; run 48061314971. Not installed Windows performance."
+            },
+            {
+              "id": "preview-render",
+              "before": 41,
+              "after": 18.3,
+              "detail": "Matched Chromium candidate benchmark, median; run 48061314971. Not installed Windows performance."
+            },
+            {
+              "id": "editor-open",
+              "before": 84.1,
+              "after": 57,
+              "detail": "Matched Chromium candidate benchmark, median; run 48061314971. Not installed Windows performance."
+            },
+            {
+              "id": "first-adjustment",
+              "before": 169.8,
+              "after": 214.6,
+              "detail": "Matched Chromium candidate benchmark, median; run 48061314971. Not installed Windows performance."
+            },
+            {
+              "id": "open-adjustment",
+              "before": 255.8,
+              "after": 271.7,
+              "detail": "Matched Chromium candidate benchmark, median; run 48061314971. Not installed Windows performance."
+            },
+            {
+              "id": "editor-png",
+              "before": 277.6,
+              "after": 217.1,
+              "detail": "Matched Chromium candidate benchmark, median; run 48061314971. Not installed Windows performance."
+            }
+          ]
         }
       ],
       "source": "https://github.com/MedoDabess/Ghost-Signature-Releases/blob/main/CHANGELOG.md",
@@ -892,6 +1148,81 @@
           "1.5.2"
         ]
       }
+    },
+    {
+      "id": "md-launcher",
+      "name": "MD Launcher",
+      "versions": [
+        {
+          "version": "1.0.2",
+          "kind": "First public release",
+          "features": {
+            "catalog": {
+              "state": "available",
+              "text": "Browse Ghost Signature, select published versions and read official release notes."
+            },
+            "pin": {
+              "state": "available",
+              "text": "Pin applications for quick access."
+            },
+            "install": {
+              "state": "available",
+              "text": "Install and update Ghost Signature from the public catalog."
+            },
+            "manage": {
+              "state": "available",
+              "text": "Open and uninstall installed Ghost Signature builds."
+            },
+            "integrity": {
+              "state": "available",
+              "text": "Ghost Signature downloads are checked for size and SHA-256 integrity."
+            },
+            "self-update": {
+              "state": "available",
+              "text": "Signed in-app updates are supported; the official release includes an installer signature and update manifest."
+            },
+            "branding": {
+              "state": "available",
+              "text": "Approved Windows installer artwork; Close Preview button removed."
+            }
+          },
+          "evidence": "Official v1.0.2 release notes and successful signed publication workflow. Public Windows x64 installer, signature and update manifest confirmed. Feature availability is not an independent installed-app regression test. No matched performance benchmark is available for this first public release."
+        }
+      ],
+      "featureDefinitions": [
+        {
+          "id": "catalog",
+          "label": "App catalog and version selection"
+        },
+        {
+          "id": "pin",
+          "label": "Pinned applications"
+        },
+        {
+          "id": "install",
+          "label": "Install and update applications"
+        },
+        {
+          "id": "manage",
+          "label": "Open and uninstall applications"
+        },
+        {
+          "id": "integrity",
+          "label": "Installer integrity checks"
+        },
+        {
+          "id": "self-update",
+          "label": "Signed Launcher updates"
+        },
+        {
+          "id": "branding",
+          "label": "Approved Launcher artwork"
+        }
+      ],
+      "metricDefinitions": [],
+      "benchmarks": [],
+      "source": "https://github.com/MedoDabess/MD-Launcher-Releases/releases/tag/v1.0.2",
+      "benchmarkMethodology": "No matched previous public version."
     }
   ]
 }

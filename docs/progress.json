@@ -22,7 +22,12 @@
       "name": "MD Launcher",
       "description": "One place to discover, install, update and launch MD software.",
       "platform": "Windows x64",
-      "released": null,
+      "released": {
+        "version": "1.0.2",
+        "publishedAt": "2026-12-08T12:23:51Z",
+        "url": "https://github.com/MedoDabess/MD-Launcher-Releases/releases/tag/v1.0.2",
+        "download": "https://github.com/MedoDabess/MD-Launcher-Releases/releases/download/v1.0.2/MD.Launcher_1.0.2_x64-setup.exe"
+      },
       "next": {
         "version": "1.0.3",
         "title": "MD Launcher v1.0.3 development cycle",
