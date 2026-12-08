@@ -221,5 +221,14 @@ details.changes[open]{padding-bottom:10px}
 .featureDisclosureSummary .featureDisclosureToggle::after{transform:translate(-50%,-50%) rotate(90deg)}
 .featureDisclosure[open] .featureDisclosureSummary .featureDisclosureToggle::before{content:''}
 .featureDisclosure[open] .featureDisclosureSummary .featureDisclosureToggle::after{display:none}
-.comparisonProductPicker{margin-bottom:16px;max-width:100%}
-.comparisonProductPicker select{min-height:44px;width:100%;font-size:16px}
+
+
+/* The product name is the comparison selector, not a separate form field. */
+.comparisonHead .comparisonProductTitle{min-width:0;margin:0 0 12px;line-height:1.35}
+.comparisonTitleControl{position:relative;display:inline-flex;align-items:center;max-width:100%;color:inherit;vertical-align:middle}
+.comparisonTitleSelect{appearance:none;-webkit-appearance:none;display:block;max-width:100%;min-width:0;min-height:44px;width:auto;border:0;background:transparent;color:inherit;font:inherit;font-weight:inherit;line-height:1.35;border-radius:6px;padding:6px 32px 6px 0;cursor:pointer;margin:0}
+.comparisonTitleSelect option{background:var(--panel);color:var(--text);font-size:16px;font-weight:500}
+.comparisonTitleArrow{position:absolute;right:10px;top:50%;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg);opacity:.72;pointer-events:none}
+.comparisonTitleControl:hover{color:var(--accent)}
+.comparisonTitleSelect:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:600px){.comparisonHead .comparisonProductTitle{max-width:100%;margin-bottom:0}.comparisonTitleSelect{font-size:inherit}.comparisonHead{align-items:center;gap:4px 12px}}
