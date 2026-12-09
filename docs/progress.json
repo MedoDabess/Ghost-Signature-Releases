@@ -291,14 +291,14 @@
               {
                 "id": "preview",
                 "title": "Preview allocation and pixel fidelity",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing"
+                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "status": "complete"
               },
               {
                 "id": "render",
                 "title": "Redundant rendering and translation",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing"
+                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "status": "complete"
               },
               {
                 "id": "fonts-source",
@@ -315,8 +315,8 @@
               {
                 "id": "signature-opt",
                 "title": "Signature processing optimization",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing"
+                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "status": "complete"
               },
               {
                 "id": "benchmark-browser",
@@ -371,8 +371,8 @@
               {
                 "id": "zoom",
                 "title": "Preview zoom and fit",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing"
+                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "status": "complete"
               },
               {
                 "id": "accessibility",
