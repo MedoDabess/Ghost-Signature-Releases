@@ -1,5 +1,14 @@
 'use strict';
 const ARABIC = {
+  "Available for Ghost Signature v1.5.3": "متاح للتوقيع الشبح 1.5.3",
+  "Report a problem": "الإبلاغ عن مشكلة",
+  "Reporting requires JavaScript. Never share private signature passwords, sensitive images or secret credits.": "يتطلب الإبلاغ تشغيل جافاسكريبت. لا تشارك كلمات مرور التوقيع أو الصور الحساسة أو بيانات النسب السرية.",
+  "Send only information necessary to describe the problem. Do not include private images, passwords, signatures or personal details. Report contents are retained for 90 days; abuse-prevention receipts for 48 hours.": "أرسل المعلومات اللازمة لوصف المشكلة فقط. لا ترفق صورًا خاصة أو كلمات مرور أو توقيعات أو معلومات شخصية. تُحفظ محتويات البلاغات 90 يومًا وإيصالات منع الإساءة 48 ساعة.",
+  "I agree to send the entered text, selected category and app version to the private report service.": "أوافق على إرسال النص المدخل والفئة المختارة وإصدار البرنامج إلى خدمة البلاغات الخاصة.",
+  "Send report": "إرسال البلاغ",
+  "Sending report…": "جارٍ إرسال البلاغ…",
+  "Report received.": "تم استلام البلاغ.",
+
   "Language refresh unavailable": "تعذر تحديث بيانات اللغات",
   "Refresh incomplete · showing last verified data": "التحديث غير مكتمل · عرض آخر بيانات موثقة",
   "Live data refreshed.": "تم تحديث البيانات المباشرة.",
