@@ -126,6 +126,14 @@ function featuresByMilestone(p,milestones){
  }
  return groups;
 }
+// Owner-confirmed scope closure is distinct from verified acceptance.
+function developmentCoverage(p,milestones,weights){
+ if(p.next?.developmentClosed!==true||!milestoneWeights(milestones,weights))return null;
+ const required=['scope','browser','windows'];
+ if(!required.every(id=>milestones.some(m=>m.id===id&&m.status==='complete')))return null;
+ const finalGates=new Set(['approval','packaging','review']);
+ return Math.round(milestones.reduce((sum,m)=>sum+(!finalGates.has(m.id)||milestoneComplete(m)?weights[m.id]:0),0)*1000)/1000;
+}
 function renderReadiness(p,milestones,percent,weights){
  const idle=!p.next||isEmptyCycle(p.next),published=idle&&Boolean(p.released);
  const wrap=el('div','readinessHero'),tag=el('div','readinessKicker','OVERALL RELEASE READINESS');
@@ -133,6 +141,13 @@ function renderReadiness(p,milestones,percent,weights){
  percentage.append(number,el('span','subtle',published?'Official release published':idle?'No active development cycle':percent===null?'Awaiting approved milestone weights':'Development progress weighted by importance'));
  const state=el('span','readinessState',published?'Released':idle?'Not started':states[p.next.status]||'In development');state.dataset.state=published?'released':idle?'planned':p.next.status||'development';
  top.append(percentage,state);wrap.append(tag,top);
+ const coverage=developmentCoverage(p,milestones,weights);
+ if(coverage!==null){
+  const closed=el('div','readinessStat');
+  closed.append(el('span','statLabel','Development and automated milestone coverage'),el('strong','statValue',percentLabel(coverage)),el('p','subtle','Owner-confirmed implementation complete; outstanding acceptance checks are shown below.'));
+  wrap.append(closed);
+  state.textContent=t('Development closed · finalization');
+ }
  const last=[...milestones].reverse().find(x=>x.status==='complete'),active=milestones.find(x=>x.status==='testing'||x.status==='development')||milestones.find(x=>x.status!=='complete');
  const stats=el('div','readinessStats'),latest=el('div','readinessStat latestMilestone'),from=el('div','readinessStat'),to=el('div','readinessStat');
  latest.append(el('span','statLabel','LATEST VERIFIED MILESTONE'),el('strong','statValue',published?'Official publication':last?.title||'Not started'));

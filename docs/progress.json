@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T13:10:24.382Z",
+  "updatedAt": "2026-12-09T13:20:37.114Z",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -416,8 +416,8 @@
           {
             "id": "performance",
             "title": "Performance optimization",
-            "detail": "Implementation and matched performance measurements are complete for tested workloads; regression review and native font acceptance remain open.",
-            "status": "development",
+            "detail": "Implementation and matched benchmarks complete; installed font acceptance remains to be documented.",
+            "status": "testing",
             "checks": [
               {
                 "id": "preview",
@@ -464,8 +464,8 @@
               {
                 "id": "benchmark-review",
                 "title": "Benchmark result acceptance",
-                "detail": "Review measured timings and regressions against the previous stable release.",
-                "status": "testing",
+                "detail": "Measured regressions reviewed and accepted by the owner for this version; improvements deferred to the native rewrite.",
+                "status": "complete",
                 "verificationWeight": 0.4
               },
               {
@@ -478,8 +478,8 @@
               {
                 "id": "remaining",
                 "title": "Remaining approved performance work",
-                "detail": "Review and implement remaining performance optimizations.",
-                "status": "testing",
+                "detail": "Owner closed the implementation scope for this version; no further optimization cycle requested.",
+                "status": "complete",
                 "creditWeight": 0.4
               }
             ]
@@ -487,7 +487,7 @@
           {
             "id": "ux",
             "title": "User experience",
-            "detail": "Navigation, progress, accessibility and existing workflow polish.",
+            "detail": "Implementation and automated UI regression complete; final installed-app acceptance remains to be documented.",
             "status": "testing",
             "checks": [
               {
@@ -551,8 +551,8 @@
           {
             "id": "features",
             "title": "Feature improvements",
-            "detail": "Existing tool refinements and minor new editing tools.",
-            "status": "development",
+            "detail": "Feature implementation and automated regression complete; native acceptance and website reporting remain separate.",
+            "status": "testing",
             "checks": [
               {
                 "id": "format-source",
@@ -665,8 +665,8 @@
           {
             "id": "browser",
             "title": "Browser verification",
-            "detail": "Awaiting automated verification of the current source revision.",
-            "status": "development"
+            "detail": "Automated regression completed across the applicable full browser suite and the later drag-and-drop regression.",
+            "status": "complete"
           },
           {
             "id": "windows",
@@ -701,7 +701,7 @@
             },
             {
               "title": "In-app and website reporting",
-              "detail": "Reporting for bugs, feedback and feature requests is implemented in the private preview; staging intake tests passed. Final production integration, website form and native acceptance remain under verification; diagnostics are user-reviewed.",
+              "detail": "Desktop report submission verified; website reporting remains a separately controlled publication step.",
               "status": "testing",
               "milestone": "features",
               "weight": 6,
@@ -735,7 +735,7 @@
             },
             {
               "title": "MD Launcher installation prerequisite",
-              "detail": "Setup detects MD Launcher and offers automatic installation when missing. Clean Windows acceptance failed; diagnostic logging added and retesting required.",
+              "detail": "Clean Windows installation installs MD Launcher if missing and preserves an existing installation.",
               "status": "complete",
               "milestone": "soft-update",
               "weight": 2,
@@ -748,7 +748,7 @@
             {
               "title": "Preview allocation and image resource cleanup",
               "detail": "Write ImageData directly to the preview; release temporary decode canvas backing after readback.",
-              "status": "testing",
+              "status": "complete",
               "milestone": "performance",
               "weight": 7,
               "verification": [
@@ -760,7 +760,7 @@
             {
               "title": "Workspace rendering",
               "detail": "Avoid redundant editor compositing during unrelated state refreshes and translate changed UI subtrees rather than repeatedly scanning the workspace.",
-              "status": "testing",
+              "status": "complete",
               "milestone": "performance",
               "weight": 8,
               "verification": [
@@ -809,13 +809,6 @@
         },
         "blockers": [
           {
-            "id": "implementation",
-            "title": "Remaining roadmap work",
-            "detail": "Complete performance, usability, feature and soft update work before release.",
-            "status": "development",
-            "impact": "Required for release readiness"
-          },
-          {
             "id": "acceptance",
             "title": "Final acceptance",
             "detail": "Native preview, owner approval and signed packaging remain pending.",
@@ -825,8 +818,8 @@
           {
             "id": "mandatory-verification",
             "title": "Full feature and performance verification",
-            "detail": "All existing and changed features, matched benchmarks against the previous stable release, and installed Windows acceptance must be documented before official release.",
-            "status": "planned",
+            "detail": "Automated regression and native benchmark passed; comprehensive reviewed release evidence remains required.",
+            "status": "testing",
             "impact": "Mandatory release gate"
           }
         ],
@@ -848,7 +841,8 @@
           "Readiness uses approved milestone weights: finished implementation awaiting acceptance earns half of its feature weight; fully verified work earns its full weight. Independent release gates and final stage acceptance are binary.",
           "A changed source revision or skipped, failed or missing verification cannot retain full verification credit; reviewed finished implementation may retain half until acceptance.",
           "Every recorded check has its own share of the existing stage budget. Linked verification uses separate test-work points, never a second copy of the feature weight. Scope breakdown is included in its binary gate."
-        ]
+        ],
+        "developmentClosed": true
       },
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
       "changelog": "https://github.com/MedoDabess/Ghost-Signature-Releases/blob/main/CHANGELOG.md",

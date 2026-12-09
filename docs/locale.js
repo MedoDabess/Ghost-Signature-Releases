@@ -1,5 +1,18 @@
 'use strict';
 const ARABIC = {
+  "Verified release readiness": "جاهزية الإصدار الموثقة",
+  "Owner-confirmed implementation complete; outstanding acceptance checks are shown below.": "أكد المالك اكتمال التنفيذ؛ تظهر اختبارات القبول المتبقية أدناه.",
+  "Development and automated milestone coverage": "تغطية التطوير والمراحل الآلية",
+  "Development closed · finalization": "اكتمل التطوير · الإنهاء النهائي",
+  "Automated regression and native benchmark passed; comprehensive reviewed release evidence remains required.": "نجحت الاختبارات الآلية وقياس الأداء الأصلي؛ لا تزال أدلة الإصدار الشاملة المراجعة مطلوبة.",
+  "Desktop report submission verified; website reporting remains a separately controlled publication step.": "تم التحقق من إرسال تقارير التطبيق؛ يبقى الإبلاغ عبر الموقع خطوة نشر مستقلة.",
+  "Clean Windows installation installs MD Launcher if missing and preserves an existing installation.": "يثبت التثبيت النظيف على ويندوز MD Launcher عند غيابه ويحافظ على التثبيت الموجود.",
+  "Implementation and automated UI regression complete; final installed-app acceptance remains to be documented.": "اكتمل التنفيذ واختبارات الواجهة الآلية؛ يبقى توثيق القبول النهائي للتطبيق المثبت.",
+  "Feature implementation and automated regression complete; native acceptance and website reporting remain separate.": "اكتمل تنفيذ الميزات والاختبارات الآلية؛ قبول التطبيق المثبت والإبلاغ عبر الموقع منفصلان.",
+  "Implementation and matched benchmarks complete; installed font acceptance remains to be documented.": "اكتمل التنفيذ وقياسات الأداء المقارنة؛ يبقى توثيق قبول الخطوط في التطبيق المثبت.",
+  "Owner closed the implementation scope for this version; no further optimization cycle requested.": "أغلق المالك نطاق تنفيذ هذا الإصدار ولم يطلب دورة تحسين إضافية.",
+  "Measured regressions reviewed and accepted by the owner for this version; improvements deferred to the native rewrite.": "راجع المالك تراجعات الأداء المقاسة وقبلها لهذا الإصدار، وتأجل تحسينها إلى إعادة الكتابة الأصلية.",
+  "Automated regression completed across the applicable full browser suite and the later drag-and-drop regression.": "اكتملت اختبارات المتصفح الآلية ذات الصلة واختبار السحب والإفلات اللاحق.",
   "Implementation and matched performance measurements are complete for tested workloads; regression review and native font acceptance remain open.": "اكتمل التنفيذ وقياسات الأداء المقارنة للأعمال المختبرة؛ وتبقى مراجعة التراجعات وقبول الخطوط على ويندوز.",
   "Reviewed browser performance evidence remains applicable to unchanged algorithms; final installed benchmark is tracked separately.": "أدلة أداء المتصفح المراجعة تنطبق على الخوارزميات التي لم تتغير؛ ويُتابع اختبار أداء التطبيق المثبت النهائي بشكل مستقل.",
   "Brand artwork, dialog dismissal and zoom controls passed in Chromium.": "نجحت اختبارات الشعار وإغلاق النوافذ وعناصر التكبير في Chromium.",

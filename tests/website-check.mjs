@@ -74,3 +74,13 @@ const launchComparison=comparisons.products.find(x=>x.id==='md-launcher');assert
 const launcherPerf=JSON.parse(fs.readFileSync('docs/launcher-performance.json','utf8'));assert.equal(launcherPerf.schemaVersion,1);assert.equal(comparisons.products.find(x=>x.id==='md-launcher').metricDefinitions.length,9);assert(script.includes('loadLauncherPerformance'));console.log('PASS Launcher baseline schema and pending/verified performance rendering');
 
 assert(script.includes('launcherPerfMeasured'));assert(!script.includes('launcherActiveReadiness'));assert(!script.includes('#e6a817'));const sharedBrandCss=fs.readFileSync('docs/style.css','utf8');assert(sharedBrandCss.includes('progress.launcherPerfMeasured::-webkit-progress-value{background:var(--readiness-gradient)'));assert(sharedBrandCss.includes('progress.launcherPerfMeasured::-moz-progress-bar{background:var(--readiness-gradient)'));assert(script.includes('shorter bars mean faster'));console.log('PASS compact Launcher timing bars and active readiness styling');
+
+// Development closure cannot erase pending release acceptance or manufacture evidence.
+const coverageSource=script.slice(script.indexOf('function developmentCoverage('),script.indexOf('function renderReadiness('));
+const coverage=new Function(calcSource+coverageSource+';return developmentCoverage;')();
+const closedFixture=fixture.map(x=>({...x,status:['scope','browser','windows'].includes(x.id)?'complete':'testing'}));
+assert.equal(coverage({next:{developmentClosed:true}},closedFixture,w),93);
+assert.equal(coverage({next:{developmentClosed:false}},closedFixture,w),null);
+assert.equal(coverage({next:{developmentClosed:true}},closedFixture.map(x=>x.id==='browser'?{...x,status:'testing'}:x),w),null);
+assert.equal(calculate(closedFixture,w),25);
+console.log('PASS development closure indicator remains separate from verified acceptance');
