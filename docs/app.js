@@ -420,6 +420,7 @@ async function refreshLiveProgress(){
    const previousGhost=previousProducts.find(p=>p.id==='ghost-signature');
    for(const id of ['productList','progressList','resourceList'])$(id).replaceChildren();
    render(m);
+   renderLanguages();
    restoreProgressDetails(savedDetails);
    finishReloadNavigation();
    if(pickerFocused)$('progress-product')?.focus({preventScroll:true});
@@ -434,11 +435,12 @@ async function refreshLiveProgress(){
  }catch(_){
   $('liveStatus').textContent=t('Live check unavailable · showing last verified snapshot');
   if(!lastSnapshot){$('error').textContent=t('Progress information is temporarily unavailable. Use the official release page for downloads.');$('error').append(document.createElement('br'),link('Official release page','https://github.com/MedoDabess/Ghost-Signature-Releases/releases/latest'));$('count').textContent=t('Unavailable');}
- }finally{finishReloadNavigation();await refreshLanguages();refreshing=false;}
+ }finally{finishReloadNavigation();refreshing=false;}
 }
 refreshLiveProgress();
-setInterval(()=>{if(!document.hidden)refreshLiveProgress();},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLiveProgress();});
+refreshLanguages();
+setInterval(()=>{if(!document.hidden){refreshLiveProgress();refreshLanguages();}},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshLiveProgress();refreshLanguages();}});
 
 // Staging integration is retained for isolated acceptance testing, not public use.
 const REPORT_STAGING_PUBLIC_ENABLED = false;
