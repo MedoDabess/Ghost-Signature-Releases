@@ -589,3 +589,18 @@ footer{padding-block:20px 28px;line-height:1.6}
 @keyframes progressRefreshSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.progressRefresh[aria-busy=true] svg{animation:none}}
 @media(max-width:420px){.progressRefresh{width:44px;padding:8px}.progressRefresh span{display:none}#progressList .comparisonTitleSelect{font-size:clamp(14px,4.2vw,19px)}}
+
+/* Completion forecast: desktop center, narrow screens separate row. */
+#progressList .comparisonHead{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"product estimate refresh";align-items:center;gap:10px 16px}
+#progressList .comparisonProductTitle{grid-area:product;min-width:0;max-width:100%;margin:0;justify-self:start}
+#progressList .progressRefresh{grid-area:refresh;justify-self:end}
+#progressList .completionEstimate{grid-area:estimate;justify-self:center;min-width:0;max-width:100%;text-align:center;display:grid;gap:3px;line-height:1.2}
+.completionLabel{font-size:11px;color:var(--muted);font-weight:600}
+.completionDigits{display:flex;align-items:flex-end;justify-content:center;gap:4px;font-variant-numeric:tabular-nums}
+.completionUnit{display:grid;justify-items:center;gap:3px;min-width:33px}
+.completionUnitLabel{font-size:9px;color:var(--muted);font-weight:500;white-space:nowrap}
+.completionValue{font-size:clamp(19px,2.4vw,26px);font-weight:700;letter-spacing:-.035em;color:var(--accent)}
+.completionColon{font-size:20px;font-weight:600;color:var(--muted)}
+.completionState{color:var(--muted);font-size:12px;max-width:210px;overflow-wrap:anywhere}
+@media(max-width:760px){#progressList .comparisonHead{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"product refresh" "estimate estimate";gap:12px 8px}#progressList .completionEstimate{width:100%;padding:8px 0 12px;border-bottom:1px solid var(--line)}.completionUnit{min-width:35px}.completionValue{font-size:24px}}
+@media(max-width:350px){.completionDigits{gap:3px}.completionUnit{min-width:29px}.completionUnitLabel{font-size:8px}.completionValue{font-size:21px}}
