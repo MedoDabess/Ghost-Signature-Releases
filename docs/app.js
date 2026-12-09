@@ -202,7 +202,7 @@ function renderReadiness(p,milestones,percent,weights){
    g.append(svgEl('circle',{cx:endX,cy:barY,r:4,class:'roadmapAnchor'}));
    g.append(svgEl('circle',{cx:x,cy:y,r:23,class:'roadmapSelectionRing','aria-hidden':'true'}));
    g.append(svgEl('circle',{cx:x,cy:y,r:19,class:'roadmapCircle'}));
-   g.append(svgEl('text',{x,y:y+1,'text-anchor':'middle','dominant-baseline':'middle',class:'roadmapGlyph'},m.status==='complete'?'✓':m.status==='testing'?'○':m.status==='development'?'↻':String(i+1)));
+   g.append(svgEl('text',{x,y:y+1,'text-anchor':'middle','dominant-baseline':'middle',class:'roadmapGlyph'},String(i+1)));
    const nodeButton=el('button','roadmapTouchButton');nodeButton.type='button';nodeButton.dataset.milestone=m.id;nodeButton.setAttribute('aria-label',t(m.title+' — '+stageLabel(m)));nodeButton.setAttribute('aria-controls',selectedDetail.id);nodeButton.setAttribute('aria-pressed','false');nodeButton.title=t(m.title);nodeButton.append(el('span','roadmapButtonLabel',m.title));
    nodeButton.addEventListener('click',e=>activateRoadmap(i,e.detail>0));
    nodeButton.addEventListener('pointerenter',()=>g.classList.add('isHovered'));nodeButton.addEventListener('pointerleave',()=>g.classList.remove('isHovered'));

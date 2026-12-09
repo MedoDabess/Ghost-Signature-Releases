@@ -12,6 +12,7 @@ async function assertResponsiveWorkspace(page){
  // Every SVG milestone is directly operable and synchronized with the existing legend.
  const nodes=panel.locator('.roadmapTouchButton');
  assert.equal(await nodes.count(),await workspace.locator('.legendItem').count());
+ assert.deepEqual(await panel.locator('.roadmapGlyph').allTextContents(),Array.from({length:await nodes.count()},(_,i)=>String(i+1)));
  const before=await panel.locator('.percentValue').textContent();
  for(const node of await nodes.all()){
   const id=await node.getAttribute('data-milestone');
