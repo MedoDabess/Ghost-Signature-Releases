@@ -577,3 +577,15 @@ footer{padding-block:20px 28px;line-height:1.6}
 .languageAdvantage{border-top:1px solid var(--line);padding:8px 0}
 .languageAdvantage p{margin:3px 0;font-size:13px;line-height:1.5}
 @media(max-width:630px){.languageCompareColumns{grid-template-columns:minmax(0,1fr)}.languageDifferenceRow{gap:5px;font-size:11px}.languageComparison .languageStats{padding:11px}}
+
+/* Manual progress refresh: logical layout for RTL and LTR, no page navigation. */
+#progressList .comparisonHead{flex-wrap:nowrap}
+#progressList .comparisonProductTitle{flex:1;min-width:0}
+.progressRefresh{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.progressRefresh:hover:not(:disabled){color:var(--accent);border-color:var(--accent)}
+.progressRefresh:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.progressRefresh:disabled{opacity:.65;cursor:wait}
+.progressRefresh[aria-busy=true] svg{animation:progressRefreshSpin .9s linear infinite}
+@keyframes progressRefreshSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.progressRefresh[aria-busy=true] svg{animation:none}}
+@media(max-width:420px){.progressRefresh{width:44px;padding:8px}.progressRefresh span{display:none}#progressList .comparisonTitleSelect{font-size:clamp(14px,4.2vw,19px)}}

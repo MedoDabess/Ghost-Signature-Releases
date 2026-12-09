@@ -247,6 +247,11 @@ function progressPicker(products){
  for(const p of products){const option=el('option','',p.name);option.value=p.id;selector.append(option);}
  selector.value=progressProduct;
  const arrow=el('span','comparisonTitleArrow');arrow.setAttribute('aria-hidden','true');picker.append(selector,arrow);heading.append(picker);head.append(heading);
+ const refresh=el('button','progressRefresh');refresh.type='button';refresh.id='progress-refresh';refresh.setAttribute('aria-label',t('Refresh live data'));refresh.title=t('Refresh live data');refresh.disabled=Boolean(refreshBatch);refresh.setAttribute('aria-busy',String(Boolean(refreshBatch)));
+ refresh.append(svgEl('svg',{viewBox:'0 0 24 24',width:18,height:18,fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}),el('span','','Refresh'));
+ refresh.firstChild.append(svgEl('path',{d:'M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.8-3L20 9M4 15l2.6 3A7 7 0 0 0 18.4 15'}));
+ const status=el('span','srProgress');status.id='progress-refresh-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');head.append(refresh,status);
+ refresh.addEventListener('click',()=>refreshDashboard(true));
  const body=el('div','');body.id='progressProductBody';card.append(head,body);$('progressList').append(card);
  selector.onchange=()=>{progressProduct=selector.value;for(const panel of body.children)panel.hidden=panel.dataset.productId!==progressProduct;};
 }
@@ -515,6 +520,7 @@ function languageEntries(product,v){
  return total?{scope:record.scope,entries,total}:null;
 }
 function renderLanguageSection(section){
+ const expanded=section.querySelector('.languageAdvantages')?.open||false;
  const versions=section.dataset.versions.split(','),product=section.dataset.productId,sets=versions.map(v=>languageEntries(product,v));
  section.replaceChildren(el('h4','','Languages Used'),el('p','subtle','Source composition by version · measured by GitHub Linguist using code bytes, not runtime performance.'));
  const cols=el('div','languageCompareColumns');cols.dataset.count=String(versions.length);
@@ -541,7 +547,7 @@ function renderLanguageSection(section){
   for(const name of names){const a=(before.get(name)||0)/sets[0].total*100,b=(after.get(name)||0)/sets[1].total*100,d=b-a;const row=el('div','languageDifferenceRow');row.append(el('strong','',name),el('span','subtle',a.toFixed(1)+'% → '+b.toFixed(1)+'%'),el('span','languageDelta',(d>0?'+':'')+d.toFixed(1)+' pp'));differences.append(row);}
   changes.append(differences);section.append(changes);
  }
- const disclosure=el('details','languageAdvantages'),summary=el('summary','featureDisclosureSummary');summary.append(el('strong','','Language strengths & trade-offs'),el('span','featureDisclosureToggle'));disclosure.append(summary);
+ const disclosure=el('details','languageAdvantages');disclosure.open=expanded;const summary=el('summary','featureDisclosureSummary');summary.append(el('strong','','Language strengths & trade-offs'),el('span','featureDisclosureToggle'));disclosure.append(summary);
  for(const name of names){const row=el('div','languageAdvantage');row.append(el('strong','',name),el('p','subtle',languageAdvantages[name]||'See the language documentation for its intended use and trade-offs.'));disclosure.append(row);}
  disclosure.append(el('p','compareEvidence','No universal best language: native processing, interface design and automation have different requirements. Use the measured performance comparison to judge the actual versions.'));section.append(disclosure);
 }
@@ -579,15 +585,27 @@ async function refreshLanguages(){
   if(!response.ok)throw Error('Unavailable');
   const data=await response.json();
   if(data.schemaVersion!==1||!data.products||typeof data.products!=='object')throw Error('Invalid language data');
-  languageSnapshot=data;
- }catch(_){/* Retain the previous successfully retrieved GitHub statistics. */}
- renderLanguages();
+  const changed=JSON.stringify(languageSnapshot)!==JSON.stringify(data);languageSnapshot=data;
+  if(changed)renderLanguages();return true;
+ }catch(_){/* Retain the previous successfully retrieved GitHub statistics. */return false;}
 }
-let lastSnapshot=null,refreshing=false;
+let lastSnapshot=null,refreshing=false,refreshBatch=null;
+function refreshDashboard(manual=false){
+ if(refreshBatch)return refreshBatch;
+ const focused=manual&&document.activeElement?.id==='progress-refresh';
+ const button=$('progress-refresh');if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
+ if(manual&&$('progress-refresh-status'))$('progress-refresh-status').textContent=t('Refreshing live data…');
+ refreshBatch=Promise.all([refreshLiveProgress(),refreshLanguages()]).then(([progressOK,languagesOK])=>{
+  if(manual&&$('progress-refresh-status'))$('progress-refresh-status').textContent=t(progressOK&&languagesOK?'Live data refreshed.':'Refresh incomplete · showing last verified data');
+  if(manual&&!languagesOK&&progressOK)$('liveStatus').textContent+=' · '+t('Language refresh unavailable');
+  return progressOK&&languagesOK;
+ }).finally(()=>{refreshBatch=null;const b=$('progress-refresh');if(b){b.disabled=false;b.setAttribute('aria-busy','false');if(focused&&document.activeElement===document.body)b.focus({preventScroll:true});}});
+ return refreshBatch;
+}
 async function refreshLiveProgress(){
  if(refreshing)return;refreshing=true;
  try{
-  const r=await fetch('progress.json',{cache:'no-store'});if(!r.ok)throw Error('Progress data unavailable');
+  const r=await fetch('progress.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Progress data unavailable');
   const m=await refreshOfficialRelease(await r.json());const snapshot=JSON.stringify({...m,cloudCheckedAt:undefined}),previous=lastSnapshot;
   if(snapshot!==lastSnapshot){
    const pickerFocused=document.activeElement?.id==='progress-product';
@@ -609,16 +627,16 @@ async function refreshLiveProgress(){
   const cloudTime=Date.parse(m.cloudCheckedAt||''),cloudFresh=Number.isFinite(cloudTime)&&Date.now()-cloudTime<=10*60*1000;
   const cloudLabel=Number.isFinite(cloudTime)?t('Cloud verified '+new Date(cloudTime).toLocaleString(isArabic?'ar':'en')):t('Last cloud verification unavailable');
   $('liveStatus').textContent=t('Live · last checked '+new Date().toLocaleTimeString(isArabic?'ar':'en',{hour:'2-digit',minute:'2-digit',second:'2-digit'}))+' · '+cloudLabel+' · '+t('Data changed '+new Date(m.updatedAt).toLocaleString(isArabic?'ar':'en'))+(cloudFresh?'':' · '+t('Cloud verification delayed'));
-  $('error').textContent='';
+  $('error').textContent='';return true;
  }catch(_){
   $('liveStatus').textContent=t('Live check unavailable · showing last verified snapshot');
   if(!lastSnapshot){$('error').textContent=t('Progress information is temporarily unavailable. Use the official release page for downloads.');$('error').append(document.createElement('br'),link('Official release page','https://github.com/MedoDabess/Ghost-Signature-Releases/releases/latest'));$('count').textContent=t('Unavailable');}
+  return false;
  }finally{finishReloadNavigation();refreshing=false;}
 }
-refreshLiveProgress();
-refreshLanguages();
-setInterval(()=>{if(!document.hidden){refreshLiveProgress();refreshLanguages();}},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshLiveProgress();refreshLanguages();}});
+refreshDashboard();
+setInterval(()=>{if(!document.hidden)refreshDashboard();},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDashboard();});
 
 // Staging integration is retained for isolated acceptance testing, not public use.
 const REPORT_STAGING_PUBLIC_ENABLED = false;

@@ -1,5 +1,11 @@
 'use strict';
 const ARABIC = {
+  "Language refresh unavailable": "تعذر تحديث بيانات اللغات",
+  "Refresh incomplete · showing last verified data": "التحديث غير مكتمل · عرض آخر بيانات موثقة",
+  "Live data refreshed.": "تم تحديث البيانات المباشرة.",
+  "Refreshing live data…": "جارٍ تحديث البيانات المباشرة…",
+  "Refresh live data": "تحديث البيانات المباشرة",
+  "Refresh": "تحديث",
   "Automated and owner-confirmed manual checks complete; formal release evidence review remains required.": "اكتملت الاختبارات الآلية والفحوص اليدوية التي أكدها المالك؛ تبقى المراجعة الرسمية لأدلة الإصدار.",
   "Formal owner acceptance and signed release readiness remain.": "يتبقى الاعتماد الرسمي للمالك وجاهزية الإصدار الموقّع.",
   "Desktop reporting verified; website reporting verification confirmed by the owner. Public activation is separate.": "تم التحقق من تقارير التطبيق، وأكد المالك التحقق من تقارير الموقع. التفعيل العام خطوة منفصلة.",
