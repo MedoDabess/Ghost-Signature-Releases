@@ -41,6 +41,18 @@
           "Rust": 31733
         },
         "scope": "signed-preparation"
+      },
+      "1.5.3": {
+        "languages": {
+          "Batchfile": 385,
+          "HTML": 49052,
+          "JavaScript": 134832,
+          "NSIS": 4208,
+          "PowerShell": 10676,
+          "Python": 7137,
+          "Rust": 33945
+        },
+        "scope": "signed-preparation"
       }
     },
     "md-launcher": {
