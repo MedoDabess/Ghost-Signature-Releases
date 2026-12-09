@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T07:15:32+00:00",
+  "updatedAt": "2026-12-09T07:18:10+00:00",
   "methodology": {
     "label": "Release readiness",
-    "description": "Development progress uses version-specific weights based on importance and complexity. Finished implementation under testing earns half its weight; fully verified features and independent tasks earn full weight. Not started and in-development work earn zero. Final acceptance and independent release gates require completion.",
+    "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
     "weights": {
       "scope": 2,
       "performance": 25,
