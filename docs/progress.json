@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T06:48:56+00:00",
+  "updatedAt": "2026-12-09T07:15:29+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific weights based on importance and complexity. Finished implementation under testing earns half its weight; fully verified features and independent tasks earn full weight. Not started and in-development work earn zero. Final acceptance and independent release gates require completion.",
@@ -44,13 +44,15 @@
                 "id": "kickoff",
                 "title": "Development kickoff",
                 "detail": "Owner authorized the 1.1.0 development cycle.",
-                "status": "complete"
+                "status": "complete",
+                "gateWeight": 1
               },
               {
                 "id": "feature-scope",
                 "title": "Approved feature scope",
                 "detail": "All proposed features approved; exact test criteria will be recorded during development.",
-                "status": "complete"
+                "status": "complete",
+                "gateWeight": 1
               }
             ]
           },
@@ -64,19 +66,22 @@
                 "id": "interface-v110",
                 "title": "Version-specific interface improvements",
                 "detail": "Implement the approved changes for this version.",
-                "status": "planned"
+                "status": "planned",
+                "creditWeight": 0.5
               },
               {
                 "id": "runtime",
                 "title": "Windows startup smoke test",
                 "detail": "Verify the v1.1.0 executable starts.",
-                "status": "planned"
+                "status": "planned",
+                "creditWeight": 0.5
               },
               {
                 "id": "accept-notification-center",
                 "title": "Notification Center acceptance",
                 "detail": "Verify the full approved workflow on the version-specific candidate: Anchored bell dropdown; dismiss outside; unread counter, persistent history and deduplicated launcher/app update notifications.",
-                "status": "planned"
+                "status": "planned",
+                "verificationWeight": 0.5
               }
             ]
           },
@@ -90,31 +95,36 @@
                 "id": "accept-repair-program",
                 "title": "Repair Program acceptance",
                 "detail": "Verify the full approved workflow on the version-specific candidate: Repair installed applications using verified installers.",
-                "status": "planned"
+                "status": "planned",
+                "verificationWeight": 0.4
               },
               {
                 "id": "accept-offline-mode",
                 "title": "Offline Mode acceptance",
                 "detail": "Verify the full approved workflow on the version-specific candidate: Launch installed offline-capable software without network access.",
-                "status": "planned"
+                "status": "planned",
+                "verificationWeight": 0.3
               },
               {
                 "id": "accept-system-tray-support",
                 "title": "System Tray Support acceptance",
                 "detail": "Verify the full approved workflow on the version-specific candidate: Optional background tray operation; full quit stops checks.",
-                "status": "planned"
+                "status": "planned",
+                "verificationWeight": 0.3
               },
               {
                 "id": "accept-activity-history",
                 "title": "Activity History acceptance",
                 "detail": "Verify the full approved workflow on the version-specific candidate: Record install, update, uninstall and error events.",
-                "status": "planned"
+                "status": "planned",
+                "verificationWeight": 0.3
               },
               {
                 "id": "accept-quick-launch",
                 "title": "Quick Launch acceptance",
                 "detail": "Verify the full approved workflow on the version-specific candidate: Launch most recently used installed app.",
-                "status": "planned"
+                "status": "planned",
+                "verificationWeight": 0.2
               }
             ]
           },
@@ -128,19 +138,22 @@
                 "id": "accept-automatic-update-notifications",
                 "title": "Automatic Update Notifications acceptance",
                 "detail": "Verify the full approved workflow on the version-specific candidate: Notify users about available launcher and app updates; runtime verification required.",
-                "status": "planned"
+                "status": "planned",
+                "verificationWeight": 0.2
               },
               {
                 "id": "accept-smart-download-manager",
                 "title": "Smart Download Manager acceptance",
                 "detail": "Verify the full approved workflow on the version-specific candidate: Actual bytes, speed, remaining time and progress.",
-                "status": "planned"
+                "status": "planned",
+                "verificationWeight": 0.6
               },
               {
                 "id": "accept-smart-update-system",
                 "title": "Smart Update System acceptance",
                 "detail": "Verify the full approved workflow on the version-specific candidate: Background update discovery and configurable automatic installation.",
-                "status": "planned"
+                "status": "planned",
+                "verificationWeight": 0.7
               }
             ]
           },
@@ -154,37 +167,43 @@
                 "id": "benchmark-foundation",
                 "title": "Performance benchmark foundation",
                 "detail": "Published 1.0.2 UI baseline completed with ten measured trials per operation; this is setup for future comparison, not 1.1.0 performance verification.",
-                "status": "complete"
+                "status": "complete",
+                "creditWeight": 0.2
               },
               {
                 "id": "candidate-performance",
                 "title": "Candidate performance comparison",
                 "detail": "Run the matched benchmark against the actual 1.1.0 candidate.",
-                "status": "planned"
+                "status": "planned",
+                "creditWeight": 0.3
               },
               {
                 "id": "native-performance",
                 "title": "Native Windows performance and security",
                 "detail": "Measure native startup and memory; review failure handling and security for 1.1.0.",
-                "status": "planned"
+                "status": "planned",
+                "creditWeight": 0.4
               },
               {
                 "id": "accept-performance-optimization",
                 "title": "Performance Optimization acceptance",
                 "detail": "Verify the full approved workflow on the version-specific candidate: Optimize startup, CPU, RAM, rendering, caching, API calls, download, install and uninstall responsiveness.",
-                "status": "planned"
+                "status": "planned",
+                "verificationWeight": 0.4
               },
               {
                 "id": "accept-smart-file-verification",
                 "title": "Smart File Verification acceptance",
                 "detail": "Verify the full approved workflow on the version-specific candidate: Validate download integrity before execution.",
-                "status": "planned"
+                "status": "planned",
+                "verificationWeight": 0.2
               },
               {
                 "id": "accept-performance-assessment",
                 "title": "Performance Assessment acceptance",
                 "detail": "Verify the full approved workflow on the version-specific candidate: Compare reproducible measurements against version 1.0.2.",
-                "status": "planned"
+                "status": "planned",
+                "verificationWeight": 0.2
               }
             ]
           },
@@ -354,7 +373,8 @@
         "notes": [
           "Readiness starts from zero for the new cycle. Prior-version implementation and CI success do not count as v1.1.0 evidence.",
           "Kickoff and established benchmark infrastructure are credited as planning and test foundation only. No previous-version feature or build success is counted as 1.1.0 implementation.",
-          "Current milestone weights retained; no new feature or performance gain is credited without evidence."
+          "Current milestone weights retained; no new feature or performance gain is credited without evidence.",
+          "Every recorded check has its own share of the existing stage budget. Linked verification uses separate test-work points, never a second copy of the feature weight. Scope breakdown is included in its binary gate."
         ]
       },
       "history": [],
