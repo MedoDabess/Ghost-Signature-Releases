@@ -252,6 +252,59 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
    await visibleProgress(q).locator('.changes').screenshot({path:'progress-notes-webkit-'+viewport.width+'-dark.png'});
    await q.locator('#theme').click();await assertReadableNotes(q);
    await visibleProgress(q).locator('.changes').screenshot({path:'progress-notes-webkit-'+viewport.width+'-light.png'});await closeAllNotes(q);await selectProgress(q,'ghost-signature');await assertCollapsedNotes(q);await openAllNotes(q);await assertReadableNotes(q);await closeAllNotes(q);
+   // Real published language snapshots, actual touch events and mobile comparison layout.
+   const actualLanguages=JSON.parse(fs.readFileSync('docs/languages.json','utf8'));
+   await q.evaluate(()=>refreshLanguages());
+   await q.locator('#compare-product').waitFor();
+   async function verifyLanguageCard(card,raw){
+    await card.locator('.languageStatsBar').waitFor();
+    const total=Object.values(raw).reduce((a,b)=>a+b,0);
+    const shown=await card.locator('.languageStatsItem').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.querySelector('.languageStatsName').textContent,row.querySelector('.subtle').textContent])));
+    assert.deepEqual(shown,Object.fromEntries(Object.entries(raw).map(([n,b])=>[n,(b/total*100).toFixed(1)+'%'])));
+    assert(await card.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Language card must fit on mobile WebKit');
+   }
+   for(const id of ['md-launcher','ghost-signature']){
+    await selectProgress(q,id);
+    const panel=visibleProgress(q),nodes=panel.locator('.roadmapTouchButton');
+    for(const node of await nodes.all()){
+     const size=await node.boundingBox();
+     assert(size.width>=44&&size.height>=44,'Milestone touch target should be at least 44 CSS pixels');
+     await node.tap();
+     assert.equal(await node.getAttribute('aria-pressed'),'true');
+     assert.equal(await panel.locator('.roadmapNode.isSelected').getAttribute('data-milestone'),await node.getAttribute('data-milestone'));
+     assert.equal(await panel.locator('.roadmapCurrentTitle').textContent(),await panel.locator('.milestoneDetailHeading strong').textContent());
+    }
+    const liveCard=panel.locator('.languageStats');
+    const source=actualLanguages.sources?.[id],active=await panel.getAttribute('data-version');
+    if(source?.version===active&&source.scope==='development-branch')await verifyLanguageCard(liveCard,actualLanguages.products[id]);
+    await q.locator('#compare-product').selectOption(id);
+    const comparison=q.locator('.languageComparison');
+    await comparison.waitFor();
+    async function verifySelectedHistorical(){
+     for(const card of await comparison.locator('.languageStats').all()){
+      const v=await card.getAttribute('data-version'),raw=actualLanguages.archive?.[id]?.[v]?.languages;
+      if(raw)await verifyLanguageCard(card,raw);
+      else assert.match(await card.textContent(),/Verified historical language statistics are not available yet/);
+     }
+     assert(await comparison.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Historical comparison must fit on mobile WebKit');
+     assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No whole-page horizontal overflow');
+    }
+    await verifySelectedHistorical();
+    if(id==='ghost-signature'){
+     const a=q.locator('#compare-version-a'),b=q.locator('#compare-version-b');
+     const choices=await a.locator('option').evaluateAll(es=>es.map(e=>e.value));
+     for(const v of choices){if(v===await b.inputValue())continue;await a.selectOption(v);await verifySelectedHistorical();}
+    }
+    const details=comparison.locator('.languageAdvantages');
+    if(await details.count()){
+     await details.locator('summary').tap();assert(await details.evaluate(e=>e.open));
+     assert(await details.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Expanded language strengths must fit');
+     await details.locator('summary').tap();
+    }
+    await q.locator('#theme').tap();await verifySelectedHistorical();
+    await q.locator('#theme').tap();await verifySelectedHistorical();
+   }
+   console.log('PASS WebKit real language snapshots and milestone touch at '+viewport.width+'px');
    await q.close();
   }
  }finally{await safari.close();}
