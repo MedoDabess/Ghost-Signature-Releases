@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T06:10:00Z",
+  "updatedAt": "2026-12-09T06:19:29+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses version-specific milestone and feature weights based on importance and complexity. Only fully verified features earn their assigned percentage points. Remaining milestone credit requires final acceptance; independent release gates require completion.",
@@ -291,13 +291,13 @@
               {
                 "id": "preview",
                 "title": "Preview allocation and pixel fidelity",
-                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "detail": "Verify exact preview pixels and released preview buffers in Chromium.",
                 "status": "complete"
               },
               {
                 "id": "render",
                 "title": "Redundant rendering and translation",
-                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "detail": "Verify redundant canvas draws are eliminated and dynamic translations still work.",
                 "status": "complete"
               },
               {
@@ -315,14 +315,14 @@
               {
                 "id": "signature-opt",
                 "title": "Signature processing optimization",
-                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "detail": "Verify session reuse, responsive bit processing and signature/pixel parity.",
                 "status": "complete"
               },
               {
                 "id": "benchmark-browser",
                 "title": "Matched browser benchmark",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing"
+                "detail": "Run the matched baseline and candidate benchmark with parity checks; not native Windows performance.",
+                "status": "complete"
               },
               {
                 "id": "benchmark-review",
@@ -353,25 +353,25 @@
               {
                 "id": "navigation",
                 "title": "Navigation and editor workflow",
-                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "detail": "Verify home, creative tools and editor navigation in Chromium.",
                 "status": "complete"
               },
               {
                 "id": "keyboard",
                 "title": "Keyboard and focus controls",
-                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "detail": "Verify editor shortcuts, splitter keyboard control and focus exit in Chromium.",
                 "status": "complete"
               },
               {
                 "id": "feedback",
                 "title": "Feedback and error handling",
-                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "detail": "Verify visible cancellation, failed save and dirty-work feedback.",
                 "status": "complete"
               },
               {
                 "id": "zoom",
                 "title": "Preview zoom and fit",
-                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "detail": "Verify actual-size, fit and synchronized preview controls.",
                 "status": "complete"
               },
               {
@@ -384,6 +384,18 @@
                 "id": "native-ux",
                 "title": "Native user experience acceptance",
                 "detail": "Verify real Windows dialogs, navigation and workflow behavior.",
+                "status": "testing"
+              },
+              {
+                "id": "branding",
+                "title": "Approved branding verification",
+                "detail": "Verify app artwork loads and matches the approved design.",
+                "status": "testing"
+              },
+              {
+                "id": "dialogs",
+                "title": "Outside-click dialog dismissal",
+                "detail": "Verify each supported dialog closes on outside clicks without disrupting work.",
                 "status": "testing"
               }
             ]
@@ -403,7 +415,7 @@
               {
                 "id": "format-test",
                 "title": "Format Changer browser verification",
-                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "detail": "Verify three output formats, dimensions and transparency on a synthetic fixture.",
                 "status": "complete"
               },
               {
@@ -415,13 +427,13 @@
               {
                 "id": "compress-test",
                 "title": "Image Compressor browser verification",
-                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "detail": "Verify target size, unit selection, format preservation, output invalidation and invalid-image handling.",
                 "status": "complete"
               },
               {
                 "id": "creative-save",
                 "title": "Creative tools export and save handling",
-                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "detail": "Verify exported bytes and mock native save cancellation and failure.",
                 "status": "complete"
               },
               {
@@ -439,7 +451,7 @@
               {
                 "id": "signature-compat",
                 "title": "Signature regression verification",
-                "detail": "Core signature regression passed in the current Windows build and automated suite.",
+                "detail": "Core signature regression passed in the matching Windows build's npm test suite.",
                 "status": "complete"
               }
             ]
@@ -459,19 +471,19 @@
               {
                 "id": "notice",
                 "title": "Non-blocking update notice",
-                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "detail": "Verify a mocked updater announces without automatically installing.",
                 "status": "complete"
               },
               {
                 "id": "defer",
                 "title": "Defer and retry behavior",
-                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "detail": "Verify dismissal, later versions and retry behavior with mocked updater.",
                 "status": "complete"
               },
               {
                 "id": "safety",
                 "title": "Unsaved work and update confirmation",
-                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "detail": "Verify mocked update guards, confirmation and failure handling.",
                 "status": "complete"
               },
               {
@@ -479,19 +491,25 @@
                 "title": "Native signed update validation",
                 "detail": "Verify signature enforcement, real installer execution and update recovery on Windows.",
                 "status": "testing"
+              },
+              {
+                "id": "launcher-prerequisite",
+                "title": "MD Launcher installation prerequisite",
+                "detail": "Verify current installer blocks installation without Launcher and permits installation with Launcher.",
+                "status": "testing"
               }
             ]
           },
           {
             "id": "browser",
             "title": "Browser verification",
-            "detail": "Automated verification of the current source revision is running or queued.",
-            "status": "testing"
+            "detail": "Automated verification of the current source revision passed.",
+            "status": "complete"
           },
           {
             "id": "windows",
             "title": "Windows preview",
-            "detail": "Current product source built successfully on the Windows self-hosted runner; JavaScript and Rust tests, NSIS installer and artifact upload passed. Subsequent changes were CI and progress metadata only.",
+            "detail": "Windows build workflow and Windows job passed for the current source revision. Native installed application acceptance remains separate.",
             "status": "complete"
           },
           {
@@ -503,8 +521,8 @@
           {
             "id": "packaging",
             "title": "Signed release readiness",
-            "detail": "Awaiting automated verification of the current source revision.",
-            "status": "development"
+            "detail": "Private signed candidate preparation is tracked separately; official release evidence and draft packaging remain required.",
+            "status": "testing"
           }
         ],
         "changes": {
@@ -514,35 +532,54 @@
               "detail": "Load Windows font families when the text or layers tool is first used.",
               "status": "testing",
               "milestone": "performance",
-              "weight": 3
+              "weight": 3,
+              "verification": [
+                "fonts-native"
+              ]
             },
             {
               "title": "In-app and website reporting",
               "detail": "Planned reporting for bugs, feedback and feature requests, with user-reviewed diagnostics and no automatic upload of private images or passwords.",
               "status": "planned",
               "milestone": "features",
-              "weight": 6
+              "weight": 6,
+              "verification": [
+                "reporting"
+              ]
             },
             {
               "title": "Image Format Changer",
               "detail": "Convert images locally to JPG, PNG or WebP without changing pixel dimensions; preserve transparency where supported.",
               "status": "testing",
               "milestone": "features",
-              "weight": 4
+              "weight": 4,
+              "verification": [
+                "format-test",
+                "creative-save",
+                "creative-native"
+              ]
             },
             {
               "title": "Image Compressor",
               "detail": "Compress PNG, JPG or WebP locally to a requested maximum file size while retaining the original format; automatically reduce dimensions if necessary and show the result before saving.",
               "status": "testing",
               "milestone": "features",
-              "weight": 6
+              "weight": 6,
+              "verification": [
+                "compress-test",
+                "creative-save",
+                "creative-native"
+              ]
             },
             {
               "title": "MD Launcher installation prerequisite",
               "detail": "Windows setup requires MD Launcher to be installed first. Native verification is pending.",
               "status": "testing",
               "milestone": "soft-update",
-              "weight": 2
+              "weight": 2,
+              "verification": [
+                "launcher-prerequisite"
+              ]
             }
           ],
           "changed": [
@@ -551,21 +588,34 @@
               "detail": "Write ImageData directly to the preview; release temporary decode canvas backing after readback.",
               "status": "testing",
               "milestone": "performance",
-              "weight": 7
+              "weight": 7,
+              "verification": [
+                "preview",
+                "benchmark-review",
+                "benchmark-native"
+              ]
             },
             {
               "title": "Workspace rendering",
               "detail": "Avoid redundant editor compositing during unrelated state refreshes and translate changed UI subtrees rather than repeatedly scanning the workspace.",
               "status": "testing",
               "milestone": "performance",
-              "weight": 8
+              "weight": 8,
+              "verification": [
+                "render",
+                "benchmark-review",
+                "benchmark-native"
+              ]
             },
             {
               "title": "Updated product branding",
               "detail": "Use the approved Ghost Signature artwork in the app header.",
               "status": "testing",
               "milestone": "ux",
-              "weight": 2
+              "weight": 2,
+              "verification": [
+                "branding"
+              ]
             }
           ],
           "fixed": [
@@ -574,7 +624,11 @@
               "detail": "Close Settings, Report a problem and Batch Signatures by clicking outside; active batch processing continues safely.",
               "status": "testing",
               "milestone": "ux",
-              "weight": 4
+              "weight": 4,
+              "verification": [
+                "dialogs",
+                "native-ux"
+              ]
             }
           ],
           "removed": [],
@@ -584,7 +638,10 @@
               "detail": "Preserve encrypted signature formats and verification workflows; regression checks are required for each source revision.",
               "status": "complete",
               "milestone": "features",
-              "weight": 2
+              "weight": 2,
+              "verification": [
+                "signature-compat"
+              ]
             }
           ]
         },
@@ -626,8 +683,8 @@
           "Automated gates track the current source revision; passing a build is not proof that all roadmap features are implemented.",
           "Manual approvals and reviewed feature changes are recorded with the corresponding source change. Native runtime acceptance remains separate from build verification.",
           "From 1.5.3 onward, feature regression, matched performance measurements and native Windows acceptance are mandatory; packaging cannot substitute for evidence.",
-          "A changed source revision or a skipped, failed or missing verification cannot earn credit for a previously verified automated subcheck.",
-          "Feature importance weights are credited only after complete feature verification. A successful current-revision automated test is retained as a completed subcheck even while separate native or acceptance evidence is pending."
+          "Readiness uses the approved milestone weights. Individual implementation and test subchecks are credited only when reviewed source evidence or a successful matching verification step is present. Native acceptance remains independent.",
+          "A changed source revision or a skipped, failed or missing verification cannot earn credit for a previously verified automated subcheck."
         ]
       },
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
