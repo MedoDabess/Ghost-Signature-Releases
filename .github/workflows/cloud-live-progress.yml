@@ -30,59 +30,6 @@ jobs:
           else
             echo 'ready=true' >> "$GITHUB_OUTPUT"
           fi
-      - name: Synchronize GitHub language statistics
-        if: steps.credentials.outputs.ready == 'true'
-        env:
-          READ_TOKEN: ${{ secrets.MD_SYNC_READ_TOKEN }}
-          SITE_TOKEN: ${{ secrets.MD_SYNC_SITE_TOKEN }}
-        run: |
-          set +x
-          python3 - <<'PY'
-          import os, json, base64, time, re
-          from urllib.request import Request, urlopen
-          from urllib.error import HTTPError
-          from urllib.parse import quote
-
-          def api(path, token, method="GET", payload=None):
-              req = Request("https://api.github.com/" + path,
-                  data=json.dumps(payload).encode() if payload is not None else None,
-                  method=method, headers={"Authorization": "Bearer " + token,
-                  "Accept": "application/vnd.github+json", "User-Agent": "MD-Language-Sync",
-                  "X-GitHub-Api-Version": "2022-11-28"})
-              with urlopen(req, timeout=20) as response:
-                  return json.load(response)
-
-          target = "repos/MedoDabess/Ghost-Signature-Releases/contents/docs/languages.json"
-          branch = "website/v0.1"
-          products = {}
-          try:
-              for product, repo in (("ghost-signature", "MD-Ghost-Signature"), ("md-launcher", "MD-Launcher")):
-                  raw = api("repos/MedoDabess/" + repo + "/languages", os.environ["READ_TOKEN"])
-                  if not isinstance(raw, dict) or any(not isinstance(k, str) or not 0 < len(k) <= 80 or type(v) is not int or v <= 0 for k,v in raw.items()):
-                      raise ValueError("Unexpected languages response")
-                  products[product] = raw
-              data = {"schemaVersion": 1, "products": products}
-              content = base64.b64encode((json.dumps(data, sort_keys=True, indent=2) + "\n").encode()).decode()
-              for attempt in range(3):
-                  try:
-                      try:
-                          old = api(target + "?ref=" + quote(branch, safe=""), os.environ["SITE_TOKEN"])
-                      except HTTPError as e:
-                          if e.code != 404: raise
-                          old = None
-                      if old and json.loads(base64.b64decode(old["content"])) == data:
-                          break
-                      payload = {"message": "docs: sync GitHub language statistics", "branch": branch, "content": content}
-                      if old: payload["sha"] = old["sha"]
-                      api(target, os.environ["SITE_TOKEN"], "PUT", payload)
-                      break
-                  except HTTPError as e:
-                      if e.code not in (409, 422) or attempt == 2: raise
-                      time.sleep(2)
-              print("GitHub language statistics synchronized.")
-          except Exception:
-              print("::warning::Language statistics unavailable; retaining last published values.")
-          PY
       - name: Prepare reviewed private sync code on temporary runner
         id: prepare
         if: steps.credentials.outputs.ready == 'true'
