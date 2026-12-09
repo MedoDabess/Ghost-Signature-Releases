@@ -37,16 +37,17 @@ function readinessPercent(milestones,weights){
 }
 function percentLabel(percent){return percent===null?'—':percent.toFixed(1)+'%';}
 function renderReadiness(p,milestones,percent,weights){
+ const idle=!p.next||isEmptyCycle(p.next),published=idle&&Boolean(p.released);
  const wrap=el('div','readinessHero'),tag=el('div','readinessKicker','OVERALL RELEASE READINESS');
  const top=el('div','readinessTop'),percentage=el('div','percentage'),number=el('strong','percentValue',percentLabel(percent));
- percentage.append(number,el('span','subtle',percent===null?'Awaiting approved milestone weights':'Verified weighted milestones and subchecks'));
- const state=el('span','readinessState',states[p.next.status]||'In development');state.dataset.state=p.next.status||'development';
+ percentage.append(number,el('span','subtle',published?'Official release published':idle?'No active development cycle':percent===null?'Awaiting approved milestone weights':'Verified weighted milestones and subchecks'));
+ const state=el('span','readinessState',published?'Released':idle?'Not started':states[p.next.status]||'In development');state.dataset.state=published?'released':idle?'planned':p.next.status||'development';
  top.append(percentage,state);wrap.append(tag,top);
  const last=[...milestones].reverse().find(x=>x.status==='complete'),active=milestones.find(x=>x.status==='testing'||x.status==='development')||milestones.find(x=>x.status!=='complete');
  const stats=el('div','readinessStats'),latest=el('div','readinessStat latestMilestone'),from=el('div','readinessStat'),to=el('div','readinessStat');
- latest.append(el('span','statLabel','LATEST VERIFIED MILESTONE'),el('strong','statValue',last?.title||'Not started'));
+ latest.append(el('span','statLabel','LATEST VERIFIED MILESTONE'),el('strong','statValue',published?'Official publication':last?.title||'Not started'));
  from.append(el('span','statLabel','RELEASED'),el('strong','statValue',p.released?'v'+p.released.version:'Not released'));
- to.append(el('span','statLabel','IN DEVELOPMENT'),el('strong','statValue',p.next.version?'v'+p.next.version:'Not announced'));
+ to.append(el('span','statLabel','IN DEVELOPMENT'),el('strong','statValue',!idle&&p.next?.version?'v'+p.next.version:'—'));
  stats.append(latest,from,to);wrap.append(stats);
  // Keep a native progress element for accessibility; the visible chart is SVG.
  const accessible=el('progress','srProgress');accessible.max=100;if(percent!==null)accessible.value=percent;accessible.setAttribute('aria-label',t('Release readiness'));wrap.append(accessible);
@@ -75,17 +76,17 @@ function renderReadiness(p,milestones,percent,weights){
    const b=el('button','legendItem');b.type='button';b.dataset.state=m.status;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',t(m.title+' — '+(states[m.status]||'Pending')));b.append(el('span','legendDot'),el('span','legendLabel',compactNames[m.id]||m.title),el('span','legendState',states[m.status]||'Pending'));b.addEventListener('click',()=>selectMilestone(i));buttons.push(b);legend.append(b);
  });
  if(percent!==null){const x=left+width*percent/100;svg.append(svgEl('line',{x1:x,x2:x,y1:barY-6,y2:barY+36,class:'roadmapCursor'}));svg.append(svgEl('circle',{cx:x,cy:barY+15,r:5,class:'roadmapCursorDot'}));}
- diagram.append(svg);wrap.append(diagram,legend);
+ diagram.append(svg);wrap.append(diagram);if(milestones.length)wrap.append(legend);
  if(milestones.length){wrap.append(selectedDetail);selectMilestone(active?milestones.indexOf(active):milestones.length-1);}
+ if(idle){wrap.append(el('p','subtle','The next development cycle has not been announced.'));return wrap;}
  const next=el('div','readinessFoot');next.append(el('span','',active?'Next gate: '+active.title:'All recorded readiness milestones complete'),el('span','',p.next.blockers?.length?String(p.next.blockers.length)+' outstanding release requirements':'No outstanding requirements recorded'));wrap.append(next);return wrap;
 }
 
 let progressProduct='md-launcher';
-function pendingCycle(v){return {version:v,title:'Not started',summary:'Development has not started. No changes or milestones have been announced.',status:'planned',milestones:[],changes:{added:[],changed:[],fixed:[],removed:[],compatibility:[]},blockers:[],notes:[]};}
 function isEmptyCycle(n){return n?.status==='planned'&&Array.isArray(n.milestones)&&!n.milestones.length&&Object.values(n.changes||{}).every(x=>Array.isArray(x)&&!x.length)&&!n.blockers?.length&&!n.notes?.length;}
 function progressPanel(p,percent){
  const group=el('section','progressProductPanel');group.dataset.productId=p.id;group.dataset.version=p.next?.version||p.released?.version||'';group.hidden=p.id!==progressProduct;
- group.append(el('p','subtle',p.next?(p.next.version?'v'+p.next.version+' · ':'')+p.next.title:'Development status'));
+ group.append(el('p','subtle',p.next&&!isEmptyCycle(p.next)?(p.next.version?'v'+p.next.version+' · ':'')+p.next.title:'Development status'));
  $('progressProductBody').append(group);return group;
 }
 function progressPicker(products){
@@ -112,16 +113,31 @@ function restoreProgressDetails(saved){
   for(const d of panel.querySelectorAll('details[data-disclosure]'))d.open=old.open.has(d.dataset.disclosure);
  }
 }
+function renderFeatureRoadmap(next){
+ const section=el('section','blockerPanel featureRoadmap');section.append(el('h4','','Feature development tracker'));
+ const items=Object.values(next.changes||{}).flat().filter(x=>x&&x.title);
+ const labels={complete:'Complete',testing:'Implemented · testing pending',development:'In development',planned:'Planned',ready:'Ready'};
+ const verified=items.filter(x=>x.status==='complete').length;
+ section.append(el('p','subtle',verified+' / '+items.length+' features and changes verified. Release readiness is calculated separately from weighted milestones.'));
+ if(!items.length){section.append(el('p','subtle','No features announced yet.'));return section;}
+ for(const x of items){
+  const row=el('div','milestone '+(states[x.status]?x.status:'planned')),body=el('div');
+  body.append(el('strong','',x.title),el('p','',x.detail));
+  row.append(el('span','state',x.status==='complete'?'✓':x.status==='testing'?'◔':x.status==='development'?'↻':'○'),body,el('span','status',labels[x.status]||'Pending'));
+  section.append(row);
+ }
+ return section;
+}
 function render(m){if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');$('count').textContent=t(m.products.length+' product'+(m.products.length===1?'':'s'));$('updated').textContent=t('Reviewed '+m.updatedAt);$('methodology').textContent=t(m.methodology.description);
 const products=[...m.products].sort((a,b)=>Number(b.id==='md-launcher')-Number(a.id==='md-launcher'));progressPicker(products);
 for(const p of products){if(p.released&&!version.test(p.released.version))throw Error('Invalid release version');const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');const img=el('img','productLogo');img.src=p.id==='md-launcher'?'icons/launcher.png':'icons/ghost-signature.png';img.alt='';img.width=52;img.height=52;mark.append(img);row.append(mark,el('span','tag',p.released?'v'+p.released.version+' · Released':'Coming soon'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+(p.id==='ghost-signature'?' · Local processing':'')));const actions=el('div','actions');if(p.released)actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));else{const pending=el('button','btn','Download — coming soon');pending.disabled=true;pending.type='button';actions.append(pending);}card.append(actions);$('productList').append(card);
 const resources=[['User guide','Installation, tools and troubleshooting.',p.guide],['Changelog','Published features and improvements.',p.changelog],['All releases','Official version history and downloads.',p.releases]];for(const [title,desc,url] of resources){if(!url)continue;const a=link('',url,'resource');a.append(el('strong','',p.name+' · '+title),el('p','',desc));$('resourceList').append(a);}
-if(!p.next){const idle=progressPanel(p,null);idle.append(el('p','subtle',p.released?'The latest version is published. The next development cycle has not been announced.':'Development roadmap has not been announced.'));renderHistory(p,idle);continue;}if(p.next.version!=null&&!version.test(p.next.version))throw Error('Invalid target version');
-if(isEmptyCycle(p.next)){const c=progressPanel(p,0),wrap=el('div','readinessHero emptyCycle'),top=el('div','readinessTop'),value=el('div','percentage');value.append(el('strong','percentValue','0.0%'),el('span','subtle','Not started'));top.append(value,el('span','readinessState','Planned'));wrap.append(el('div','readinessKicker','OVERALL RELEASE READINESS'),top);const bar=el('progress','emptyCycleBar');bar.max=100;bar.value=0;bar.setAttribute('aria-label',t('Release readiness'));wrap.append(bar,el('p','subtle',p.next.summary));c.append(wrap);renderHistory(p,c);continue;}
+if(!p.next||isEmptyCycle(p.next)){const idle=progressPanel(p,p.released?100:0);idle.append(renderReadiness(p,[],p.released?100:0,null));renderHistory(p,idle);continue;}if(p.next.version!=null&&!version.test(p.next.version))throw Error('Invalid target version');
 const milestones=p.next.milestones||[],weights=p.id==='ghost-signature'?m.methodology.weights:p.weights,percent=readinessPercent(milestones,weights);
 const c=progressPanel(p,percent);
 if(p.next.summary)c.append(el('p','updateSummary',p.next.summary));
 c.append(renderReadiness(p,milestones,percent,weights));
+c.append(renderFeatureRoadmap(p.next));
 const blockerPanel=el('section','blockerPanel');blockerPanel.append(el('h4','','What is blocking release?'),el('p','subtle','Outstanding requirements before this update becomes publicly available.'));
 const blockers=p.next.blockers||[];if(!blockers.length)blockerPanel.append(el('p','subtle','No outstanding blockers recorded.'));
 for(const b of blockers){const item=el('div','blockerItem'),body=el('div','blockerBody');body.append(el('strong','',b.title),el('p','',b.detail),el('small','',b.impact));item.append(el('span','blockerMark','!'),body,el('span','status',states[b.status]||'Pending'));blockerPanel.append(item);}c.append(blockerPanel);
@@ -235,7 +251,7 @@ async function refreshOfficialRelease(m){
       const current={version:v,publishedAt:latest.published_at,url:safeLink(latest.html_url),download:safeLink(asset.browser_download_url)};
       p.released=current;
       if(p.next?.version&&cmp(p.next.version,v)<=0){p.history=p.history||[];if(!p.history.some(x=>x.version===p.next.version))p.history.push({version:p.next.version,title:p.next.title,changes:p.next.changes});p.next=null;}
-      if(p.id==='ghost-signature'&&v==='1.5.3'&&!p.next)p.next=pendingCycle('1.5.4');
+      if(isEmptyCycle(p.next))p.next=null;
       return true;
     }catch(_){return false;}
   }));
