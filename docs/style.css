@@ -762,3 +762,15 @@ footer{padding-block:20px 28px;line-height:1.6}
  #comparisonList .languageComparison .mobileLanguageOverview{padding:10px 5px 8px}
  #comparisonList .mobileLanguageChartLegend{gap:12px}
 }
+
+/* MD Softwares approved indigo monogram; scope to the header only. */
+.brand .mark.mdBrandMark{background:transparent;color:var(--text);box-shadow:none;border:0;border-radius:0;width:53px;height:39px;flex:0 0 53px;overflow:visible}
+.mdBrandMark svg{display:block;width:100%;height:100%;overflow:visible}
+.mdBrandMark .mdInk{fill:var(--text)}
+.mdBrandMark .mdBlueStart{stop-color:#465bbd}
+.mdBrandMark .mdBlueEnd{stop-color:#7895ff}
+html.light .mdBrandMark .mdBlueStart{stop-color:#465bbd}
+html.light .mdBrandMark .mdBlueEnd{stop-color:#6579d8}
+.brand .mdBrandName{white-space:nowrap}
+@media(max-width:760px){.brand .mark.mdBrandMark{width:44px;height:32px;flex-basis:44px}}
+@media(max-width:380px){.brand .mark.mdBrandMark{width:36px;height:28px;flex-basis:36px}.brand .mdBrandName{white-space:normal}}
