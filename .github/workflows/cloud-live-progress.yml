@@ -30,59 +30,6 @@ jobs:
           else
             echo 'ready=true' >> "$GITHUB_OUTPUT"
           fi
-      - name: Synchronize GitHub language statistics
-        if: steps.credentials.outputs.ready == 'true'
-        env:
-          READ_TOKEN: ${{ secrets.MD_SYNC_READ_TOKEN }}
-          SITE_TOKEN: ${{ secrets.MD_SYNC_SITE_TOKEN }}
-        run: |
-          set +x
-          python3 - <<'PY'
-          import os, json, base64, time, re
-          from urllib.request import Request, urlopen
-          from urllib.error import HTTPError
-          from urllib.parse import quote
-
-          def api(path, token, method="GET", payload=None):
-              req = Request("https://api.github.com/" + path,
-                  data=json.dumps(payload).encode() if payload is not None else None,
-                  method=method, headers={"Authorization": "Bearer " + token,
-                  "Accept": "application/vnd.github+json", "User-Agent": "MD-Language-Sync",
-                  "X-GitHub-Api-Version": "2022-11-28"})
-              with urlopen(req, timeout=20) as response:
-                  return json.load(response)
-
-          target = "repos/MedoDabess/Ghost-Signature-Releases/contents/docs/languages.json"
-          branch = "website/v0.1"
-          products = {}
-          try:
-              for product, repo in (("ghost-signature", "MD-Ghost-Signature"), ("md-launcher", "MD-Launcher")):
-                  raw = api("repos/MedoDabess/" + repo + "/languages", os.environ["READ_TOKEN"])
-                  if not isinstance(raw, dict) or any(not isinstance(k, str) or not 0 < len(k) <= 80 or type(v) is not int or v <= 0 for k,v in raw.items()):
-                      raise ValueError("Unexpected languages response")
-                  products[product] = raw
-              data = {"schemaVersion": 1, "products": products}
-              content = base64.b64encode((json.dumps(data, sort_keys=True, indent=2) + "\n").encode()).decode()
-              for attempt in range(3):
-                  try:
-                      try:
-                          old = api(target + "?ref=" + quote(branch, safe=""), os.environ["SITE_TOKEN"])
-                      except HTTPError as e:
-                          if e.code != 404: raise
-                          old = None
-                      if old and json.loads(base64.b64decode(old["content"])) == data:
-                          break
-                      payload = {"message": "docs: sync GitHub language statistics", "branch": branch, "content": content}
-                      if old: payload["sha"] = old["sha"]
-                      api(target, os.environ["SITE_TOKEN"], "PUT", payload)
-                      break
-                  except HTTPError as e:
-                      if e.code not in (409, 422) or attempt == 2: raise
-                      time.sleep(2)
-              print("GitHub language statistics synchronized.")
-          except Exception:
-              print("::warning::Language statistics unavailable; retaining last published values.")
-          PY
       - name: Prepare reviewed private sync code on temporary runner
         id: prepare
         if: steps.credentials.outputs.ready == 'true'
@@ -165,6 +112,107 @@ jobs:
             exit 1
           fi
           echo 'MD Launcher sync completed.'
+      - name: Synchronize active development language statistics
+        if: ${{ !cancelled() && steps.credentials.outputs.ready == 'true' }}
+        env:
+          READ_TOKEN: ${{ secrets.MD_SYNC_READ_TOKEN }}
+          SITE_TOKEN: ${{ secrets.MD_SYNC_SITE_TOKEN }}
+          GH_TOKEN: ${{ secrets.MD_SYNC_READ_TOKEN }}
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_CONFIG_COUNT: '2'
+          GIT_CONFIG_KEY_0: credential.helper
+          GIT_CONFIG_VALUE_0: ''
+          GIT_CONFIG_KEY_1: credential.helper
+          GIT_CONFIG_VALUE_1: '!gh auth git-credential'
+        run: |
+          set +x
+          set -euo pipefail
+          umask 077
+          work=$(mktemp -d "$RUNNER_TEMP/md-languages.XXXXXX")
+          trap 'rm -rf -- "$work"' EXIT
+          if ! (sudo apt-get update -qq && sudo apt-get install -y -qq libicu-dev libcurl4-openssl-dev pkg-config cmake && gem install github-linguist -v 9.7.0 --no-document) >"$work/setup.log" 2>&1; then
+            echo '::warning::Linguist setup failed; retaining last verified statistics.'
+            exit 0
+          fi
+          export LANG_WORK="$work"
+          python3 - <<'PY'
+          import os, json, base64, time, re, subprocess
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError
+          from urllib.parse import quote
+
+          def api(path, token, method="GET", payload=None):
+              req = Request("https://api.github.com/" + path,
+                  data=json.dumps(payload).encode() if payload is not None else None,
+                  method=method, headers={"Authorization": "Bearer " + token,
+                  "Accept": "application/vnd.github+json", "User-Agent": "MD-Language-Sync",
+                  "X-GitHub-Api-Version": "2022-11-28"})
+              with urlopen(req, timeout=20) as response:
+                  return json.load(response)
+
+          site = os.environ["SITE_TOKEN"]
+          target = "repos/MedoDabess/Ghost-Signature-Releases/contents/docs/languages.json"
+          branch = "website/v0.1"
+          suffix = "?ref=" + quote(branch, safe="")
+          repos = {"ghost-signature": ("MD-Ghost-Signature", "work/v"), "md-launcher": ("MD-Launcher", "development/v")}
+          def read_progress():
+              obj = api("repos/MedoDabess/Ghost-Signature-Releases/contents/docs/progress.json" + suffix, site)
+              return json.loads(base64.b64decode(obj["content"]))
+          def versions(progress):
+              return {p["id"]: (p.get("next") or {}).get("version") for p in progress["products"] if p["id"] in repos}
+          try:
+              desired = versions(read_progress())
+              products, sources = {}, {}
+              try:
+                  previous = json.loads(base64.b64decode(api(target + suffix, site)["content"]))
+              except HTTPError as exc:
+                  if exc.code != 404: raise
+                  previous = {}
+              for product, (repo, prefix) in repos.items():
+                  version = desired.get(product)
+                  if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?", version):
+                      continue
+                  ref = prefix + version
+                  try:
+                      sha = api("repos/MedoDabess/" + repo + "/commits/" + quote(ref, safe=""), os.environ["READ_TOKEN"])["sha"]
+                      if not re.fullmatch(r"[0-9a-f]{40}", sha): raise ValueError("invalid ref")
+                      dest = os.path.join(os.environ["LANG_WORK"], product)
+                      subprocess.run(["git", "clone", "--quiet", "--no-checkout", "--single-branch", "--branch", ref, "https://github.com/MedoDabess/" + repo + ".git", dest], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=90)
+                      output = subprocess.check_output(["github-linguist", dest, "--rev", sha, "--json"], stderr=subprocess.DEVNULL, timeout=90)
+                      raw = {name: item["size"] for name, item in json.loads(output).items() if type(item["size"]) is int and item["size"] > 0}
+                      if not raw or any(not isinstance(k, str) or not 0 < len(k) <= 80 for k in raw): raise ValueError("invalid statistics")
+                      products[product] = raw
+                      sources[product] = {"version": version, "scope": "development-branch"}
+                  except Exception:
+                      old_source = previous.get("sources", {}).get(product, {})
+                      old_raw = previous.get("products", {}).get(product)
+                      if old_source.get("version") == version and old_source.get("scope") == "development-branch" and isinstance(old_raw, dict):
+                          products[product], sources[product] = old_raw, old_source
+                      print("::warning::Development language statistics unavailable for " + product)
+              data = {"schemaVersion": 1, "products": products, "sources": sources}
+              content = base64.b64encode((json.dumps(data, sort_keys=True, indent=2) + "\n").encode()).decode()
+              for attempt in range(3):
+                  try:
+                      if versions(read_progress()) != desired:
+                          print("::notice::Development version changed; skipping mismatched snapshot.")
+                          break
+                      try:
+                          old = api(target + suffix, site)
+                      except HTTPError as e:
+                          if e.code != 404: raise
+                          old = None
+                      if old and json.loads(base64.b64decode(old["content"])) == data: break
+                      payload = {"message": "docs: sync development branch language statistics", "branch": branch, "content": content}
+                      if old: payload["sha"] = old["sha"]
+                      api(target, site, "PUT", payload)
+                      break
+                  except HTTPError as e:
+                      if e.code not in (409, 422) or attempt == 2: raise
+                      time.sleep(2)
+              print("Development language synchronization completed.")
+          except Exception:
+              print("::warning::Language synchronization failed; retaining last verified statistics.")
+          PY
       - name: Remove temporary private files
         if: always()
         run: |
