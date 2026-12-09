@@ -270,7 +270,16 @@ jobs:
                           archive[product][v] = old
                           continue
                       try:
-                          if v in history[product]:
+                          if product == "ghost-signature" and v == "1.5.3":
+                              # Keep the exact private source mapping in the reviewed private repo.
+                              entry = api("repos/MedoDabess/MD-Ghost-Signature/contents/docs/release-language-sources.json?ref=main", os.environ["READ_TOKEN"])
+                              record = json.loads(base64.b64decode(entry["content"]))[v]
+                              release = next(x for x in releases if x["tag_name"] == "v" + v and not x.get("draft") and not x.get("prerelease"))
+                              installer = next(x for x in release["assets"] if x["name"] == "Ghost-Signature-" + v + "-x64-setup.exe")
+                              if installer.get("digest") != record["installerDigest"] or record["scope"] != "signed-preparation":
+                                  raise ValueError("published installer identity mismatch")
+                              sha, scope = record["commit"], record["scope"]
+                          elif v in history[product]:
                               sha, scope = history[product][v]
                           else:
                               # Future releases: require an explicit version tag in the private source repository.
