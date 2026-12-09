@@ -6,6 +6,33 @@ const manifest=JSON.parse(fs.readFileSync('tests/fixtures/active-progress.json',
 const comparisonCatalog=JSON.parse(fs.readFileSync('docs/comparisons.json','utf8'));
 const server=createServer((req,res)=>{const n=req.url.split('?')[0]==='/'?'index.html':req.url.split('?')[0].slice(1);if(!['index.html','app.js','locale.js','style.css','progress.json','comparisons.json'].includes(n)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',n.endsWith('.js')?'application/javascript':n.endsWith('.css')?'text/css':n.endsWith('.json')?'application/json':'text/html; charset=utf-8');res.end(n==='progress.json'?JSON.stringify(manifest):fs.readFileSync('docs/'+n));});
 
+async function assertResponsiveWorkspace(page){
+ const panel=visibleProgress(page),workspace=panel.locator('.milestoneWorkspace');
+ assert(await workspace.isVisible());
+ for(const button of await workspace.locator('.legendItem').all()){
+  await button.click();
+  assert.equal(await button.getAttribute('aria-pressed'),'true');
+  assert.equal(await panel.locator('.legendItem[aria-pressed=true]').count(),1);
+  const violations=await workspace.evaluate(root=>{
+   const errors=[],legend=root.querySelector('.roadmapLegend'),detail=root.querySelector('.milestoneDetail');
+   const rect=e=>e.getBoundingClientRect(),l=rect(legend),d=rect(detail),outer=rect(root),rtl=document.documentElement.dir==='rtl';
+   const overlap=(a,b)=>a.left<b.right-.5&&a.right>b.left+.5&&a.top<b.bottom-.5&&a.bottom>b.top+.5;
+   if(innerWidth>=1100){if(overlap(l,d)||Math.abs(l.top-d.top)>2)errors.push('Desktop workspace is not side by side');}
+   else if(d.top<l.bottom-.5)errors.push('Narrow workspace is not stacked');
+   if(detail.scrollWidth>detail.clientWidth+1||d.left<outer.left-.5||d.right>outer.right+.5)errors.push('Detail overflow');
+   for(const row of detail.querySelectorAll('.subcheck')){
+    const label=row.children[1],status=row.children[2];
+    if(!label||!status)continue;
+    const a=rect(label),b=rect(status),r=rect(row);
+    if(overlap(a,b)||label.scrollWidth>label.clientWidth+1||status.scrollWidth>status.clientWidth+1||b.left<r.left-.5||b.right>r.right+.5)errors.push('Unreadable task: '+label.textContent.slice(0,80));
+    if(innerWidth<=630&&b.top<a.bottom-.5)errors.push('Mobile status must stack below task');
+   }
+   if(document.documentElement.scrollWidth>innerWidth+1)errors.push('Document horizontal overflow');
+   return errors;
+  });
+  assert.deepEqual(violations,[],'All milestones must remain readable on this viewport');
+ }
+}
 async function assertReadableNotes(page){
  const violations=await page.evaluate(()=>{
   const failures=[];
@@ -68,8 +95,8 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
  const script=fs.readFileSync('docs/app.js','utf8'),pure=script.slice(script.indexOf('function milestoneWeights('),script.indexOf('function renderReadiness('));
  const {readinessPercent,featuresByMilestone,percentLabel}=new Function(pure+';return {readinessPercent,featuresByMilestone,percentLabel};')();
  const groups=featuresByMilestone(p,p.next.milestones),expected=readinessPercent(p.next.milestones.map(m=>({...m,features:groups.get(m.id)})),p.next.weights||manifest.methodology.weights);
- for(const viewport of [{width:1280,height:900},{width:768,height:1024},{width:430,height:932},{width:390,height:844},{width:320,height:568}]){
-  const page=await browser.newPage({viewport,isMobile:viewport.width<=430,hasTouch:viewport.width<=768});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('https://api.github.com/**',r=>r.fulfill({status:200,json:{tag_name:'v'+p.released.version,published_at:p.released.publishedAt,html_url:p.released.url,draft:false,prerelease:false,assets:[{name:'Ghost-Signature-'+p.released.version+'-x64-setup.exe',browser_download_url:p.released.download}]}}));await page.goto(url);await page.locator('.readinessHero:visible').waitFor();assert.equal(await page.locator('#progress-product').inputValue(),'md-launcher');await assertCollapsedNotes(page);await openAllNotes(page);await assertReadableNotes(page);await closeAllNotes(page);assert.equal(await page.locator('.featureRoadmap').count(),0);const launchPanel=visibleProgress(page);await launchPanel.locator('.legendItem').filter({hasText:'Implementation'}).click();assert.match(await launchPanel.locator('.milestoneFeatures').textContent(),/Notification Center/);await launchPanel.locator('.legendItem').filter({hasText:'App library'}).click();assert.match(await launchPanel.locator('.milestoneFeatures').textContent(),/Offline Mode/);await selectProgress(page,'ghost-signature');await assertCollapsedNotes(page);
+ for(const viewport of [{width:1920,height:1080},{width:1440,height:900},{width:1280,height:900},{width:1024,height:768},{width:768,height:1024},{width:430,height:932},{width:390,height:844},{width:320,height:568}]){
+  const page=await browser.newPage({viewport,isMobile:viewport.width<=430,hasTouch:viewport.width<=768});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('https://api.github.com/**',r=>r.fulfill({status:200,json:{tag_name:'v'+p.released.version,published_at:p.released.publishedAt,html_url:p.released.url,draft:false,prerelease:false,assets:[{name:'Ghost-Signature-'+p.released.version+'-x64-setup.exe',browser_download_url:p.released.download}]}}));await page.goto(url);await page.locator('.readinessHero:visible').waitFor();assert.equal(await page.locator('#progress-product').inputValue(),'md-launcher');await assertCollapsedNotes(page);await assertResponsiveWorkspace(page);await openAllNotes(page);await assertReadableNotes(page);await closeAllNotes(page);assert.equal(await page.locator('.featureRoadmap').count(),0);const launchPanel=visibleProgress(page);await launchPanel.locator('.legendItem').filter({hasText:'Implementation'}).click();assert.match(await launchPanel.locator('.milestoneFeatures').textContent(),/Notification Center/);await launchPanel.locator('.legendItem').filter({hasText:'App library'}).click();assert.match(await launchPanel.locator('.milestoneFeatures').textContent(),/Offline Mode/);await selectProgress(page,'ghost-signature');await assertCollapsedNotes(page);await assertResponsiveWorkspace(page);
   assert.equal(await visibleProgress(page).locator('.percentValue').textContent(),percentLabel(expected));
   if(viewport.width<=860){for(const link of await page.locator('.top nav a').all()){assert((await link.boundingBox()).height>=44,'Mobile navigation touch target');}assert((await page.locator('#theme').boundingBox()).height>=44,'Theme touch target');assert.equal(await page.locator('#theme svg').count(),2);const track=await page.locator('.themeTrack').boundingBox();assert(track.width>track.height&&track.height===36,'Compact theme track');}
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No initial horizontal overflow');assert.equal(await visibleProgress(page).locator('progress.srProgress').evaluate(x=>x.value),expected);
@@ -90,7 +117,7 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   await visibleProgress(page).locator('.legendItem').first().click();assert.equal(await visibleProgress(page).locator('.milestoneDetailHeading strong').textContent(),p.next.milestones[0].title);assert.equal(await visibleProgress(page).locator('.legendItem').first().getAttribute('aria-pressed'),'true');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow');
   await visibleProgress(page).locator('.readinessHero').screenshot({path:'progress-'+viewport.width+'-dark.png'});
-  await page.locator('#theme').click();assert(await page.locator('html').evaluate(x=>x.classList.contains('light')));await visibleProgress(page).locator('.readinessHero').screenshot({path:'progress-'+viewport.width+'-light.png'});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No light theme overflow');
+  await page.locator('#theme').click();assert(await page.locator('html').evaluate(x=>x.classList.contains('light')));await visibleProgress(page).locator('.readinessHero').screenshot({path:'progress-'+viewport.width+'-light.png'});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No light theme overflow');await assertResponsiveWorkspace(page);
   assert.deepEqual(errors,[]);await page.close();
  }
  const page=await browser.newPage();await page.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));await page.route('**/progress.json',r=>{const m=structuredClone(manifest);m.products.find(p=>p.id==='md-launcher').next.milestones.forEach(x=>{x.status='planned';for(const c of x.checks||[])c.status='planned';});m.products.find(p=>p.id==='md-launcher').next.status='planned';for(const rows of Object.values(m.products.find(p=>p.id==='md-launcher').next.changes))for(const feature of rows)feature.status='planned';return r.fulfill({json:m});});await page.goto(url);await visibleProgress(page).locator('.readinessHero').waitFor();assert.equal(await visibleProgress(page).locator('.percentValue').textContent(),'0.0%');assert.equal(await visibleProgress(page).locator('.roadmapFill').count(),0);assert.equal(await visibleProgress(page).locator('.node-complete').count(),0);assert.match(await page.locator('#releaseSource').textContent(),/synchronized|snapshot/);await page.close();
