@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-09T05:15:57.113Z",
   "methodology": {
     "label": "Release readiness",
-    "description": "Release readiness uses approved milestone weights. Each fully verified feature earns an equal share within its assigned milestone, with one share reserved for final milestone acceptance. Source implementation alone earns no progress. Separate release gates, including the 3% Windows build, require completion.",
+    "description": "Release readiness uses version-specific milestone and feature weights based on importance and complexity. Only fully verified features earn their assigned percentage points. Remaining milestone credit requires final acceptance; independent release gates require completion.",
     "weights": {
       "scope": 2,
       "performance": 25,
@@ -142,64 +142,88 @@
             {
               "title": "Notification Center",
               "detail": "Anchored bell dropdown; dismiss outside; unread counter, persistent history and deduplicated launcher/app update notifications.",
-              "status": "development"
+              "status": "development",
+              "weight": 8,
+              "milestone": "foundation"
             },
             {
               "title": "Automatic Update Notifications",
               "detail": "Notify users about available launcher and app updates; native discovery and event integration started, runtime verification pending.",
-              "status": "development"
+              "status": "development",
+              "weight": 2,
+              "milestone": "downloads"
             },
             {
               "title": "Smart Download Manager",
               "detail": "Actual bytes, speed, remaining time and progress.",
-              "status": "planned"
+              "status": "planned",
+              "weight": 9,
+              "milestone": "downloads"
             },
             {
               "title": "Repair Program",
               "detail": "Repair installed applications using verified installers.",
-              "status": "planned"
+              "status": "planned",
+              "weight": 5,
+              "milestone": "library"
             },
             {
               "title": "Offline Mode",
               "detail": "Launch installed offline-capable software without network access.",
-              "status": "planned"
+              "status": "planned",
+              "weight": 4,
+              "milestone": "library"
             },
             {
               "title": "System Tray Support",
               "detail": "Optional background tray operation; full quit stops checks.",
-              "status": "planned"
+              "status": "planned",
+              "weight": 3,
+              "milestone": "library"
             },
             {
               "title": "Activity History",
               "detail": "Record install, update, uninstall and error events.",
-              "status": "planned"
+              "status": "planned",
+              "weight": 3,
+              "milestone": "library"
             },
             {
               "title": "Quick Launch",
               "detail": "Launch most recently used installed app.",
-              "status": "planned"
+              "status": "planned",
+              "weight": 1,
+              "milestone": "library"
             }
           ],
           "changed": [
             {
               "title": "Smart Update System",
               "detail": "Background update discovery and configurable automatic installation.",
-              "status": "planned"
+              "status": "planned",
+              "weight": 9,
+              "milestone": "downloads"
             },
             {
               "title": "Performance Optimization",
               "detail": "Optimize startup, CPU, RAM, rendering, caching, API calls, download, install and uninstall responsiveness.",
-              "status": "planned"
+              "status": "planned",
+              "weight": 15,
+              "milestone": "security"
             },
             {
               "title": "Smart File Verification",
               "detail": "Validate download integrity before execution.",
-              "status": "planned"
+              "status": "planned",
+              "weight": 5,
+              "milestone": "security"
             },
             {
               "title": "Performance Assessment",
               "detail": "Compare reproducible measurements against version 1.0.2.",
-              "status": "planned"
+              "status": "planned",
+              "weight": 3,
+              "milestone": "security"
             }
           ],
           "fixed": [],
@@ -224,12 +248,12 @@
       },
       "history": [],
       "weights": {
-        "scope": 5,
-        "foundation": 15,
-        "library": 20,
-        "downloads": 20,
-        "security": 15,
-        "browser": 15,
+        "scope": 2,
+        "foundation": 10,
+        "library": 18,
+        "downloads": 22,
+        "security": 25,
+        "browser": 13,
         "windows": 3,
         "approval": 4,
         "packaging": 3
@@ -488,51 +512,69 @@
             {
               "title": "Lazy local font discovery",
               "detail": "Load Windows font families when the text or layers tool is first used.",
-              "status": "testing"
+              "status": "testing",
+              "weight": 3,
+              "milestone": "performance"
             },
             {
               "title": "In-app and website reporting",
               "detail": "Planned reporting for bugs, feedback and feature requests, with user-reviewed diagnostics and no automatic upload of private images or passwords.",
-              "status": "planned"
+              "status": "planned",
+              "weight": 6,
+              "milestone": "features"
             },
             {
               "title": "Image Format Changer",
               "detail": "Convert images locally to JPG, PNG or WebP without changing pixel dimensions; preserve transparency where supported.",
-              "status": "testing"
+              "status": "testing",
+              "weight": 4,
+              "milestone": "features"
             },
             {
               "title": "Image Compressor",
               "detail": "Compress PNG, JPG or WebP locally to a requested maximum file size while retaining the original format; automatically reduce dimensions if necessary and show the result before saving.",
-              "status": "testing"
+              "status": "testing",
+              "weight": 6,
+              "milestone": "features"
             },
             {
               "title": "MD Launcher installation prerequisite",
               "detail": "Windows setup requires MD Launcher to be installed first. Native verification is pending.",
-              "status": "testing"
+              "status": "testing",
+              "weight": 2,
+              "milestone": "soft-update"
             }
           ],
           "changed": [
             {
               "title": "Preview allocation and image resource cleanup",
               "detail": "Write ImageData directly to the preview; release temporary decode canvas backing after readback.",
-              "status": "testing"
+              "status": "testing",
+              "weight": 7,
+              "milestone": "performance"
             },
             {
               "title": "Workspace rendering",
               "detail": "Avoid redundant editor compositing during unrelated state refreshes and translate changed UI subtrees rather than repeatedly scanning the workspace.",
-              "status": "testing"
+              "status": "testing",
+              "weight": 8,
+              "milestone": "performance"
             },
             {
               "title": "Updated product branding",
               "detail": "Use the approved Ghost Signature artwork in the app header.",
-              "status": "testing"
+              "status": "testing",
+              "weight": 2,
+              "milestone": "ux"
             }
           ],
           "fixed": [
             {
               "title": "Dismissible dialogs",
               "detail": "Close Settings, Report a problem and Batch Signatures by clicking outside; active batch processing continues safely.",
-              "status": "testing"
+              "status": "testing",
+              "weight": 4,
+              "milestone": "ux"
             }
           ],
           "removed": [],
@@ -540,7 +582,9 @@
             {
               "title": "Existing signature formats",
               "detail": "Preserve encrypted signature formats and verification workflows; regression checks are required for each source revision.",
-              "status": "testing"
+              "status": "testing",
+              "weight": 2,
+              "milestone": "features"
             }
           ]
         },
@@ -573,7 +617,18 @@
           "From 1.5.3 onward, feature regression, matched performance measurements and native Windows acceptance are mandatory; packaging cannot substitute for evidence.",
           "Readiness uses the approved milestone weights. Individual implementation and test subchecks are credited only when reviewed source evidence or a successful matching verification step is present. Native acceptance remains independent.",
           "A changed source revision or a skipped, failed or missing verification cannot earn credit for a previously verified automated subcheck."
-        ]
+        ],
+        "weights": {
+          "scope": 2,
+          "performance": 25,
+          "ux": 15,
+          "features": 20,
+          "soft-update": 8,
+          "browser": 20,
+          "windows": 3,
+          "approval": 4,
+          "packaging": 3
+        }
       },
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
       "changelog": "https://github.com/MedoDabess/Ghost-Signature-Releases/blob/main/CHANGELOG.md",
