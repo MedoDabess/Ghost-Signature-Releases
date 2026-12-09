@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T06:27:26+00:00",
+  "updatedAt": "2026-12-09T06:39:20+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses version-specific milestone and feature weights based on importance and complexity. Only fully verified features earn their assigned percentage points. Remaining milestone credit requires final acceptance; independent release gates require completion.",
@@ -568,7 +568,7 @@
               {
                 "id": "signature-compat",
                 "title": "Signature regression verification",
-                "detail": "Core signature regression passed in the matching Windows build's npm test suite.",
+                "detail": "Verify existing signature modes, wrong-password and integrity behavior using the core regression suite.",
                 "status": "complete"
               }
             ]
@@ -630,8 +630,8 @@
           {
             "id": "windows",
             "title": "Windows preview",
-            "detail": "Windows build workflow and Windows job passed for the current source revision. Native installed application acceptance remains separate.",
-            "status": "complete"
+            "detail": "Awaiting automated verification of the current source revision.",
+            "status": "development"
           },
           {
             "id": "approval",
