@@ -8,7 +8,7 @@ function theme(light){document.documentElement.classList.toggle('light',light);$
 localizeStatic();
 let light=false;try{light=localStorage.getItem('md-studio-theme')==='light';}catch(_){}theme(light);$('theme').onclick=()=>theme(!document.documentElement.classList.contains('light'));
 const states={complete:'Complete',testing:'Testing',development:'In Development',planned:'Not Started',ready:'Ready',released:'Released'};
-const developmentFeatureStates={...states,testing:'Done / Testing'};
+const developmentFeatureStates={...states,testing:'Done – Testing'};
 const featureLabel=status=>developmentFeatureStates[status]||'Pending';
 const releaseGateIds=new Set(['scope','browser','windows','approval','packaging','review']);
 function stageLabel(m){return releaseGateIds.has(m.id)?(states[m.status]||'Pending'):featureLabel(m.status);}
@@ -53,11 +53,14 @@ function featureAllocation(m,weight){
 function milestoneComplete(m){
  return m.status==='complete'&&(m.features||[]).every(f=>f.status==='complete')&&(m.checks||[]).every(c=>c.status==='complete');
 }
+function earnedWeight(status,weight){
+ return status==='complete'?weight:status==='testing'?weight/2:0;
+}
 function milestoneCredit(m,weight){
  const allocation=featureAllocation(m,weight);
  if(!allocation)return null;
  if(milestoneComplete(m))return weight;
- return (m.features||[]).filter(f=>f.status==='complete').reduce((sum,f)=>sum+f.weight,0)+(m.checks||[]).filter(c=>c.status==='complete'&&Number.isFinite(c.creditWeight)).reduce((sum,c)=>sum+c.creditWeight,0);
+ return (m.features||[]).reduce((sum,f)=>sum+earnedWeight(f.status,f.weight),0)+(m.checks||[]).filter(c=>Number.isFinite(c.creditWeight)).reduce((sum,c)=>sum+earnedWeight(c.status,c.creditWeight),0);
 }
 function readinessPercent(milestones,weights){
  const values=milestoneWeights(milestones,weights);
@@ -65,9 +68,9 @@ function readinessPercent(milestones,weights){
  const credits=milestones.map((m,i)=>milestoneCredit(m,values[i]));
  if(credits.some(v=>v===null))return null;
  const sum=credits.reduce((total,v)=>total+v,0);
- return Math.min(milestones.every(milestoneComplete)?100:99.9,Math.round(sum*10)/10);
+ return Math.min(milestones.every(milestoneComplete)?100:99.9,Math.round(sum*100)/100);
 }
-function percentLabel(percent){return percent===null?'—':percent.toFixed(1)+'%';}
+function percentLabel(percent){return percent===null?'—':(Math.round(percent*100)%10===0?percent.toFixed(1):percent.toFixed(2))+'%';}
 // Existing weighted stages own the approved features; never duplicate them as a separate dashboard.
 function featuresByMilestone(p,milestones){
  const ids=new Set(milestones.map(m=>m.id)),groups=new Map(milestones.map(m=>[m.id,[]]));
@@ -115,7 +118,7 @@ function renderReadiness(p,milestones,percent,weights){
  const idle=!p.next||isEmptyCycle(p.next),published=idle&&Boolean(p.released);
  const wrap=el('div','readinessHero'),tag=el('div','readinessKicker','OVERALL RELEASE READINESS');
  const top=el('div','readinessTop'),percentage=el('div','percentage'),number=el('strong','percentValue',percentLabel(percent));
- percentage.append(number,el('span','subtle',published?'Official release published':idle?'No active development cycle':percent===null?'Awaiting approved milestone weights':'Verified features weighted by importance'));
+ percentage.append(number,el('span','subtle',published?'Official release published':idle?'No active development cycle':percent===null?'Awaiting approved milestone weights':'Development progress weighted by importance'));
  const state=el('span','readinessState',published?'Released':idle?'Not started':states[p.next.status]||'In development');state.dataset.state=published?'released':idle?'planned':p.next.status||'development';
  top.append(percentage,state);wrap.append(tag,top);
  const last=[...milestones].reverse().find(x=>x.status==='complete'),active=milestones.find(x=>x.status==='testing'||x.status==='development')||milestones.find(x=>x.status!=='complete');
@@ -139,21 +142,22 @@ function renderReadiness(p,milestones,percent,weights){
  if(values)for(let i=1;i<n;i++)svg.append(svgEl('line',{x1:left+width*thresholds[i]/100,x2:left+width*thresholds[i]/100,y1:barY,y2:barY+30,class:'roadmapDivider','clip-path':'url(#'+id+'-clip)'}));
  const featureGroups=new Map(milestones.map(m=>[m.id,m.features||[]]));
  const selectedDetail=el('div','milestoneDetail');selectedDetail.setAttribute('aria-live','polite');const legend=el('div','roadmapLegend'),nodes=[],buttons=[];
- function selectMilestone(i){const m=milestones[i];if(!m)return;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));nodes.forEach((g,j)=>g.classList.toggle('isSelected',j===i));selectedDetail.replaceChildren();const row=el('div','milestoneDetailHeading');row.append(el('strong','',m.title),el('span','detailState',stageLabel(m)));selectedDetail.append(row,el('p','',m.detail));if(values)selectedDetail.append(el('p','subtle','Milestone weight: '+percentLabel(values[i])+' · '+ 'Earned: '+percentLabel(milestoneCredit(m,values[i])===null?null:Math.round(milestoneCredit(m,values[i])*10)/10)));if(m.checks?.length){const ul=el('ul','subcheckList');for(const c of m.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',checkLabel(m,c)));if(Number.isFinite(c.creditWeight)){const points=el('span','subtle taskCredit','Weight: '+percentLabel(c.creditWeight)+' · Earned: '+percentLabel(c.status==='complete'?c.creditWeight:0));li.children[1].append(points);}li.title=t(c.detail);ul.append(li);}selectedDetail.append(ul);}
+ function selectMilestone(i){const m=milestones[i];if(!m)return;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));nodes.forEach((g,j)=>g.classList.toggle('isSelected',j===i));selectedDetail.replaceChildren();const row=el('div','milestoneDetailHeading');row.append(el('strong','',m.title),el('span','detailState',stageLabel(m)));selectedDetail.append(row,el('p','',m.detail));if(values)selectedDetail.append(el('p','subtle','Milestone weight: '+percentLabel(values[i])+' · '+ 'Earned: '+percentLabel(milestoneCredit(m,values[i])===null?null:Math.round(milestoneCredit(m,values[i])*100)/100)));if(m.checks?.length){const ul=el('ul','subcheckList');for(const c of m.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',checkLabel(m,c)));if(Number.isFinite(c.creditWeight)){const points=el('span','subtle taskCredit','Weight: '+percentLabel(c.creditWeight)+' · Earned: '+percentLabel(earnedWeight(c.status,c.creditWeight)));li.children[2].append(points);}li.title=t(c.detail);ul.append(li);}selectedDetail.append(ul);}
  const items=featureGroups.get(m.id)||[];
  if(items.length){
   const featureList=el('ul','subcheckList milestoneFeatures');
   const allocation=values?featureAllocation(m,values[i]):null;
   const verified=items.filter(x=>x.status==='complete').length;
-  selectedDetail.append(el('h4','','Feature development tracker'),el('p','subtle',verified+' / '+items.length+' verified · Only fully verified features earn progress'));
+  selectedDetail.append(el('h4','','Feature development tracker'),el('p','subtle',verified+' / '+items.length+' verified · Done – Testing earns half; Complete earns full weight'));
   for(const item of items){
    const li=el('li','subcheck');li.dataset.state=item.status;li.title=t(item.detail);
    const content=el('span','');content.append(el('strong','',item.title),el('p','subtle',item.detail));
-   if(allocation)content.append(el('p','subtle','Weight: '+percentLabel(item.weight)+' · Earned: '+percentLabel(item.status==='complete'?item.weight:0)));
-   li.append(el('span','subcheckDot',item.status==='complete'?'✓':'○'),content,el('small','',featureLabel(item.status)));featureList.append(li);
+   const featureStatus=el('small','',featureLabel(item.status));
+   if(allocation)featureStatus.append(el('span','subtle taskCredit','Weight: '+percentLabel(item.weight)+' · Earned: '+percentLabel(earnedWeight(item.status,item.weight))));
+   li.append(el('span','subcheckDot',item.status==='complete'?'✓':'○'),content,featureStatus);featureList.append(li);
   }
   selectedDetail.append(featureList);
-  if(allocation)selectedDetail.append(el('p','subtle','Reserved final milestone acceptance: '+percentLabel(Math.round(allocation.reserve*10)/10)));
+  if(allocation)selectedDetail.append(el('p','subtle','Reserved final milestone acceptance: '+percentLabel(Math.round(allocation.reserve*100)/100)));
  }
 }
  // Space marker heads evenly to avoid collisions; their connectors terminate at weighted thresholds.
