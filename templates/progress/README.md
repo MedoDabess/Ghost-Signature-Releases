@@ -29,4 +29,8 @@ Every scope update must be reflected in the active manifest during the same work
 
 ### Owner-approved half-credit rule
 
-For weighted features and independent weighted implementation tasks: planned/development = 0, testing (implementation finished) = 50%, complete = 100% of the assigned weight. Label testing work `Done – Testing` and show status, weight and earned percentage together. Unweighted verification checks and independent release gates do not receive partial credit. Preserve the remaining stage acceptance reserve and never count a linked check twice. Update this rule consistently across every product and new template.
+For weighted features and independent weighted implementation tasks: planned/development = 0, testing (implementation finished) = 50%, complete = 100% of the assigned weight. Label testing work `Done – Testing` and show status, weight and earned percentage together. Every check receives an explicit allocation; independent release gates remain binary. Preserve the remaining stage acceptance reserve and never count a linked check twice. Update this rule consistently across every product and new template.
+
+### Every task has a visible weight and earned amount
+
+Each subcheck receives a positive budgeted share: `creditWeight` for an independent task, `verificationWeight` for a check linked to a feature's acceptance (its separately budgeted testing work, not a copy of feature weight), or `gateWeight` for an atomic gate breakdown. Feature and check allocations plus the reserved final acceptance share equal the milestone's weight. Each ordinary task earns 0%, 50%, or 100% of its assigned weight by lifecycle status. Gate breakdowns earn full points only when the gate completes. Scope changes require reallocating the relevant budget, not adding points beyond 100. Every active feature, check and milestone displays Weight and Earned, including the duplicated display in release notes; duplicate displays never count twice.
