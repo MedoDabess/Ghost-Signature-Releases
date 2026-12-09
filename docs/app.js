@@ -26,22 +26,25 @@ function milestoneWeights(milestones,weights){
  return Math.abs(values.reduce((a,b)=>a+b,0)-100)<1e-8?values:null;
 }
 function featureAllocation(m,weight){
- const features=m.features||[];
- if(!features.length)return {total:0,reserve:weight};
+ const features=m.features||[],tasks=(m.checks||[]).filter(c=>Object.hasOwn(c,'creditWeight'));
+ if(!features.length&&!tasks.length)return {total:0,reserve:weight,taskTotal:0};
  if(['scope','browser','windows','approval','packaging','review'].includes(m.id))return null;
  if(new Set(features.map(f=>f.title)).size!==features.length||features.some(f=>!Number.isFinite(f.weight)||f.weight<=0||f.milestone!==m.id))return null;
- const total=features.reduce((sum,f)=>sum+f.weight,0);
+ const linked=new Set(features.flatMap(f=>f.verification||[]));
+ if(new Set(tasks.map(c=>c.id)).size!==tasks.length||tasks.some(c=>!Number.isFinite(c.creditWeight)||c.creditWeight<=0||linked.has(c.id)))return null;
+ const taskTotal=tasks.reduce((sum,c)=>sum+c.creditWeight,0);
+ const total=features.reduce((sum,f)=>sum+f.weight,0)+taskTotal;
  if(total>=weight-1e-8)return null;
- return {total,reserve:weight-total};
+ return {total,reserve:weight-total,taskTotal};
 }
 function milestoneComplete(m){
- return m.status==='complete'&&(m.features||[]).every(f=>f.status==='complete');
+ return m.status==='complete'&&(m.features||[]).every(f=>f.status==='complete')&&(m.checks||[]).every(c=>c.status==='complete');
 }
 function milestoneCredit(m,weight){
  const allocation=featureAllocation(m,weight);
  if(!allocation)return null;
  if(milestoneComplete(m))return weight;
- return (m.features||[]).filter(f=>f.status==='complete').reduce((sum,f)=>sum+f.weight,0);
+ return (m.features||[]).filter(f=>f.status==='complete').reduce((sum,f)=>sum+f.weight,0)+(m.checks||[]).filter(c=>c.status==='complete'&&Number.isFinite(c.creditWeight)).reduce((sum,c)=>sum+c.creditWeight,0);
 }
 function readinessPercent(milestones,weights){
  const values=milestoneWeights(milestones,weights);
@@ -90,7 +93,7 @@ function featuresByMilestone(p,milestones){
     if(required.every(id=>checks.some(c=>c.id===id&&c.status==='complete')))status='complete';
     else if(status==='complete')status='testing';
    }
-   groups.get(target).push({...item,status});
+   groups.get(target).push({...item,status,verification:required||[]});
   }
  }
  return groups;
@@ -123,7 +126,7 @@ function renderReadiness(p,milestones,percent,weights){
  if(values)for(let i=1;i<n;i++)svg.append(svgEl('line',{x1:left+width*thresholds[i]/100,x2:left+width*thresholds[i]/100,y1:barY,y2:barY+30,class:'roadmapDivider','clip-path':'url(#'+id+'-clip)'}));
  const featureGroups=new Map(milestones.map(m=>[m.id,m.features||[]]));
  const selectedDetail=el('div','milestoneDetail');selectedDetail.setAttribute('aria-live','polite');const legend=el('div','roadmapLegend'),nodes=[],buttons=[];
- function selectMilestone(i){const m=milestones[i];if(!m)return;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));nodes.forEach((g,j)=>g.classList.toggle('isSelected',j===i));selectedDetail.replaceChildren();const row=el('div','milestoneDetailHeading');row.append(el('strong','',m.title),el('span','detailState',states[m.status]||'Pending'));selectedDetail.append(row,el('p','',m.detail));if(values)selectedDetail.append(el('p','subtle','Milestone weight: '+percentLabel(values[i])+' · '+ 'Earned: '+percentLabel(milestoneCredit(m,values[i])===null?null:Math.round(milestoneCredit(m,values[i])*10)/10)));if(m.checks?.length){const ul=el('ul','subcheckList');for(const c of m.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',states[c.status]||'Pending'));li.title=t(c.detail);ul.append(li);}selectedDetail.append(ul);}
+ function selectMilestone(i){const m=milestones[i];if(!m)return;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));nodes.forEach((g,j)=>g.classList.toggle('isSelected',j===i));selectedDetail.replaceChildren();const row=el('div','milestoneDetailHeading');row.append(el('strong','',m.title),el('span','detailState',states[m.status]||'Pending'));selectedDetail.append(row,el('p','',m.detail));if(values)selectedDetail.append(el('p','subtle','Milestone weight: '+percentLabel(values[i])+' · '+ 'Earned: '+percentLabel(milestoneCredit(m,values[i])===null?null:Math.round(milestoneCredit(m,values[i])*10)/10)));if(m.checks?.length){const ul=el('ul','subcheckList');for(const c of m.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',Number.isFinite(c.creditWeight)?(states[c.status]||'Pending')+' · '+percentLabel(c.creditWeight)+' weight · '+percentLabel(c.status==='complete'?c.creditWeight:0)+' earned':states[c.status]||'Pending'));li.title=t(c.detail);ul.append(li);}selectedDetail.append(ul);}
  const items=featureGroups.get(m.id)||[];
  if(items.length){
   const featureList=el('ul','subcheckList milestoneFeatures');
@@ -137,7 +140,7 @@ function renderReadiness(p,milestones,percent,weights){
    li.append(el('span','subcheckDot',item.status==='complete'?'✓':'○'),content,el('small','',featureLabel(item.status)));featureList.append(li);
   }
   selectedDetail.append(featureList);
-  if(allocation)selectedDetail.append(el('p','subtle','Remaining milestone acceptance & verification: '+percentLabel(Math.round(allocation.reserve*10)/10)));
+  if(allocation)selectedDetail.append(el('p','subtle','Reserved final milestone acceptance: '+percentLabel(Math.round(allocation.reserve*10)/10)));
  }
 }
  // Space marker heads evenly to avoid collisions; their connectors terminate at weighted thresholds.
@@ -344,7 +347,7 @@ let lastSnapshot=null,refreshing=false;
 async function refreshLiveProgress(){
  if(refreshing)return;refreshing=true;
  try{
-  const r=await fetch('progress.json',{cache:'no-cache'});if(!r.ok)throw Error('Progress data unavailable');
+  const r=await fetch('progress.json',{cache:'no-store'});if(!r.ok)throw Error('Progress data unavailable');
   const m=await refreshOfficialRelease(await r.json());const snapshot=JSON.stringify(m),previous=lastSnapshot;
   if(snapshot!==lastSnapshot){
    const pickerFocused=document.activeElement?.id==='progress-product';
@@ -362,7 +365,7 @@ async function refreshLiveProgress(){
    }
    lastSnapshot=snapshot;
   }
-  $('liveStatus').textContent=t('Live · last checked '+new Date().toLocaleTimeString(isArabic?'ar':'en', {hour:'2-digit',minute:'2-digit',second:'2-digit'}));
+  $('liveStatus').textContent=t('Live · last checked '+new Date().toLocaleTimeString(isArabic?'ar':'en', {hour:'2-digit',minute:'2-digit',second:'2-digit'}))+' · '+t('Snapshot updated '+new Date(m.updatedAt).toLocaleString(isArabic?'ar':'en'));
   $('error').textContent='';
  }catch(_){
   $('liveStatus').textContent=t('Live check unavailable · showing last verified snapshot');
