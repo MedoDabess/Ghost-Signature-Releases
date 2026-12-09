@@ -8,6 +8,34 @@ Versions use numeric `MAJOR.MINOR.PATCH` identifiers. This public changelog reco
 
 ## Release history
 
+## 1.5.3 — 2026-12-09
+
+**by Medo Daabes**
+
+### Added
+- Image Format Changer for PNG, JPG and WebP.
+- Image Compressor with a numeric target file size and KB, MB or GB units; keeps the source format and reduces dimensions when needed.
+- Image editor export dimension presets, font search and favorites, actual-pixel view and color sampling.
+- Non-blocking update notices and deferred reminders.
+- Single-image drag and drop from Home and the image editor, using the existing local import and unsaved-edit safeguards.
+
+### Changed
+- Reduced redundant rendering and temporary image allocations; optimized signature and batch operations.
+- Updated in-app branding using the approved artwork.
+- Settings, Report a problem and Batch Signatures support outside-click dismissal. Active batch processing continues safely.
+- Windows installation requires MD Launcher. If it is missing, setup offers to download and install the verified official Launcher automatically before continuing. An internet connection is required for first-time bootstrap; failure or cancellation stops setup.
+
+### Compatibility
+- Existing signature formats and verification workflows are retained.
+
+### Known limitations
+- Compression is a maximum size target, not a guarantee of an exact byte count. Very small targets may be impossible; image quality or dimensions may decrease. Supported input formats for compression are PNG, JPG and WebP.
+- Re-encoding may damage hidden signatures; keep originals. Animated inputs become still images when re-encoded.
+- Reports are sent only with explicit consent; no automatic image or password uploads. Report contents are retained for 90 days and abuse-prevention receipts for 48 hours.
+- JPEG protection remains experimental. Keep original images.
+
+[Download this version](https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v1.5.3)
+
 ## 1.5.2 — 2026-12-08
 
 **by Medo Daabes**
