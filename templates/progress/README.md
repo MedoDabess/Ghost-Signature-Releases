@@ -14,10 +14,10 @@
 |---|---|---|
 | planned | Not Started | 0 |
 | development | In Development | 0 |
-| testing | Done / Testing | 0 |
+| testing | Done – Testing | 50% of assigned feature weight |
 | complete | Complete | Assigned feature weight |
 
-The developer records implementation state in the same change as the implementation, including when coding is finished but acceptance is pending. This is a reviewed statement of implementation status, not a percentage edit. A functional acceptance check must be named, reproducible, and tied to the correct product version and source/test revision. Each change lists its milestone, weight and acceptance check IDs in `verification`. The reusable reconciler promotes a feature only after all named acceptance checks pass, and removes credit if relevant evidence is invalidated. Automated verification and build/release gates remain distinct. Manual acceptance, where genuinely required, remains an explicit review.
+The developer records implementation state in the same change as the implementation, including when coding is finished but acceptance is pending. This is a reviewed statement of implementation status, not a percentage edit. A functional acceptance check must be named, reproducible, and tied to the correct product version and source/test revision. Each change lists its milestone, weight and acceptance check IDs in `verification`. The reusable reconciler promotes a feature only after all named acceptance checks pass, and removes full credit if relevant evidence is invalidated; reviewed finished implementation retains half until verification. Automated verification and build/release gates remain distinct. Manual acceptance, where genuinely required, remains an explicit review.
 
 The synchronization workflow runs after tracked CI workflows complete, on trusted main progress/config commits, and on a five-minute schedule (GitHub may delay dispatch; the runner must be available). It checks out trusted main scripts into an isolated directory, reads the active release manifest, compares CI evidence with the product revision, and publishes only sanitized public status. It does not publish private source, secrets, or logs. Website polling renders the public snapshot without changing the brand/design.
 
@@ -26,3 +26,7 @@ The synchronization workflow runs after tracked CI workflows complete, on truste
 Copy the shared `scripts/weighted_progress.py`, progress workflow and manifest validation/reconciliation pattern. Configure the product ID, active branch/version selector, runner label, public site destination, dedicated write credential, official-release metadata validation and actual product test workflow/check mappings. Use the example manifest structure, replace the feature names, criteria and weights for the approved scope, then test zero credit, individual exact credit, scope expansion/removal, stale/failed/skipped evidence and fully verified 100%. Do not assume another product's test names or code paths are valid for a new project.
 
 Every scope update must be reflected in the active manifest during the same work session; no user request to manually refresh the percentage is needed. Scope and weights require product judgment at approval time; progress arithmetic and evidence synchronization are automatic thereafter.
+
+### Owner-approved half-credit rule
+
+For weighted features and independent weighted implementation tasks: planned/development = 0, testing (implementation finished) = 50%, complete = 100% of the assigned weight. Label testing work `Done – Testing` and show status, weight and earned percentage together. Unweighted verification checks and independent release gates do not receive partial credit. Preserve the remaining stage acceptance reserve and never count a linked check twice. Update this rule consistently across every product and new template.
