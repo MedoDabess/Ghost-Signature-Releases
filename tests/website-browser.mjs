@@ -23,6 +23,7 @@ async function assertResponsiveWorkspace(page){
    for(const row of detail.querySelectorAll('.subcheck')){
     const label=row.children[1],status=row.children[2];
     if(!label||!status)continue;
+    if(!status.querySelector('.taskCredit')||!/Weight:.*Earned:/.test(status.textContent))errors.push('Missing Weight/Earned: '+label.textContent.slice(0,80));
     const a=rect(label),b=rect(status),r=rect(row);
     if(overlap(a,b)||label.scrollWidth>label.clientWidth+1||status.scrollWidth>status.clientWidth+1||b.left<r.left-.5||b.right>r.right+.5)errors.push('Unreadable task: '+label.textContent.slice(0,80));
     if(innerWidth<=630&&b.top<a.bottom-.5)errors.push('Mobile status must stack below task');
