@@ -141,8 +141,8 @@ function renderReadiness(p,milestones,percent,weights){
  // Dividers and anchors follow the approved cumulative weights; marker heads stay spaced for readability.
  if(values)for(let i=1;i<n;i++)svg.append(svgEl('line',{x1:left+width*thresholds[i]/100,x2:left+width*thresholds[i]/100,y1:barY,y2:barY+30,class:'roadmapDivider','clip-path':'url(#'+id+'-clip)'}));
  const featureGroups=new Map(milestones.map(m=>[m.id,m.features||[]]));
- const selectedDetail=el('div','milestoneDetail');selectedDetail.setAttribute('aria-live','polite');const legend=el('div','roadmapLegend'),nodes=[],buttons=[];
- function selectMilestone(i){const m=milestones[i];if(!m)return;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));nodes.forEach((g,j)=>g.classList.toggle('isSelected',j===i));selectedDetail.replaceChildren();const row=el('div','milestoneDetailHeading');row.append(el('strong','',m.title),el('span','detailState',stageLabel(m)));selectedDetail.append(row,el('p','',m.detail));if(values)selectedDetail.append(el('p','subtle','Milestone weight: '+percentLabel(values[i])+' · '+ 'Earned: '+percentLabel(milestoneCredit(m,values[i])===null?null:Math.round(milestoneCredit(m,values[i])*100)/100)));if(m.checks?.length){const ul=el('ul','subcheckList');for(const c of m.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',checkLabel(m,c)));if(Number.isFinite(c.creditWeight)){const points=el('span','subtle taskCredit','Weight: '+percentLabel(c.creditWeight)+' · Earned: '+percentLabel(earnedWeight(c.status,c.creditWeight)));li.children[2].append(points);}li.title=t(c.detail);ul.append(li);}selectedDetail.append(ul);}
+ const selectedDetail=el('div','milestoneDetail');selectedDetail.id=id+'-detail';selectedDetail.setAttribute('aria-live','polite');const legend=el('div','roadmapLegend'),nodes=[],buttons=[];legend.setAttribute('role','group');legend.setAttribute('aria-label',t('Verification milestones'));
+ function selectMilestone(i){const m=milestones[i];if(!m)return;wrap.dataset.selectedMilestone=m.id;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));nodes.forEach((g,j)=>g.classList.toggle('isSelected',j===i));selectedDetail.replaceChildren();const row=el('div','milestoneDetailHeading');row.append(el('strong','',m.title),el('span','detailState',stageLabel(m)));selectedDetail.append(row,el('p','',m.detail));if(values)selectedDetail.append(el('p','subtle','Milestone weight: '+percentLabel(values[i])+' · '+ 'Earned: '+percentLabel(milestoneCredit(m,values[i])===null?null:Math.round(milestoneCredit(m,values[i])*100)/100)));if(m.checks?.length){const ul=el('ul','subcheckList');for(const c of m.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',checkLabel(m,c)));if(Number.isFinite(c.creditWeight)){const points=el('span','subtle taskCredit','Weight: '+percentLabel(c.creditWeight)+' · Earned: '+percentLabel(earnedWeight(c.status,c.creditWeight)));li.children[2].append(points);}li.title=t(c.detail);ul.append(li);}selectedDetail.append(ul);}
  const items=featureGroups.get(m.id)||[];
  if(items.length){
   const featureList=el('ul','subcheckList milestoneFeatures');
@@ -169,11 +169,11 @@ function renderReadiness(p,milestones,percent,weights){
    g.append(svgEl('circle',{cx:x,cy:y,r:19,class:'roadmapCircle'}));
    g.append(svgEl('text',{x,y:y+1,'text-anchor':'middle','dominant-baseline':'middle',class:'roadmapGlyph'},m.status==='complete'?'✓':m.status==='testing'?'○':m.status==='development'?'↻':String(i+1)));
    svg.append(g);nodes.push(g);
-   const b=el('button','legendItem');b.type='button';b.dataset.state=m.status;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',t(m.title+' — '+(stageLabel(m))));b.append(el('span','legendDot'),el('span','legendLabel',compactNames[m.id]||m.title),el('span','legendState',stageLabel(m)));b.addEventListener('click',()=>selectMilestone(i));buttons.push(b);legend.append(b);
+   const b=el('button','legendItem');b.type='button';b.dataset.state=m.status;b.dataset.milestone=m.id;b.setAttribute('aria-controls',selectedDetail.id);b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',t(m.title+' — '+(stageLabel(m))));b.append(el('span','legendDot'),el('span','legendLabel',compactNames[m.id]||m.title),el('span','legendState',stageLabel(m)));b.addEventListener('click',()=>selectMilestone(i));buttons.push(b);legend.append(b);
  });
  if(percent!==null){const x=left+width*percent/100;svg.append(svgEl('line',{x1:x,x2:x,y1:barY-6,y2:barY+36,class:'roadmapCursor'}));svg.append(svgEl('circle',{cx:x,cy:barY+15,r:5,class:'roadmapCursorDot'}));}
- diagram.append(svg);wrap.append(diagram);if(milestones.length)wrap.append(legend);
- if(milestones.length){wrap.append(selectedDetail);selectMilestone(active?milestones.indexOf(active):milestones.length-1);}
+ diagram.append(svg);wrap.append(diagram);
+ if(milestones.length){const workspace=el('div','milestoneWorkspace');workspace.append(legend,selectedDetail);wrap.append(workspace);selectMilestone(active?milestones.indexOf(active):milestones.length-1);}
  if(idle){wrap.append(el('p','subtle','The next development cycle has not been announced.'));return wrap;}
  const next=el('div','readinessFoot');next.append(el('span','',active?'Next gate: '+active.title:'All recorded readiness milestones complete'),el('span','',p.next.blockers?.length?String(p.next.blockers.length)+' outstanding release requirements':'No outstanding requirements recorded'));wrap.append(next);return wrap;
 }
@@ -199,7 +199,7 @@ function progressPicker(products){
 function captureProgressDetails(){
  const saved=new Map();
  for(const panel of document.querySelectorAll('#progressProductBody > .progressProductPanel')){
-  saved.set(panel.dataset.productId,{version:panel.dataset.version,open:new Set([...panel.querySelectorAll('details[open][data-disclosure]')].map(d=>d.dataset.disclosure))});
+  saved.set(panel.dataset.productId,{version:panel.dataset.version,milestone:panel.querySelector('.readinessHero')?.dataset.selectedMilestone,open:new Set([...panel.querySelectorAll('details[open][data-disclosure]')].map(d=>d.dataset.disclosure))});
  }
  return saved;
 }
@@ -207,6 +207,7 @@ function restoreProgressDetails(saved){
  for(const panel of document.querySelectorAll('#progressProductBody > .progressProductPanel')){
   const old=saved.get(panel.dataset.productId);if(!old||old.version!==panel.dataset.version)continue;
   for(const d of panel.querySelectorAll('details[data-disclosure]'))d.open=old.open.has(d.dataset.disclosure);
+  if(old.milestone){const selected=[...panel.querySelectorAll('.legendItem')].find(b=>b.dataset.milestone===old.milestone);selected?.click();}
  }
 }
 function render(m){if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');$('count').textContent=t(m.products.length+' product'+(m.products.length===1?'':'s'));$('updated').textContent=t('Reviewed '+m.updatedAt);$('methodology').textContent=t(m.methodology.description);
