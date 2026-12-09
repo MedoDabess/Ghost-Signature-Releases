@@ -186,7 +186,7 @@ function renderReadiness(p,milestones,percent,weights){
  if(percent!==null){const x=left+width*percent/100;svg.append(svgEl('line',{x1:x,x2:x,y1:barY-6,y2:barY+36,class:'roadmapCursor'}));svg.append(svgEl('circle',{cx:x,cy:barY+15,r:5,class:'roadmapCursorDot'}));}
  diagram.append(svg);wrap.append(diagram);
  if(milestones.length){const workspace=el('div','milestoneWorkspace');workspace.append(legend,selectedDetail);wrap.append(workspace);selectMilestone(active?milestones.indexOf(active):milestones.length-1);}
- if(idle){wrap.append(el('p','subtle','The next development cycle has not been announced.'));return wrap;}
+ if(idle){if(!(published&&p.id==='ghost-signature'))wrap.append(el('p','subtle','The next development cycle has not been announced.'));return wrap;}
  const next=el('div','readinessFoot');next.append(el('span','',active?'Next gate: '+active.title:'All recorded readiness milestones complete'),el('span','',p.next.blockers?.length?String(p.next.blockers.length)+' outstanding release requirements':'No outstanding requirements recorded'));wrap.append(next);return wrap;
 }
 
@@ -194,7 +194,7 @@ let progressProduct='md-launcher';
 function isEmptyCycle(n){return n?.status==='planned'&&Array.isArray(n.milestones)&&!n.milestones.length&&Object.values(n.changes||{}).every(x=>Array.isArray(x)&&!x.length)&&!n.blockers?.length&&!n.notes?.length;}
 function progressPanel(p,percent){
  const group=el('section','progressProductPanel');group.dataset.productId=p.id;group.dataset.version=p.next?.version||p.released?.version||'';group.hidden=p.id!==progressProduct;
- group.append(el('p','subtle',p.next&&!isEmptyCycle(p.next)?(p.next.version?'v'+p.next.version+' · ':'')+p.next.title:'Development status'));
+ group.append(el('p','subtle',p.next&&!isEmptyCycle(p.next)?(p.next.version?'v'+p.next.version+' · ':'')+p.next.title:(p.id==='ghost-signature'&&p.released?'v'+p.released.version+' · '+t('Released'):'Development status')));
  $('progressProductBody').append(group);return group;
 }
 function progressPicker(products){
