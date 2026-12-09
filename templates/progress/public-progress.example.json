@@ -1,0 +1,105 @@
+{
+  "version": "0.1.0",
+  "title": "Example approved scope",
+  "summary": "Replace these examples with the actual approved product scope.",
+  "status": "development",
+  "weights": {
+    "scope": 2,
+    "foundation": 45,
+    "features": 30,
+    "browser": 13,
+    "windows": 3,
+    "approval": 4,
+    "packaging": 3
+  },
+  "milestones": [
+    {
+      "id": "scope",
+      "title": "Scope approval",
+      "detail": "Approved scope.",
+      "status": "complete"
+    },
+    {
+      "id": "foundation",
+      "title": "Implementation",
+      "detail": "Core workflows.",
+      "status": "planned",
+      "checks": [
+        {
+          "id": "core-accept",
+          "title": "Core feature acceptance",
+          "detail": "Replace with actual acceptance criteria.",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "title": "Features",
+      "detail": "Feature workflows.",
+      "status": "planned",
+      "checks": [
+        {
+          "id": "example-accept",
+          "title": "Example feature acceptance",
+          "detail": "Replace with actual acceptance criteria.",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "title": "browser",
+      "detail": "Define the actual independent gate.",
+      "status": "planned"
+    },
+    {
+      "id": "windows",
+      "title": "windows",
+      "detail": "Define the actual independent gate.",
+      "status": "planned"
+    },
+    {
+      "id": "approval",
+      "title": "approval",
+      "detail": "Define the actual independent gate.",
+      "status": "planned"
+    },
+    {
+      "id": "packaging",
+      "title": "packaging",
+      "detail": "Define the actual independent gate.",
+      "status": "planned"
+    }
+  ],
+  "changes": {
+    "added": [
+      {
+        "title": "Example core feature",
+        "detail": "Replace with approved feature.",
+        "status": "planned",
+        "milestone": "foundation",
+        "weight": 40,
+        "verification": [
+          "core-accept"
+        ]
+      },
+      {
+        "title": "Example secondary feature",
+        "detail": "Replace with approved feature.",
+        "status": "planned",
+        "milestone": "features",
+        "weight": 25,
+        "verification": [
+          "example-accept"
+        ]
+      }
+    ],
+    "changed": [],
+    "fixed": [],
+    "removed": [],
+    "compatibility": []
+  },
+  "blockers": [],
+  "notes": []
+}
