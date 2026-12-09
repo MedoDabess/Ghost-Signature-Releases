@@ -1,11 +1,67 @@
 {
+  "archive": {
+    "ghost-signature": {
+      "1.4.2": {
+        "languages": {
+          "Batchfile": 385,
+          "HTML": 16632,
+          "JavaScript": 12415,
+          "PowerShell": 3156,
+          "Rust": 10751
+        },
+        "scope": "signed-preparation"
+      },
+      "1.5.0": {
+        "languages": {
+          "Batchfile": 385,
+          "HTML": 21310,
+          "JavaScript": 15158,
+          "PowerShell": 3156,
+          "Rust": 30883
+        },
+        "scope": "signed-preparation"
+      },
+      "1.5.1": {
+        "languages": {
+          "Batchfile": 385,
+          "HTML": 32061,
+          "JavaScript": 17677,
+          "PowerShell": 3156,
+          "Rust": 30883
+        },
+        "scope": "signed-preparation"
+      },
+      "1.5.2": {
+        "languages": {
+          "Batchfile": 385,
+          "HTML": 35372,
+          "JavaScript": 27506,
+          "PowerShell": 3156,
+          "Python": 7137,
+          "Rust": 31733
+        },
+        "scope": "signed-preparation"
+      }
+    },
+    "md-launcher": {
+      "1.0.2": {
+        "languages": {
+          "HTML": 37652,
+          "JavaScript": 10905,
+          "Python": 9414,
+          "Rust": 15854
+        },
+        "scope": "publish-build"
+      }
+    }
+  },
   "products": {
     "ghost-signature": {
       "Batchfile": 385,
       "HTML": 49052,
       "JavaScript": 134832,
-      "NSIS": 4188,
-      "PowerShell": 10189,
+      "NSIS": 4208,
+      "PowerShell": 10676,
       "Python": 7137,
       "Rust": 33945
     },
