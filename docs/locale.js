@@ -1,5 +1,12 @@
 'use strict';
 const ARABIC = {
+  "View details": "عرض التفاصيل",
+  "PRODUCT OVERVIEW": "نظرة عامة على البرنامج",
+  "Close product details": "إغلاق تفاصيل البرنامج",
+  "Platform": "النظام",
+  "Latest release": "أحدث إصدار",
+  "UPCOMING UPDATE": "التحديث القادم",
+  "View development": "متابعة التطوير",
   "Languages Used": "اللغات المستخدمة",
   "GitHub language statistics are not available yet.": "إحصاءات اللغات من GitHub غير متاحة بعد.",
   "Powered by GitHub · Live statistics": "مدعوم من GitHub · إحصاءات مباشرة",

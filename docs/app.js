@@ -222,9 +222,70 @@ function restoreProgressDetails(saved){
   if(old.milestone){const selected=[...panel.querySelectorAll('.legendItem')].find(b=>b.dataset.milestone===old.milestone);selected?.click();}
  }
 }
-function render(m){if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');$('count').textContent=t(m.products.length+' product'+(m.products.length===1?'':'s'));$('updated').textContent=t('Reviewed '+m.updatedAt);$('methodology').textContent=t(m.methodology.description);
+// Native product details dialog: one lightweight instance, no third-party dependencies.
+let productDialog=null,dialogProductId=null,dialogTrigger=null;
+function getProductDialog(){
+ if(productDialog)return productDialog;
+ const d=el('dialog','productDialog');d.id='product-details-dialog';
+ d.setAttribute('aria-labelledby','product-details-title');
+ d.setAttribute('aria-describedby','product-details-description');
+ let outsideDown=false;
+ d.addEventListener('pointerdown',e=>{outsideDown=e.target===d;});
+ d.addEventListener('click',e=>{if(outsideDown&&e.target===d)d.close();outsideDown=false;});
+ d.addEventListener('close',()=>{
+  document.documentElement.classList.remove('productDialogOpen');
+  if(dialogTrigger?.isConnected)dialogTrigger.focus({preventScroll:true});
+  else document.querySelector('.product[data-product-id="'+dialogProductId+'"] .productDetailsButton')?.focus({preventScroll:true});
+  dialogTrigger=null;dialogProductId=null;
+ });
+ document.body.append(d);productDialog=d;return d;
+}
+function openProductDetails(p,trigger){
+ const d=getProductDialog();if(d.open)return;
+ dialogProductId=p.id;dialogTrigger=trigger;
+ const shell=el('div','productDialogShell'),head=el('div','productDialogHeader'),identity=el('div','productDialogIdentity'),logo=el('img','productDialogLogo');
+ logo.src=p.id==='md-launcher'?'icons/launcher.png':'icons/ghost-signature.png';logo.alt='';logo.width=64;logo.height=64;
+ const titles=el('div','productDialogTitles'),title=el('h2','',p.name);title.id='product-details-title';
+ titles.append(el('span','productDialogKicker','PRODUCT OVERVIEW'),title);identity.append(logo,titles);
+ const close=el('button','productDialogClose');close.type='button';close.setAttribute('aria-label',t('Close product details'));close.textContent='×';close.addEventListener('click',()=>d.close());
+ head.append(identity,close);
+ const description=el('p','productDialogDescription',p.description);description.id='product-details-description';
+ const facts=el('dl','productDialogFacts');
+ for(const [label,value] of [['Platform',p.platform],['Latest release',p.released?'v'+p.released.version:'Not released'],['In development',p.next&&!isEmptyCycle(p.next)&&p.next.version?'v'+p.next.version:'—']]){
+  const item=el('div','productDialogFact');item.append(el('dt','',label),el('dd','',value));facts.append(item);
+ }
+ shell.append(head,description,facts);
+ if(p.next&&!isEmptyCycle(p.next)){
+  const next=el('div','productDialogNext');next.append(el('span','productDialogKicker','UPCOMING UPDATE'),el('h3','',p.next.title));
+  if(p.next.summary)next.append(el('p','',p.next.summary));shell.append(next);
+ }
+ const actions=el('div','productDialogActions');
+ if(p.released)actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));
+ const progress=el('button','btn productDialogProgress','View development');progress.type='button';
+ progress.addEventListener('click',()=>{
+  d.close();const picker=$('progress-product');if(!picker)return;
+  picker.value=p.id;picker.dispatchEvent(new Event('change',{bubbles:true}));
+  requestAnimationFrame(()=>{picker.focus({preventScroll:true});$('progress').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});
+ });
+ actions.append(progress);shell.append(actions);d.replaceChildren(shell);
+ d.showModal();document.documentElement.classList.add('productDialogOpen');close.focus({preventScroll:true});
+}
+function attachProductDetails(card,p){
+ card.dataset.productId=p.id;
+ const details=el('button','productDetailsButton','View details');details.type='button';
+ details.setAttribute('aria-haspopup','dialog');details.setAttribute('aria-controls','product-details-dialog');
+ const arrow=el('span','productDetailsArrow');arrow.setAttribute('aria-hidden','true');arrow.textContent='↗';details.append(arrow);
+ details.addEventListener('click',()=>openProductDetails(p,details));
+ card.append(details);
+ card.addEventListener('click',e=>{
+  if(e.target.closest('a,button,input,select,textarea,label'))return;
+  if(window.getSelection()?.toString().trim())return;
+  openProductDetails(p,details);
+ });
+}
+function render(m){getProductDialog();if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');$('count').textContent=t(m.products.length+' product'+(m.products.length===1?'':'s'));$('updated').textContent=t('Reviewed '+m.updatedAt);$('methodology').textContent=t(m.methodology.description);
 const products=[...m.products].sort((a,b)=>Number(b.id==='md-launcher')-Number(a.id==='md-launcher'));progressPicker(products);
-for(const p of products){if(p.released&&!version.test(p.released.version))throw Error('Invalid release version');const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');const img=el('img','productLogo');img.src=p.id==='md-launcher'?'icons/launcher.png':'icons/ghost-signature.png';img.alt='';img.width=52;img.height=52;mark.append(img);row.append(mark,el('span','tag',p.released?'v'+p.released.version+' · Released':'Coming soon'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+(p.id==='ghost-signature'?' · Local processing':'')));const actions=el('div','actions');if(p.released)actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));else{const pending=el('button','btn','Download — coming soon');pending.disabled=true;pending.type='button';actions.append(pending);}card.append(actions);$('productList').append(card);
+for(const p of products){if(p.released&&!version.test(p.released.version))throw Error('Invalid release version');const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');const img=el('img','productLogo');img.src=p.id==='md-launcher'?'icons/launcher.png':'icons/ghost-signature.png';img.alt='';img.width=52;img.height=52;mark.append(img);row.append(mark,el('span','tag',p.released?'v'+p.released.version+' · Released':'Coming soon'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+(p.id==='ghost-signature'?' · Local processing':'')));const actions=el('div','actions');if(p.released)actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));else{const pending=el('button','btn','Download — coming soon');pending.disabled=true;pending.type='button';actions.append(pending);}card.append(actions);attachProductDetails(card,p);$('productList').append(card);
 const resources=[['User guide','Installation, tools and troubleshooting.',p.guide],['Changelog','Published features and improvements.',p.changelog],['All releases','Official version history and downloads.',p.releases]];for(const [title,desc,url] of resources){if(!url)continue;const a=link('',url,'resource');a.append(el('strong','',p.name+' · '+title),el('p','',desc));$('resourceList').append(a);}
 if(!p.next||isEmptyCycle(p.next)){const idle=progressPanel(p,p.released?100:0);idle.append(renderReadiness(p,[],p.released?100:0,null));renderHistory(p,idle);continue;}if(p.next.version!=null&&!version.test(p.next.version))throw Error('Invalid target version');
 const raw=p.next.milestones||[],groups=featuresByMilestone(p,raw);
