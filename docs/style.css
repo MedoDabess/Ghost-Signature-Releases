@@ -747,9 +747,9 @@ footer{padding-block:20px 28px;line-height:1.6}
   font-size:14px;text-align:start;font-weight:650;line-height:1.3;margin:0 0 9px
  }
  #comparisonList .languageComparison .languageStatsBar{
-  display:flex;width:100%;height:15px;gap:0;border-radius:5px;direction:ltr;overflow:hidden
+  display:flex;width:100%;height:6px;gap:2px;border-radius:999px;direction:ltr;overflow:hidden
  }
- #comparisonList .languageComparison .languageStatsSegment{flex-grow:0;flex-shrink:0;min-width:0}
+ #comparisonList .languageComparison .languageStatsSegment{flex-grow:0;flex-shrink:1;min-width:0}
  #comparisonList .languageComparison .languageStatsLegend{
   display:flex;flex-wrap:wrap;align-items:center;gap:8px 13px;margin:11px 0 0;padding:0;font-size:12px
  }
@@ -765,7 +765,7 @@ footer{padding-block:20px 28px;line-height:1.6}
   margin:10px 0 0;padding:0;border:0;font-size:10px;line-height:1.4;overflow-wrap:anywhere
  }
  #comparisonList .languageComparison .languageDifferenceRows{display:none}
- #progressProductBody .languageStatsBar{height:12px;gap:0;border-radius:6px}
+ #progressProductBody .languageStatsBar{height:6px;gap:2px;border-radius:999px}
 }
 @media(max-width:350px){
  #comparisonList .languageComparison .languageCompareColumns{padding:10px}
