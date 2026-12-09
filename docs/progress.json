@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-09T05:15:57.113Z",
   "methodology": {
     "label": "Release readiness",
-    "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
+    "description": "Release readiness uses approved milestone weights. Each fully verified feature earns an equal share within its assigned milestone, with one share reserved for final milestone acceptance. Source implementation alone earns no progress. Separate release gates, including the 3% Windows build, require completion.",
     "weights": {
       "scope": 2,
       "performance": 25,
@@ -142,6 +142,11 @@
             {
               "title": "Notification Center",
               "detail": "Anchored bell dropdown; dismiss outside; unread counter, persistent history and deduplicated launcher/app update notifications.",
+              "status": "development"
+            },
+            {
+              "title": "Automatic Update Notifications",
+              "detail": "Notify users about available launcher and app updates; native discovery and event integration started, runtime verification pending.",
               "status": "development"
             },
             {
