@@ -643,3 +643,87 @@ footer{padding-block:20px 28px;line-height:1.6}
  #progressList .completionValue{font-size:23px}
  #progressList .completionUnitLabel{font-size:9px}
 }
+
+
+/* Mobile version comparison — paired columns, shared row rhythm. */
+@media(max-width:760px){
+ #comparisonList .comparisonCard{--compare-gap:10px;padding:clamp(12px,3.5vw,18px);min-width:0;max-width:100%;border-radius:16px}
+ #comparisonList .comparisonCard>.comparisonHead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;margin-bottom:14px;padding-bottom:10px}
+ #comparisonList .comparisonHead .comparisonProductTitle{margin:0;min-width:0;max-width:100%;font-size:20px}
+ #comparisonList .comparisonHead>.subtle{font-size:11px;line-height:1.4}
+ #comparisonList .comparisonSummary{font-size:13px;line-height:1.55;margin:0 0 16px}
+ #comparisonList .comparisonBody{min-width:0}
+ #comparisonList .compareSelectors,
+ #comparisonList .compareVersions,
+ #comparisonList .compareFeatureCols,
+ #comparisonList .languageCompareColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--compare-gap);align-items:stretch;min-width:0}
+ #comparisonList .languageCompareColumns[data-count="1"]{grid-template-columns:minmax(0,1fr)}
+ #comparisonList .compareSelectors{margin:0 0 10px}
+ #comparisonList .compareVersionPicker{min-width:0;gap:5px}
+ #comparisonList .compareVersionPicker>.statLabel{font-size:11px;font-weight:600;line-height:1.25}
+ #comparisonList .compareVersionPicker .comparisonSelect{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:44px;padding:8px 8px;font-size:16px;line-height:1.25;border-radius:9px}
+ #comparisonList .compareVersion{min-width:0;padding:12px 9px;gap:5px;border-radius:10px;align-items:center;text-align:center}
+ #comparisonList .compareVersion>.statLabel{font-size:11px;line-height:1.2}
+ #comparisonList .compareVersion>strong{font-size:clamp(22px,6vw,30px);line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+ #comparisonList .compareVersion>.subtle{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+ #comparisonList .compareGroup{margin-top:24px;min-width:0}
+ #comparisonList .compareGroup>h4{font-size:17px;line-height:1.3;margin:0 0 6px}
+ #comparisonList .compareGroup>p{font-size:12px;line-height:1.5;margin:0 0 12px;overflow-wrap:anywhere}
+ /* Each feature is a shared full-width heading and two equal-width aligned values. */
+ #comparisonList .featureDisclosure,
+ #comparisonList .languageAdvantages,
+ #comparisonList .launcherPerfDisclosure{margin-top:20px;padding-inline:10px;border-radius:12px;min-width:0}
+ #comparisonList .featureDisclosureSummary{gap:8px;min-height:44px;padding:11px 0;line-height:1.35}
+ #comparisonList .featureDisclosureSummary strong{font-size:13px;overflow-wrap:anywhere}
+ #comparisonList .featureDisclosureLabel>.subtle{font-size:11px}
+ #comparisonList .featureComparison{margin-top:8px}
+ #comparisonList .featureCompareRow{padding:13px 0;border-top:1px solid var(--line)}
+ #comparisonList .featureCompareRow>.compareMetricHead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:3px 8px}
+ #comparisonList .featureCompareRow>.compareMetricHead>strong{font-size:13px;line-height:1.4}
+ #comparisonList .featureResult{font-size:11px;text-align:start;line-height:1.35;overflow-wrap:anywhere}
+ #comparisonList .featureCompareRow .compareFeatureCols{grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--readiness-inset,var(--panel2))}
+ #comparisonList .compareFeatureCols>.featureCell{border:0;border-radius:0;background:transparent;padding:10px 9px;min-width:0;gap:6px}
+ #comparisonList .compareFeatureCols>.featureCell+.featureCell{border-inline-start:1px solid var(--line)}
+ #comparisonList .featureVersion{font-size:11px;line-height:1.2;font-variant-numeric:tabular-nums}
+ #comparisonList .featureStatus{font-size:12px;line-height:1.35;min-height:2.7em;overflow-wrap:anywhere}
+ #comparisonList .featureCell p{font-size:12px;line-height:1.5;margin:0;overflow-wrap:anywhere}
+ /* Paired performance results: same scale, side-by-side rather than long vertical bars. */
+ #comparisonList .compareMetric{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px var(--compare-gap);padding:13px 0;min-width:0}
+ #comparisonList .compareMetric>.compareMetricHead,
+ #comparisonList .compareMetric>.compareMissing{grid-column:1/-1}
+ #comparisonList .compareMetricHead{min-width:0;gap:4px 8px;align-items:baseline;flex-wrap:wrap}
+ #comparisonList .compareMetricHead>strong{font-size:13px;line-height:1.4}
+ #comparisonList .compareGain,#comparisonList .compareLoss,#comparisonList .compareUnknown{font-size:11px;white-space:normal;line-height:1.4}
+ #comparisonList .compareBarLine{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:5px;margin:0;padding:9px 8px;border:1px solid var(--line);border-radius:9px;background:var(--readiness-inset,var(--panel2));align-content:start;min-width:0;text-align:start;font-size:11px}
+ #comparisonList .compareBarLine>span{grid-row:1;font-size:11px;font-variant-numeric:tabular-nums}
+ #comparisonList .compareBarLine>strong{grid-row:2;font-size:clamp(14px,4vw,18px);line-height:1.25;text-align:start;overflow-wrap:anywhere;min-width:0}
+ #comparisonList .compareBarLine>progress{grid-row:3;display:block;width:100%;min-width:0;height:7px}
+ #comparisonList .compareMissing{height:auto;min-height:28px;margin:0;padding:5px;text-align:center;line-height:1.3}
+ /* Two historical language cards remain paired, with a separate tidy change table. */
+ #comparisonList .languageComparison .languageStats{padding:10px 8px;min-width:0;border-radius:10px}
+ #comparisonList .languageComparison .languageStats h5{font-size:14px;text-align:center;line-height:1.25;margin:0 0 10px}
+ #comparisonList .languageComparison .languageStatsBar{height:7px;gap:1px}
+ #comparisonList .languageComparison .languageStatsLegend{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:12px 0 0;font-size:11px}
+ #comparisonList .languageComparison .languageStatsItem{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:4px;align-items:baseline;line-height:1.3}
+ #comparisonList .languageComparison .languageStatsDot{width:6px;height:6px;align-self:center}
+ #comparisonList .languageComparison .languageStatsName{min-width:0;overflow-wrap:anywhere}
+ #comparisonList .languageComparison .languageStatsItem>.subtle{margin:0;white-space:nowrap;font-size:10px;font-variant-numeric:tabular-nums}
+ #comparisonList .languageComparison .languageStatsSource{font-size:10px;line-height:1.4;margin-top:10px;padding-top:8px;overflow-wrap:anywhere}
+ #comparisonList .languageComparison .languageStats>p.subtle:not(.languageStatsSource){font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+ #comparisonList .languageChanges{margin:13px 0 0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+ #comparisonList .languageDifferenceRows{margin-top:10px}
+ #comparisonList .languageDifferenceRow{grid-template-columns:minmax(0,1fr) max-content max-content;gap:6px;align-items:baseline;padding:8px 0;font-size:11px;line-height:1.4}
+ #comparisonList .languageDifferenceRow>strong{min-width:0;overflow-wrap:anywhere}
+ #comparisonList .languageDifferenceRow>.subtle,#comparisonList .languageDelta{font-size:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+ #comparisonList .compareEvidence{font-size:11px;line-height:1.5;margin-top:12px}
+ #comparisonList .archiveLink{display:inline-flex;align-items:center;min-height:44px}
+}
+@media(max-width:380px){
+ #comparisonList .comparisonCard{--compare-gap:8px;padding:10px}
+ #comparisonList .compareVersion{padding:10px 6px}
+ #comparisonList .featureDisclosure,#comparisonList .languageAdvantages,#comparisonList .launcherPerfDisclosure{padding-inline:8px}
+ #comparisonList .compareFeatureCols>.featureCell{padding:9px 7px}
+ #comparisonList .languageComparison .languageStats{padding:9px 6px}
+ #comparisonList .languageComparison .languageStatsItem{gap:3px;font-size:10px}
+ #comparisonList .languageDifferenceRow{gap:4px}
+}
