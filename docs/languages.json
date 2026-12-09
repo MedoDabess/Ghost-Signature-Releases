@@ -1,0 +1,18 @@
+{
+  "products": {
+    "ghost-signature": {
+      "Batchfile": 385,
+      "HTML": 9091,
+      "JavaScript": 3526,
+      "Python": 42867,
+      "Rust": 2386
+    },
+    "md-launcher": {
+      "HTML": 37652,
+      "JavaScript": 16250,
+      "Python": 21391,
+      "Rust": 15854
+    }
+  },
+  "schemaVersion": 1
+}
