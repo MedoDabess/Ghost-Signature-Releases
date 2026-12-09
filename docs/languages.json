@@ -2,17 +2,29 @@
   "products": {
     "ghost-signature": {
       "Batchfile": 385,
-      "HTML": 9091,
-      "JavaScript": 3526,
-      "Python": 42867,
-      "Rust": 2386
+      "HTML": 49052,
+      "JavaScript": 134832,
+      "NSIS": 4188,
+      "PowerShell": 10189,
+      "Python": 7137,
+      "Rust": 33945
     },
     "md-launcher": {
-      "HTML": 37652,
-      "JavaScript": 16250,
-      "Python": 21391,
+      "HTML": 42613,
+      "JavaScript": 17925,
+      "Python": 12328,
       "Rust": 15854
     }
   },
-  "schemaVersion": 1
+  "schemaVersion": 1,
+  "sources": {
+    "ghost-signature": {
+      "scope": "development-branch",
+      "version": "1.5.3"
+    },
+    "md-launcher": {
+      "scope": "development-branch",
+      "version": "1.1.0"
+    }
+  }
 }
