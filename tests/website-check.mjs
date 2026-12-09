@@ -49,6 +49,14 @@ assert.equal(calculate(weighted([{title:'Oversized',milestone:'performance',weig
 assert.equal(calculate(weighted([{title:'Wrong group',milestone:'ux',weight:2,status:'complete'}]),w),null);
 const taskFixture=fixture.map(m=>m.id==='performance'?{...m,status:'testing',features:[{title:'Feature',milestone:'performance',weight:12,status:'testing',verification:['linked']}],checks:[{id:'linked',status:'complete'},{id:'independent',status:'complete',creditWeight:3}]}:m);
 assert.equal(calculate(taskFixture,w),9);
+const fullyAllocated=taskFixture.map(m=>m.id==='performance'?{...m,checks:m.checks.map(c=>c.id==='linked'?{...c,verificationWeight:2}:c)}:m);
+assert.equal(calculate(fullyAllocated,w),11);
+assert.equal(calculate(fullyAllocated.map(m=>m.id==='performance'?{...m,checks:m.checks.map(c=>c.id==='linked'?{...c,status:'testing'}:c)}:m),w),10);
+assert.equal(calculate(fullyAllocated.map(m=>m.id==='performance'?{...m,checks:m.checks.map(c=>c.id==='linked'?{...c,creditWeight:2}:c)}:m),w),null);
+const gateBreakdown=fixture.map(m=>m.id==='scope'?{...m,status:'testing',checks:[{id:'a',gateWeight:1,status:'complete'},{id:'b',gateWeight:1,status:'testing'}]}:m);
+assert.equal(calculate(gateBreakdown,w),0);
+assert.equal(calculate(gateBreakdown.map(m=>m.id==='scope'?{...m,status:'complete',checks:m.checks.map(c=>({...c,status:'complete'}))}:m),w),2);
+
 assert.equal(calculate(taskFixture.map(m=>m.id==='performance'?{...m,checks:m.checks.map(c=>c.id==='independent'?{...c,status:'testing'}:c)}:m),w),7.5);
 assert.equal(calculate(taskFixture.map(m=>m.id==='performance'?{...m,checks:m.checks.map(c=>c.id==='linked'?{...c,creditWeight:2}:c)}:m),w),null);
 assert.equal(calculate(taskFixture.map(m=>m.id==='performance'?{...m,checks:m.checks.map(c=>c.id==='independent'?{...c,creditWeight:13}:c)}:m),w),null);
