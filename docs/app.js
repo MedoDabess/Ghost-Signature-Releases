@@ -23,17 +23,21 @@ function milestoneWeights(milestones,weights){
  const values=ids.map(id=>weights[id]);
  return Math.abs(values.reduce((a,b)=>a+b,0)-100)<1e-8?values:null;
 }
+function milestoneComplete(m){
+ return m.status==='complete'&&(m.features||[]).every(f=>f.status==='complete');
+}
 function milestoneCredit(m,weight){
- if(m.status==='complete')return weight;
- const checks=m.checks||[];
- if(['browser','windows','approval','packaging'].includes(m.id))return 0;
- return weight*checks.filter(c=>c.status==='complete').length/(checks.length+1);
+ if(milestoneComplete(m))return weight;
+ const features=m.features||[];
+ if(!features.length||['scope','browser','windows','approval','packaging','review'].includes(m.id))return 0;
+ // Each verified feature earns its share; reserve one share for final stage acceptance.
+ return weight*features.filter(f=>f.status==='complete').length/(features.length+1);
 }
 function readinessPercent(milestones,weights){
  const values=milestoneWeights(milestones,weights);
  if(!values)return null;
  const sum=milestones.reduce((total,m,i)=>total+milestoneCredit(m,values[i]),0);
- return Math.min(milestones.every(m=>m.status==='complete')?100:99.9,Math.round(sum*10)/10);
+ return Math.min(milestones.every(milestoneComplete)?100:99.9,Math.round(sum*10)/10);
 }
 function percentLabel(percent){return percent===null?'—':percent.toFixed(1)+'%';}
 // Existing weighted stages own the approved features; never duplicate them as a separate dashboard.
@@ -55,7 +59,26 @@ function featuresByMilestone(p,milestones){
  for(const item of Object.values(p.next?.changes||{}).flat()){
   if(!item?.title)continue;
   const target=[item.milestone,legacy[item.title],fallback].find(id=>ids.has(id));
-  if(target)groups.get(target).push(item);
+  if(target){
+   const checks=milestones.find(m=>m.id===target)?.checks||[];
+   const explicit=item.verification;
+   // Only named functional acceptance checks may be used for automatic feature credit.
+   const legacyVerification=!launcher?{
+    'Image Format Changer':['format-test','creative-save','creative-native'],
+    'Image Compressor':['compress-test','creative-save','creative-native'],
+    'Existing signature formats':['signature-compat'],
+    'Lazy local font discovery':['fonts-native'],
+    'Preview allocation and image resource cleanup':['preview','benchmark-review','benchmark-native'],
+    'Workspace rendering':['render','benchmark-review','benchmark-native']
+   }:{};
+   const required=Array.isArray(explicit)&&explicit.length?explicit:legacyVerification[item.title];
+   let status=item.status;
+   if(required?.length&&required.every(id=>checks.some(c=>c.id===id))){
+    if(required.every(id=>checks.some(c=>c.id===id&&c.status==='complete')))status='complete';
+    else if(status==='complete')status='testing';
+   }
+   groups.get(target).push({...item,status});
+  }
  }
  return groups;
 }
@@ -63,7 +86,7 @@ function renderReadiness(p,milestones,percent,weights){
  const idle=!p.next||isEmptyCycle(p.next),published=idle&&Boolean(p.released);
  const wrap=el('div','readinessHero'),tag=el('div','readinessKicker','OVERALL RELEASE READINESS');
  const top=el('div','readinessTop'),percentage=el('div','percentage'),number=el('strong','percentValue',percentLabel(percent));
- percentage.append(number,el('span','subtle',published?'Official release published':idle?'No active development cycle':percent===null?'Awaiting approved milestone weights':'Verified weighted milestones and subchecks'));
+ percentage.append(number,el('span','subtle',published?'Official release published':idle?'No active development cycle':percent===null?'Awaiting approved milestone weights':'Verified features and weighted milestones'));
  const state=el('span','readinessState',published?'Released':idle?'Not started':states[p.next.status]||'In development');state.dataset.state=published?'released':idle?'planned':p.next.status||'development';
  top.append(percentage,state);wrap.append(tag,top);
  const last=[...milestones].reverse().find(x=>x.status==='complete'),active=milestones.find(x=>x.status==='testing'||x.status==='development')||milestones.find(x=>x.status!=='complete');
@@ -85,14 +108,14 @@ function renderReadiness(p,milestones,percent,weights){
  if(percent!==null&&percent>0)svg.append(svgEl('rect',{x:left,y:barY,width:width*percent/100,height:30,rx:15,fill:'url(#'+id+'-gradient)',class:'roadmapFill'}));
  // Dividers and anchors follow the approved cumulative weights; marker heads stay spaced for readability.
  if(values)for(let i=1;i<n;i++)svg.append(svgEl('line',{x1:left+width*thresholds[i]/100,x2:left+width*thresholds[i]/100,y1:barY,y2:barY+30,class:'roadmapDivider','clip-path':'url(#'+id+'-clip)'}));
- const featureGroups=featuresByMilestone(p,milestones);
+ const featureGroups=new Map(milestones.map(m=>[m.id,m.features||[]]));
  const selectedDetail=el('div','milestoneDetail');selectedDetail.setAttribute('aria-live','polite');const legend=el('div','roadmapLegend'),nodes=[],buttons=[];
  function selectMilestone(i){const m=milestones[i];if(!m)return;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));nodes.forEach((g,j)=>g.classList.toggle('isSelected',j===i));selectedDetail.replaceChildren();const row=el('div','milestoneDetailHeading');row.append(el('strong','',m.title),el('span','detailState',states[m.status]||'Pending'));selectedDetail.append(row,el('p','',m.detail));if(values)selectedDetail.append(el('p','subtle','Milestone weight: '+percentLabel(values[i])+' · '+ 'Earned: '+percentLabel(Math.round(milestoneCredit(m,values[i])*10)/10)));if(m.checks?.length){const ul=el('ul','subcheckList');for(const c of m.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',states[c.status]||'Pending'));li.title=t(c.detail);ul.append(li);}selectedDetail.append(ul);}
  const items=featureGroups.get(m.id)||[];
  if(items.length){
   const featureList=el('ul','subcheckList milestoneFeatures');
   const verified=items.filter(x=>x.status==='complete').length;
-  selectedDetail.append(el('h4','','Feature development tracker'),el('p','subtle',verified+' / '+items.length+' verified'));
+  selectedDetail.append(el('h4','','Feature development tracker'),el('p','subtle',verified+' / '+items.length+' verified · Only fully verified features earn progress'));
   for(const item of items){
    const li=el('li','subcheck');li.dataset.state=item.status;li.title=t(item.detail);
    const content=el('span','');content.append(el('strong','',item.title),el('p','subtle',item.detail));
@@ -155,7 +178,9 @@ const products=[...m.products].sort((a,b)=>Number(b.id==='md-launcher')-Number(a
 for(const p of products){if(p.released&&!version.test(p.released.version))throw Error('Invalid release version');const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');const img=el('img','productLogo');img.src=p.id==='md-launcher'?'icons/launcher.png':'icons/ghost-signature.png';img.alt='';img.width=52;img.height=52;mark.append(img);row.append(mark,el('span','tag',p.released?'v'+p.released.version+' · Released':'Coming soon'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+(p.id==='ghost-signature'?' · Local processing':'')));const actions=el('div','actions');if(p.released)actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));else{const pending=el('button','btn','Download — coming soon');pending.disabled=true;pending.type='button';actions.append(pending);}card.append(actions);$('productList').append(card);
 const resources=[['User guide','Installation, tools and troubleshooting.',p.guide],['Changelog','Published features and improvements.',p.changelog],['All releases','Official version history and downloads.',p.releases]];for(const [title,desc,url] of resources){if(!url)continue;const a=link('',url,'resource');a.append(el('strong','',p.name+' · '+title),el('p','',desc));$('resourceList').append(a);}
 if(!p.next||isEmptyCycle(p.next)){const idle=progressPanel(p,p.released?100:0);idle.append(renderReadiness(p,[],p.released?100:0,null));renderHistory(p,idle);continue;}if(p.next.version!=null&&!version.test(p.next.version))throw Error('Invalid target version');
-const milestones=p.next.milestones||[],weights=p.next.weights||(p.id==='ghost-signature'?m.methodology.weights:p.weights),percent=readinessPercent(milestones,weights);
+const raw=p.next.milestones||[],groups=featuresByMilestone(p,raw);
+const milestones=raw.map(x=>{const features=groups.get(x.id)||[];return {...x,features,status:x.status==='complete'&&features.some(f=>f.status!=='complete')?'testing':x.status};});
+const weights=p.next.weights||(p.id==='ghost-signature'?m.methodology.weights:p.weights),percent=readinessPercent(milestones,weights);
 const c=progressPanel(p,percent);
 if(p.next.summary)c.append(el('p','updateSummary',p.next.summary));
 c.append(renderReadiness(p,milestones,percent,weights));
