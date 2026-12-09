@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const manifest=JSON.parse(fs.readFileSync('tests/fixtures/active-progress.json','utf8'));
 const comparisonCatalog=JSON.parse(fs.readFileSync('docs/comparisons.json','utf8'));
-const server=createServer((req,res)=>{const n=req.url.split('?')[0]==='/'?'index.html':req.url.split('?')[0].slice(1);if(!['index.html','app.js','locale.js','style.css','progress.json','comparisons.json'].includes(n)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',n.endsWith('.js')?'application/javascript':n.endsWith('.css')?'text/css':n.endsWith('.json')?'application/json':'text/html; charset=utf-8');res.end(n==='progress.json'?JSON.stringify(manifest):fs.readFileSync('docs/'+n));});
+const server=createServer((req,res)=>{const n=req.url.split('?')[0]==='/'?'index.html':req.url.split('?')[0].slice(1);if(!['index.html','app.js','locale.js','style.css','progress.json','comparisons.json','launcher-performance.json','languages.json'].includes(n)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',n.endsWith('.js')?'application/javascript':n.endsWith('.css')?'text/css':n.endsWith('.json')?'application/json':'text/html; charset=utf-8');res.end(n==='progress.json'?JSON.stringify(manifest):fs.readFileSync('docs/'+n));});
 
 async function assertResponsiveWorkspace(page){
  const panel=visibleProgress(page),workspace=panel.locator('.milestoneWorkspace');
@@ -98,6 +98,21 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
  const groups=featuresByMilestone(p,p.next.milestones),expected=readinessPercent(p.next.milestones.map(m=>({...m,features:groups.get(m.id)})),p.next.weights||manifest.methodology.weights);
  for(const viewport of [{width:1920,height:1080},{width:1440,height:900},{width:1280,height:900},{width:1024,height:768},{width:768,height:1024},{width:430,height:932},{width:390,height:844},{width:320,height:568}]){
   const page=await browser.newPage({viewport,isMobile:viewport.width<=430,hasTouch:viewport.width<=768});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('https://api.github.com/**',r=>r.fulfill({status:200,json:{tag_name:'v'+p.released.version,published_at:p.released.publishedAt,html_url:p.released.url,draft:false,prerelease:false,assets:[{name:'Ghost-Signature-'+p.released.version+'-x64-setup.exe',browser_download_url:p.released.download}]}}));await page.goto(url);await page.locator('.readinessHero:visible').waitFor();assert.equal(await page.locator('#progress-product').inputValue(),'md-launcher');await assertCollapsedNotes(page);await assertResponsiveWorkspace(page);await openAllNotes(page);await assertReadableNotes(page);await closeAllNotes(page);assert.equal(await page.locator('.featureRoadmap').count(),0);const launchPanel=visibleProgress(page);await launchPanel.locator('.legendItem').filter({hasText:'Implementation'}).click();assert.match(await launchPanel.locator('.milestoneFeatures').textContent(),/Notification Center/);await launchPanel.locator('.legendItem').filter({hasText:'App library'}).click();assert.match(await launchPanel.locator('.milestoneFeatures').textContent(),/Offline Mode/);await selectProgress(page,'ghost-signature');await assertCollapsedNotes(page);await assertResponsiveWorkspace(page);
+  // Validate the new studio surfaces and actual GitHub language feed for every viewport.
+  const languages=JSON.parse(fs.readFileSync('docs/languages.json','utf8'));
+  for(const id of ['ghost-signature','md-launcher']){
+   await selectProgress(page,id);
+   const panel=visibleProgress(page),stats=panel.locator('.languageStats'),raw=languages.products[id];
+   const total=Object.values(raw).reduce((a,b)=>a+b,0);
+   await stats.locator('.languageStatsBar').waitFor();
+   const actual=await stats.locator('.languageStatsItem').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.querySelector('.languageStatsName').textContent,row.querySelector('.subtle').textContent])));
+   assert.deepEqual(actual,Object.fromEntries(Object.entries(raw).map(([name,bytes])=>[name,(bytes/total*100).toFixed(1)+'%'])));
+   assert.equal(await stats.locator('.languageStatsSegment').count(),Object.keys(raw).length);
+   assert(await stats.evaluate(x=>x.scrollWidth<=x.clientWidth+1),'Language stats must fit');
+  }
+  await selectProgress(page,'ghost-signature');
+  assert(await page.locator('.hero').evaluate(x=>x.scrollWidth<=x.clientWidth+1),'Hero must fit');
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No studio layout overflow');
   assert.equal(await visibleProgress(page).locator('.percentValue').textContent(),percentLabel(expected));
   if(viewport.width<=860){for(const link of await page.locator('.top nav a').all()){assert((await link.boundingBox()).height>=44,'Mobile navigation touch target');}assert((await page.locator('#theme').boundingBox()).height>=44,'Theme touch target');assert.equal(await page.locator('#theme svg').count(),2);const track=await page.locator('.themeTrack').boundingBox();assert(track.width>track.height&&track.height===36,'Compact theme track');}
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No initial horizontal overflow');assert.equal(await visibleProgress(page).locator('progress.srProgress').evaluate(x=>x.value),expected);
