@@ -56,15 +56,6 @@
     }
   },
   "products": {
-    "ghost-signature": {
-      "Batchfile": 385,
-      "HTML": 49052,
-      "JavaScript": 135640,
-      "NSIS": 4208,
-      "PowerShell": 10715,
-      "Python": 7137,
-      "Rust": 33945
-    },
     "md-launcher": {
       "HTML": 42613,
       "JavaScript": 17925,
@@ -74,10 +65,6 @@
   },
   "schemaVersion": 1,
   "sources": {
-    "ghost-signature": {
-      "scope": "development-branch",
-      "version": "1.5.3"
-    },
     "md-launcher": {
       "scope": "development-branch",
       "version": "1.1.0"
