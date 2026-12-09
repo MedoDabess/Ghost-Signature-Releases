@@ -729,35 +729,30 @@ footer{padding-block:20px 28px;line-height:1.6}
 }
 
 
-/* Mobile language composition: full-width proportional bars; paired numbers in a shared table. */
+/* Mobile language composition: one shared row, two directly comparable values. */
 .mobileLanguageOverview{display:none}
 @media(max-width:760px){
  #comparisonList .languageComparison.hasMobileLanguageOverview>.languageCompareColumns,
- #comparisonList .languageComparison.hasMobileLanguageOverview .languageDifferenceRows{display:none}
- #comparisonList .languageComparison .mobileLanguageOverview{display:block;min-width:0}
- #comparisonList .mobileLanguageBars{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--readiness-inset,var(--panel2));min-width:0}
- #comparisonList .mobileLanguageBarRow{display:grid;gap:8px;min-width:0}
- #comparisonList .mobileLanguageBarRow+.mobileLanguageBarRow{margin-top:13px;padding-top:13px;border-top:1px solid var(--line)}
- #comparisonList .mobileLanguageVersion{font-size:14px;line-height:1.2;font-variant-numeric:tabular-nums}
- #comparisonList .mobileLanguageBars .languageStatsBar{height:16px;width:100%;gap:0;direction:ltr;border-radius:6px;background:var(--bar)}
- #comparisonList .mobileLanguageBars .languageStatsSegment{flex-grow:0;flex-shrink:0;min-width:0}
- #comparisonList .mobileLanguageBars .languageStatsSource{padding:0;margin:0;border:0;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
- #comparisonList .mobileLanguageUnavailable{font-size:12px;line-height:1.4;margin:0}
- #comparisonList .mobileLanguageTable{width:100%;table-layout:fixed;border-collapse:collapse;margin:14px 0 0;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums}
- #comparisonList .mobileLanguageTable th,#comparisonList .mobileLanguageTable td{padding:10px 4px;border-bottom:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}
- #comparisonList .mobileLanguageTable thead th{color:var(--muted);font-weight:600;font-size:11px;text-align:center;padding:8px 4px}
- #comparisonList .mobileLanguageTable thead th:first-child{width:44%;text-align:start}
- #comparisonList .mobileLanguageKey{text-align:start;font-size:12px;font-weight:600}
- #comparisonList .mobileLanguageKey .languageStatsDot{display:inline-block;width:8px;height:8px;margin-inline-end:6px;vertical-align:middle}
+ #comparisonList .languageComparison.hasMobileLanguageOverview .languageChanges{display:none}
+ #comparisonList .languageComparison .mobileLanguageOverview{display:block;min-width:0;border:1px solid var(--line);border-radius:12px;padding:4px 10px 10px;background:var(--readiness-inset,var(--panel2))}
+ #comparisonList .mobileLanguageTable{width:100%;table-layout:fixed;border-collapse:collapse;margin:0;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums}
+ #comparisonList .mobileLanguageTable th,#comparisonList .mobileLanguageTable td{padding:13px 5px;border-bottom:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}
+ #comparisonList .mobileLanguageTable thead th{color:var(--muted);font-weight:650;font-size:12px;text-align:center;padding:12px 5px}
+ #comparisonList .mobileLanguageTable thead th:first-child{width:38%;text-align:start;font-size:11px}
+ #comparisonList .mobileLanguageKey{text-align:start;font-size:12px;font-weight:600;overflow-wrap:anywhere}
  #comparisonList .mobileLanguageNumber{text-align:center;direction:ltr;unicode-bidi:isolate}
- #comparisonList .mobileLanguagePercent{display:block;font-size:14px;font-weight:650;line-height:1.25}
- #comparisonList .mobileLanguageDelta{display:block;font-size:10px;color:var(--muted);line-height:1.25;margin-top:3px;white-space:nowrap}
+ #comparisonList .mobileLanguagePercent{display:block;font-size:15px;font-weight:650;line-height:1.25}
+ #comparisonList .mobileLanguageMiniBar{display:block;width:100%;height:6px;margin:6px auto 0;max-width:100%;overflow:hidden;border-radius:3px}
+ #comparisonList .mobileLanguageTrack{fill:var(--bar)}
+ #comparisonList .mobileLanguageSources{padding:9px 5px 0}
+ #comparisonList .mobileLanguageSources p{margin:3px 0;font-size:10px;line-height:1.45;overflow-wrap:anywhere}
+ #comparisonList .mobileLanguageSources strong{font-weight:650}
  #comparisonList .languageCompareColumns[data-count="1"] .languageStatsBar{height:16px;gap:0;border-radius:6px}
  #comparisonList .languageCompareColumns[data-count="1"] .languageStatsLegend{font-size:12px;gap:10px}
  #progressProductBody .languageStatsBar{height:12px;gap:0;border-radius:6px}
 }
 @media(max-width:350px){
- #comparisonList .mobileLanguageBars{padding:10px}
+ #comparisonList .languageComparison .mobileLanguageOverview{padding:3px 6px 8px}
  #comparisonList .mobileLanguageTable th,#comparisonList .mobileLanguageTable td{padding-inline:3px}
  #comparisonList .mobileLanguagePercent{font-size:13px}
 }
