@@ -567,6 +567,38 @@ function languageEntries(product,v){
  const total=entries.reduce((sum,[,bytes])=>sum+bytes,0);
  return total?{scope:record.scope,entries,total}:null;
 }
+// Mobile-only overview: full-width composition strips and one shared language table.
+function mobileLanguageOverview(versions,sets,desktopColumns){
+ if(versions.length!==2||!sets.some(Boolean))return null;
+ const overview=el('div','mobileLanguageOverview'),bars=el('div','mobileLanguageBars');
+ const names=[...new Set(sets.flatMap(data=>data?data.entries.map(([name])=>name):[]))];
+ const maps=sets.map(data=>new Map(data?.entries||[]));
+ const percentage=(i,name)=>sets[i]?100*(maps[i].get(name)||0)/sets[i].total:null;
+ versions.forEach((v,i)=>{
+  const item=el('div','mobileLanguageBarRow');
+  item.append(el('strong','mobileLanguageVersion','v'+v));
+  const original=desktopColumns.children[i],bar=original?.querySelector('.languageStatsBar'),source=original?.querySelector('.languageStatsSource');
+  if(bar){item.append(bar.cloneNode(true));if(source)item.append(source.cloneNode(true));}
+  else item.append(el('p','subtle mobileLanguageUnavailable','Verified historical language statistics are not available yet.'));
+  bars.append(item);
+ });
+ overview.append(bars);
+ const table=el('table','mobileLanguageTable'),thead=el('thead'),head=el('tr'),tbody=el('tbody');
+ for(const label of ['Languages Used',...versions.map(v=>'v'+v)]){const th=el('th','',label);th.scope='col';head.append(th);}
+ thead.append(head);table.append(thead,tbody);
+ for(const name of names){
+  const row=el('tr'),key=el('th','mobileLanguageKey'),dot=el('span','languageStatsDot'),label=el('span','languageStatsName');
+  key.scope='row';dot.style.backgroundColor=Object.hasOwn(languageColors,name)?languageColors[name]:name==='NSIS'?'#a0a0a0':'#8b949e';dot.setAttribute('aria-hidden','true');label.textContent=name;key.append(dot,label);row.append(key);
+  const values=versions.map((_,i)=>percentage(i,name));
+  values.forEach((value,i)=>{
+   const td=el('td','mobileLanguageNumber'),number=el('span','mobileLanguagePercent',value===null?'—':value.toFixed(1)+'%');td.append(number);
+   if(i===1&&values.every(v=>v!==null)){const delta=value-values[0];td.append(el('small','mobileLanguageDelta',(delta>0?'+':'')+delta.toFixed(1)+' pp'));}
+   row.append(td);
+  });
+  tbody.append(row);
+ }
+ overview.append(table);return overview;
+}
 function renderLanguageSection(section){
  const expanded=section.querySelector('.languageAdvantages')?.open||false;
  const versions=section.dataset.versions.split(','),product=section.dataset.productId,sets=versions.map(v=>languageEntries(product,v));
@@ -585,6 +617,7 @@ function renderLanguageSection(section){
   }
   card.append(bar,legend,el('p','subtle languageStatsSource',scopes[data.scope]+' · GitHub Linguist'));cols.append(card);
  });section.append(cols);
+ const mobile=mobileLanguageOverview(versions,sets,cols);section.classList.toggle('hasMobileLanguageOverview',Boolean(mobile));if(mobile)section.append(mobile);
  const names=[...new Set(sets.flatMap(x=>x?x.entries.map(([n])=>n):[]))];
  if(!names.length)return;
  if(sets.length===2&&sets.every(Boolean)){
