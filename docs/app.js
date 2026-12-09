@@ -567,56 +567,6 @@ function languageEntries(product,v){
  const total=entries.reduce((sum,[,bytes])=>sum+bytes,0);
  return total?{scope:record.scope,entries,total}:null;
 }
-// Mobile: one grouped chart for all languages, shared 0–100% axis, version-specific colors.
-function mobileLanguageOverview(versions,sets,desktopColumns){
- if(versions.length!==2||!sets.some(Boolean))return null;
- const overview=el('div','mobileLanguageOverview'),legend=el('div','mobileLanguageChartLegend');
- const names=[...new Set(sets.flatMap(data=>data?data.entries.map(([name])=>name):[]))];
- const maps=sets.map(data=>new Map(data?.entries||[]));
- const percentage=(i,name)=>sets[i]?100*(maps[i].get(name)||0)/sets[i].total:null;
- const fmt=n=>Number(n.toFixed(1))+'%';
- versions.forEach((v,i)=>{
-  const item=el('span','mobileLanguageLegendItem'),dot=el('span','mobileLanguageLegendDot series-'+i);
-  dot.setAttribute('aria-hidden','true');item.append(dot,el('strong','','v'+v));legend.append(item);
- });
- overview.append(legend);
- const viewport=el('div','mobileLanguageChartViewport');viewport.tabIndex=0;viewport.setAttribute('aria-label',t('Languages Used'));
- const groupWidth=72,left=36,right=8,top=18,bottom=220,plotHeight=bottom-top;
- const width=Math.max(300,left+names.length*groupWidth+right);
- const chart=svgEl('svg',{class:'mobileLanguageChart',viewBox:'0 0 '+width+' 258',width:width,height:258,role:'img','aria-label':t('Languages Used')+' · '+versions.map(v=>'v'+v).join(' / ')});
- if(names.length>4)chart.style.minWidth=(left+names.length*64+right)+'px';
- const desc=svgEl('desc',{},names.map(name=>name+': '+versions.map((v,i)=>'v'+v+' '+(percentage(i,name)===null?t('Not verified'):fmt(percentage(i,name)))).join(', ')).join('; '));chart.append(desc);
- for(const tick of [0,25,50,75,100]){
-  const y=bottom-plotHeight*tick/100;
-  chart.append(svgEl('line',{x1:left,y1:y,x2:width-right,y2:y,class:tick===0?'mobileLanguageAxis':'mobileLanguageGrid'}));
-  chart.append(svgEl('text',{x:left-5,y:y+3,'text-anchor':'end',class:'mobileLanguageTick'},tick+'%'));
- }
- const step=(width-left-right)/names.length;
- names.forEach((name,j)=>{
-  const x=left+step*(j+.5),barWidth=Math.min(25,step*.35);
-  versions.forEach((v,i)=>{
-   const value=percentage(i,name),cx=x+(i===0?-1:1)*(barWidth/2+2);
-   const height=value===null?0:plotHeight*value/100,y=bottom-height;
-   const g=svgEl('g',{class:'mobileLanguageChartGroup'});
-   g.append(svgEl('title',{},name+' · v'+v+' · '+(value===null?t('Not verified'):fmt(value))));
-   if(value!==null&&value>0)g.append(svgEl('rect',{x:cx-barWidth/2,y,width:barWidth,height,rx:Math.min(3,height/2),class:'mobileLanguageChartBar series-'+i}));
-   g.append(svgEl('text',{x:cx,y:Math.max(10,y-4),'text-anchor':'middle',class:'mobileLanguageChartValue series-'+i},value===null?'—':fmt(value)));
-   chart.append(g);
-  });
-  const label=svgEl('text',{x,y:236,'text-anchor':'middle',class:'mobileLanguageChartName'});
-  const chunks=name.match(/.{1,11}/gu)||[name];
-  chunks.slice(0,2).forEach((part,k)=>label.append(svgEl('tspan',{x,dy:k?11:0},k===1&&chunks.length>2?part.slice(0,9)+'…':part)));
-  label.append(svgEl('title',{},name));chart.append(label);
- });
- viewport.append(chart);overview.append(viewport);
- const notes=el('div','mobileLanguageSources');
- versions.forEach((v,i)=>{
-  const source=desktopColumns.children[i]?.querySelector('.languageStatsSource');
-  const line=el('p','subtle');line.append(el('strong','','v'+v+' · '),el('span','',source?source.textContent:'Not verified'));notes.append(line);
- });
- if(sets.some(data=>!data))notes.append(el('p','subtle','Verified historical language statistics are not available yet.'));
- overview.append(notes);return overview;
-}
 function renderLanguageSection(section){
  const expanded=section.querySelector('.languageAdvantages')?.open||false;
  const versions=section.dataset.versions.split(','),product=section.dataset.productId,sets=versions.map(v=>languageEntries(product,v));
@@ -635,7 +585,6 @@ function renderLanguageSection(section){
   }
   card.append(bar,legend,el('p','subtle languageStatsSource',scopes[data.scope]+' · GitHub Linguist'));cols.append(card);
  });section.append(cols);
- const mobile=mobileLanguageOverview(versions,sets,cols);section.classList.toggle('hasMobileLanguageOverview',Boolean(mobile));if(mobile)section.append(mobile);
  const names=[...new Set(sets.flatMap(x=>x?x.entries.map(([n])=>n):[]))];
  if(!names.length)return;
  if(sets.length===2&&sets.every(Boolean)){
