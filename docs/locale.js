@@ -1,5 +1,8 @@
 'use strict';
 const ARABIC = {
+  "MD Softwares": "MD Softwares",
+  "MD Softwares — Medo Daabes": "MD Softwares — ميدو دعبس",
+  "© Medo Daabes · MD Softwares": "© ميدو دعبس · MD Softwares",
   "Available for Ghost Signature v1.5.3": "متاح للتوقيع الشبح 1.5.3",
   "Report a problem": "الإبلاغ عن مشكلة",
   "Reporting requires JavaScript. Never share private signature passwords, sensitive images or secret credits.": "يتطلب الإبلاغ تشغيل جافاسكريبت. لا تشارك كلمات مرور التوقيع أو الصور الحساسة أو بيانات النسب السرية.",
