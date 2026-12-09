@@ -112,6 +112,50 @@ async function selectProgress(page,id){
 
 await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
 try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'+server.address().port;
+ // Verify the actual published progress data, independently of the historical regression fixture.
+ const actualManifest=JSON.parse(fs.readFileSync('docs/progress.json','utf8'));
+ const actualGhost=actualManifest.products.find(p=>p.id==='ghost-signature');
+ if(actualGhost?.next?.version==='1.6.0'){
+  const currentLanguages=JSON.parse(fs.readFileSync('docs/languages.json','utf8'));
+  for(const [engine,viewport] of [[chromium,{width:1440,height:900}],[webkit,{width:390,height:844}]]){
+   const liveBrowser=await engine.launch({headless:true});
+   try{
+    const page=await liveBrowser.newPage({viewport});
+    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));
+    await page.route('**/progress.json',r=>r.fulfill({json:actualManifest}));
+    await page.goto(url);
+    await page.locator('#progress-product').waitFor();
+    await selectProgress(page,'ghost-signature');
+    const panel=visibleProgress(page);
+    assert.equal(await panel.getAttribute('data-version'),'1.6.0');
+    const src=fs.readFileSync('docs/app.js','utf8');
+    const helpers=src.slice(src.indexOf('function milestoneWeights('),src.indexOf('function renderReadiness('));
+    const {readinessPercent,featuresByMilestone,percentLabel}=new Function(helpers+';return {readinessPercent,featuresByMilestone,percentLabel};')();
+    const rows=actualGhost.next.milestones;
+    const groups=featuresByMilestone(actualGhost,rows);
+    const expected=readinessPercent(rows.map(m=>({...m,features:groups.get(m.id)})),actualGhost.next.weights);
+    assert(Number.isFinite(expected));
+    assert.equal(await panel.locator('.percentValue').textContent(),percentLabel(expected));
+    assert.equal(await panel.locator('.roadmapNode').count(),rows.length);
+    await page.evaluate(()=>refreshLanguages());
+    const card=panel.locator('.languageStats');
+    assert((await card.locator('h4').textContent()).endsWith('v1.6.0'));
+    const source=currentLanguages.sources?.['ghost-signature'];
+    if(source?.version==='1.6.0'){
+     const raw=currentLanguages.products['ghost-signature'];
+     const total=Object.values(raw).reduce((a,b)=>a+b,0);
+     await card.locator('.languageStatsBar').waitFor();
+     const labels=await card.locator('.languageStatsItem').evaluateAll(items=>Object.fromEntries(items.map(row=>[row.querySelector('.languageStatsName').textContent,row.querySelector('.subtle').textContent])));
+     assert.deepEqual(labels,Object.fromEntries(Object.entries(raw).map(([name,bytes])=>[name,(bytes/total*100).toFixed(1)+'%'])));
+    }
+    await assertResponsiveWorkspace(page);
+    assert.deepEqual(errors,[]);
+    await page.close();
+   }finally{await liveBrowser.close();}
+  }
+  console.log('PASS actual native 1.6 snapshot, readiness and language panel in Chromium and WebKit');
+ }
  const reportPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});let reports=[],fail=true;await reportPage.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));await reportPage.route('https://md-report-intake.mohammeddabess359.workers.dev/api/v1/reports',async r=>{const data=r.request().postDataJSON();reports.push(data);return r.fulfill({status:fail?503:201,headers:{'Access-Control-Allow-Origin':'*'},json:fail?{error:'Unavailable'}:{id:data.requestId,status:'new',environment:'production'}});});await reportPage.goto(url);assert(await reportPage.locator('#websiteReportForm').isHidden());await reportPage.locator('#websiteReportOpen').click();await reportPage.locator('#websiteReportForm').waitFor();await reportPage.locator('#websiteReportTitle').fill('Synthetic website report');await reportPage.locator('#websiteReportDescription').fill('Synthetic production test only.');await reportPage.locator('#websiteReportSend').click();assert.equal(reports.length,0);await reportPage.locator('#websiteReportConsent').check();await reportPage.locator('#websiteReportSend').click();await reportPage.waitForFunction(()=>document.getElementById('websiteReportStatus').textContent.includes('not confirmed'));fail=false;await reportPage.locator('#websiteReportSend').click();await reportPage.waitForFunction(()=>document.getElementById('websiteReportStatus').textContent.startsWith('Report received.'));assert.equal(reports.length,2);assert.equal(reports[0].requestId,reports[1].requestId);assert.equal(reports[1].source,'website');assert.equal(await reportPage.locator('#websiteReportTitle').inputValue(),'');await reportPage.close();
  const desktopReport=await browser.newPage({viewport:{width:1440,height:900}});await desktopReport.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));await desktopReport.goto(url);assert(await desktopReport.locator('#websiteReportForm').isHidden());await desktopReport.locator('#websiteReportOpen').click();assert(await desktopReport.locator('#websiteReportForm').isVisible());await desktopReport.locator('#websiteReportOpen').click();assert(await desktopReport.locator('#websiteReportForm').isHidden());await desktopReport.close();
  const p=manifest.products.find(x=>x.id==='ghost-signature');
