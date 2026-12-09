@@ -108,14 +108,14 @@ jobs:
             ghost_ref=$(gh api repos/MedoDabess/MD-Ghost-Signature/commits/main --jq .sha) || return 1
             launcher_ref=$(gh api repos/MedoDabess/MD-Launcher/commits/main --jq .sha) || return 1
             [[ "$ghost_ref" =~ ^[0-9a-f]{40}$ && "$launcher_ref" =~ ^[0-9a-f]{40}$ ]] || return 1
-            for p in scripts/sync-public-progress.py scripts/live_progress.py scripts/progress_evidence.py scripts/test_progress_evidence.py tests/test_live_progress.py; do
+            for p in scripts/sync-public-progress.py scripts/weighted_progress.py scripts/live_progress.py scripts/progress_evidence.py scripts/test_progress_evidence.py tests/test_live_progress.py; do
               gh api -H 'Accept: application/vnd.github.raw+json' "repos/MedoDabess/MD-Ghost-Signature/contents/$p?ref=$ghost_ref" > "$work/ghost/$p" || return 1
             done
             # The launcher checker needs history and a limited set of source files.
             git clone --quiet --filter=blob:none --single-branch --branch main --no-checkout https://github.com/MedoDabess/MD-Launcher.git "$work/launcher" || return 1
-            git -C "$work/launcher" sparse-checkout set --no-cone '/public-progress.json' '/src-tauri/tauri.conf.json' '/src-tauri/src/main.rs' '/ui/desktop.js' '/ui/index.html' '/.github/workflows/windows.yml' '/scripts/sync-public-progress.py' || return 1
+            git -C "$work/launcher" sparse-checkout set --no-cone '/public-progress.json' '/src-tauri/tauri.conf.json' '/src-tauri/src/main.rs' '/ui/desktop.js' '/ui/index.html' '/.github/workflows/windows.yml' '/scripts/sync-public-progress.py' '/scripts/weighted_progress.py' || return 1
             git -C "$work/launcher" checkout --quiet --detach "$launcher_ref" || return 1
-            for p in public-progress.json src-tauri/tauri.conf.json src-tauri/src/main.rs ui/desktop.js ui/index.html scripts/sync-public-progress.py; do
+            for p in public-progress.json src-tauri/tauri.conf.json src-tauri/src/main.rs ui/desktop.js ui/index.html scripts/sync-public-progress.py scripts/weighted_progress.py; do
               [[ -f "$work/launcher/$p" && ! -L "$work/launcher/$p" ]] || return 1
             done
           }
