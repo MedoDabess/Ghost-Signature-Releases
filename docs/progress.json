@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T08:12:44+00:00",
+  "updatedAt": "2026-12-09T08:40:17+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -422,15 +422,15 @@
               {
                 "id": "preview",
                 "title": "Preview allocation and pixel fidelity",
-                "detail": "Verify exact preview pixels and released preview buffers in Chromium.",
-                "status": "complete",
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing",
                 "verificationWeight": 0.5
               },
               {
                 "id": "render",
                 "title": "Redundant rendering and translation",
-                "detail": "Verify redundant canvas draws are eliminated and dynamic translations still work.",
-                "status": "complete",
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing",
                 "verificationWeight": 0.5
               },
               {
@@ -450,15 +450,15 @@
               {
                 "id": "signature-opt",
                 "title": "Signature processing optimization",
-                "detail": "Verify session reuse, responsive bit processing and signature/pixel parity.",
-                "status": "complete",
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing",
                 "creditWeight": 3
               },
               {
                 "id": "benchmark-browser",
                 "title": "Matched browser benchmark",
-                "detail": "Run the matched baseline and candidate benchmark with parity checks; not native Windows performance.",
-                "status": "complete",
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing",
                 "creditWeight": 0.5
               },
               {
@@ -493,29 +493,29 @@
               {
                 "id": "navigation",
                 "title": "Navigation and editor workflow",
-                "detail": "Verify home, creative tools and editor navigation in Chromium.",
-                "status": "complete",
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing",
                 "creditWeight": 2.5
               },
               {
                 "id": "keyboard",
                 "title": "Keyboard and focus controls",
-                "detail": "Verify editor shortcuts, splitter keyboard control and focus exit in Chromium.",
-                "status": "complete",
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing",
                 "creditWeight": 1.5
               },
               {
                 "id": "feedback",
                 "title": "Feedback and error handling",
-                "detail": "Verify visible cancellation, failed save and dirty-work feedback.",
-                "status": "complete",
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing",
                 "creditWeight": 1.5
               },
               {
                 "id": "zoom",
                 "title": "Preview zoom and fit",
-                "detail": "Verify actual-size, fit and synchronized preview controls.",
-                "status": "complete",
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing",
                 "creditWeight": 1.5
               },
               {
@@ -564,8 +564,8 @@
               {
                 "id": "format-test",
                 "title": "Format Changer browser verification",
-                "detail": "Verify three output formats, dimensions and transparency on a synthetic fixture.",
-                "status": "complete",
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing",
                 "verificationWeight": 0.2
               },
               {
@@ -578,15 +578,15 @@
               {
                 "id": "compress-test",
                 "title": "Image Compressor browser verification",
-                "detail": "Verify target size, unit selection, format preservation, output invalidation and invalid-image handling.",
-                "status": "complete",
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing",
                 "verificationWeight": 0.2
               },
               {
                 "id": "creative-save",
                 "title": "Creative tools export and save handling",
-                "detail": "Verify exported bytes and mock native save cancellation and failure.",
-                "status": "complete",
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing",
                 "verificationWeight": 0.2
               },
               {
@@ -606,8 +606,8 @@
               {
                 "id": "signature-compat",
                 "title": "Signature regression verification",
-                "detail": "Core signature regression passed in the matching Windows build's npm test suite.",
-                "status": "complete",
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing",
                 "verificationWeight": 0.2
               }
             ]
@@ -628,22 +628,22 @@
               {
                 "id": "notice",
                 "title": "Non-blocking update notice",
-                "detail": "Verify a mocked updater announces without automatically installing.",
-                "status": "complete",
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing",
                 "creditWeight": 2
               },
               {
                 "id": "defer",
                 "title": "Defer and retry behavior",
-                "detail": "Verify dismissal, later versions and retry behavior with mocked updater.",
-                "status": "complete",
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing",
                 "creditWeight": 1.5
               },
               {
                 "id": "safety",
                 "title": "Unsaved work and update confirmation",
-                "detail": "Verify mocked update guards, confirmation and failure handling.",
-                "status": "complete",
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing",
                 "creditWeight": 1.5
               },
               {
@@ -665,14 +665,14 @@
           {
             "id": "browser",
             "title": "Browser verification",
-            "detail": "Automated verification of the current source revision passed.",
-            "status": "complete"
+            "detail": "Awaiting automated verification of the current source revision.",
+            "status": "development"
           },
           {
             "id": "windows",
             "title": "Windows preview",
-            "detail": "Windows build workflow and Windows job passed for the current source revision. Native installed application acceptance remains separate.",
-            "status": "complete"
+            "detail": "Awaiting automated verification of the current source revision.",
+            "status": "development"
           },
           {
             "id": "approval",
@@ -798,7 +798,7 @@
             {
               "title": "Existing signature formats",
               "detail": "Preserve encrypted signature formats and verification workflows; regression checks are required for each source revision.",
-              "status": "complete",
+              "status": "testing",
               "milestone": "features",
               "weight": 2,
               "verification": [
