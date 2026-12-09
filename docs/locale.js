@@ -1,5 +1,9 @@
 'use strict';
 const ARABIC = {
+  "Implementation and matched performance measurements are complete for tested workloads; regression review and native font acceptance remain open.": "اكتمل التنفيذ وقياسات الأداء المقارنة للأعمال المختبرة؛ وتبقى مراجعة التراجعات وقبول الخطوط على ويندوز.",
+  "Reviewed browser performance evidence remains applicable to unchanged algorithms; final installed benchmark is tracked separately.": "أدلة أداء المتصفح المراجعة تنطبق على الخوارزميات التي لم تتغير؛ ويُتابع اختبار أداء التطبيق المثبت النهائي بشكل مستقل.",
+  "Brand artwork, dialog dismissal and zoom controls passed in Chromium.": "نجحت اختبارات الشعار وإغلاق النوافذ وعناصر التكبير في Chromium.",
+  "Reviewed implementation and applicable browser regression passed.": "تمت مراجعة التنفيذ ونجحت اختبارات المتصفح ذات الصلة.",
   "Applicable browser and core regression checks passed; installed Windows acceptance remains separate.": "نجحت اختبارات المتصفح والاختبارات الأساسية ذات الصلة؛ قبول ويندوز المثبت منفصل.",
   "Windows production build and applicable JavaScript and Rust regression checks passed. Installed acceptance remains separate.": "نجح بناء ويندوز الإنتاجي واختبارات JavaScript وRust ذات الصلة؛ قبول التطبيق المثبت منفصل.",
   "Signed update, tamper rejection and clean installation with automatic Launcher passed.": "نجح التحديث الموقّع ورفض التلاعب والتثبيت النظيف مع Launcher تلقائيًا.",

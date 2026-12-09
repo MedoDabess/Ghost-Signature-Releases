@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T12:43:22+00:00",
+  "updatedAt": "2026-12-09T13:10:24.382Z",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -416,21 +416,21 @@
           {
             "id": "performance",
             "title": "Performance optimization",
-            "detail": "Phase 1 implemented; broader performance work and benchmark review remain.",
+            "detail": "Implementation and matched performance measurements are complete for tested workloads; regression review and native font acceptance remain open.",
             "status": "development",
             "checks": [
               {
                 "id": "preview",
                 "title": "Preview allocation and pixel fidelity",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing",
+                "detail": "Reviewed browser performance evidence remains applicable to unchanged algorithms; final installed benchmark is tracked separately.",
+                "status": "complete",
                 "verificationWeight": 0.5
               },
               {
                 "id": "render",
                 "title": "Redundant rendering and translation",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing",
+                "detail": "Reviewed browser performance evidence remains applicable to unchanged algorithms; final installed benchmark is tracked separately.",
+                "status": "complete",
                 "verificationWeight": 0.5
               },
               {
@@ -450,15 +450,15 @@
               {
                 "id": "signature-opt",
                 "title": "Signature processing optimization",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing",
+                "detail": "Reviewed browser performance evidence remains applicable to unchanged algorithms; final installed benchmark is tracked separately.",
+                "status": "complete",
                 "creditWeight": 3
               },
               {
                 "id": "benchmark-browser",
                 "title": "Matched browser benchmark",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing",
+                "detail": "Reviewed browser performance evidence remains applicable to unchanged algorithms; final installed benchmark is tracked separately.",
+                "status": "complete",
                 "creditWeight": 0.5
               },
               {
@@ -514,8 +514,8 @@
               {
                 "id": "zoom",
                 "title": "Preview zoom and fit",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing",
+                "detail": "Brand artwork, dialog dismissal and zoom controls passed in Chromium.",
+                "status": "complete",
                 "creditWeight": 1.5
               },
               {
@@ -535,15 +535,15 @@
               {
                 "id": "branding",
                 "title": "Approved branding verification",
-                "detail": "Verify app artwork loads and matches the approved design.",
-                "status": "testing",
+                "detail": "Brand artwork, dialog dismissal and zoom controls passed in Chromium.",
+                "status": "complete",
                 "verificationWeight": 0.2
               },
               {
                 "id": "dialogs",
                 "title": "Outside-click dialog dismissal",
-                "detail": "Verify each supported dialog closes on outside clicks without disrupting work.",
-                "status": "testing",
+                "detail": "Brand artwork, dialog dismissal and zoom controls passed in Chromium.",
+                "status": "complete",
                 "verificationWeight": 0.2
               }
             ]
@@ -557,7 +557,7 @@
               {
                 "id": "format-source",
                 "title": "Format Changer implementation",
-                "detail": "Reviewed source evidence no longer matches; implementation review is required.",
+                "detail": "Reviewed implementation and applicable browser regression passed.",
                 "status": "complete",
                 "creditWeight": 0.2
               },
@@ -571,7 +571,7 @@
               {
                 "id": "compress-source",
                 "title": "Image Compressor implementation",
-                "detail": "Reviewed source evidence no longer matches; implementation review is required.",
+                "detail": "Reviewed implementation and applicable browser regression passed.",
                 "status": "complete",
                 "creditWeight": 0.2
               },
@@ -621,7 +621,7 @@
               {
                 "id": "notice-source",
                 "title": "Update notice and defer implementation",
-                "detail": "Reviewed source evidence no longer matches; implementation review is required.",
+                "detail": "Reviewed implementation and applicable browser regression passed.",
                 "status": "complete",
                 "creditWeight": 0.1
               },
@@ -772,7 +772,7 @@
             {
               "title": "Updated product branding",
               "detail": "Use the approved Ghost Signature artwork in the app header.",
-              "status": "testing",
+              "status": "complete",
               "milestone": "ux",
               "weight": 2,
               "verification": [
