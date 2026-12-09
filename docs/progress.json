@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T06:40:01+00:00",
+  "updatedAt": "2026-12-09T06:41:17+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses version-specific milestone and feature weights based on importance and complexity. Only fully verified features earn their assigned percentage points. Remaining milestone credit requires final acceptance; independent release gates require completion.",
@@ -642,8 +642,8 @@
           {
             "id": "packaging",
             "title": "Signed release readiness",
-            "detail": "Private signed candidate preparation is tracked separately; official release evidence and draft packaging remain required.",
-            "status": "testing"
+            "detail": "Awaiting automated verification of the current source revision.",
+            "status": "development"
           }
         ],
         "changes": {
