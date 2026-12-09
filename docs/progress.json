@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T07:15:29+00:00",
+  "updatedAt": "2026-12-09T07:15:32+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific weights based on importance and complexity. Finished implementation under testing earns half its weight; fully verified features and independent tasks earn full weight. Not started and in-development work earn zero. Final acceptance and independent release gates require completion.",
@@ -423,25 +423,29 @@
                 "id": "preview",
                 "title": "Preview allocation and pixel fidelity",
                 "detail": "Verify exact preview pixels and released preview buffers in Chromium.",
-                "status": "complete"
+                "status": "complete",
+                "verificationWeight": 0.5
               },
               {
                 "id": "render",
                 "title": "Redundant rendering and translation",
                 "detail": "Verify redundant canvas draws are eliminated and dynamic translations still work.",
-                "status": "complete"
+                "status": "complete",
+                "verificationWeight": 0.5
               },
               {
                 "id": "fonts-source",
                 "title": "Lazy font discovery implementation",
                 "detail": "Review deferred font discovery when text or layers tools open.",
-                "status": "complete"
+                "status": "complete",
+                "creditWeight": 0.3
               },
               {
                 "id": "fonts-native",
                 "title": "Windows font discovery and first use",
                 "detail": "Verify installed Windows fonts, first-use latency and failure handling.",
-                "status": "testing"
+                "status": "testing",
+                "verificationWeight": 0.4
               },
               {
                 "id": "signature-opt",
@@ -454,25 +458,29 @@
                 "id": "benchmark-browser",
                 "title": "Matched browser benchmark",
                 "detail": "Run the matched baseline and candidate benchmark with parity checks; not native Windows performance.",
-                "status": "complete"
+                "status": "complete",
+                "creditWeight": 0.5
               },
               {
                 "id": "benchmark-review",
                 "title": "Benchmark result acceptance",
                 "detail": "Review measured timings and regressions against the previous stable release.",
-                "status": "testing"
+                "status": "testing",
+                "verificationWeight": 0.4
               },
               {
                 "id": "benchmark-native",
                 "title": "Native performance and memory",
                 "detail": "Measure Windows startup, memory and representative workloads.",
-                "status": "testing"
+                "status": "testing",
+                "verificationWeight": 0.6
               },
               {
                 "id": "remaining",
                 "title": "Remaining approved performance work",
                 "detail": "Review and implement remaining performance optimizations.",
-                "status": "testing"
+                "status": "testing",
+                "creditWeight": 0.4
               }
             ]
           },
@@ -521,19 +529,22 @@
                 "id": "native-ux",
                 "title": "Native user experience acceptance",
                 "detail": "Verify real Windows dialogs, navigation and workflow behavior.",
-                "status": "testing"
+                "status": "testing",
+                "verificationWeight": 0.4
               },
               {
                 "id": "branding",
                 "title": "Approved branding verification",
                 "detail": "Verify app artwork loads and matches the approved design.",
-                "status": "testing"
+                "status": "testing",
+                "verificationWeight": 0.2
               },
               {
                 "id": "dialogs",
                 "title": "Outside-click dialog dismissal",
                 "detail": "Verify each supported dialog closes on outside clicks without disrupting work.",
-                "status": "testing"
+                "status": "testing",
+                "verificationWeight": 0.2
               }
             ]
           },
@@ -547,49 +558,57 @@
                 "id": "format-source",
                 "title": "Format Changer implementation",
                 "detail": "Reviewed source evidence no longer matches; implementation review is required.",
-                "status": "testing"
+                "status": "testing",
+                "creditWeight": 0.2
               },
               {
                 "id": "format-test",
                 "title": "Format Changer browser verification",
                 "detail": "Verify three output formats, dimensions and transparency on a synthetic fixture.",
-                "status": "complete"
+                "status": "complete",
+                "verificationWeight": 0.2
               },
               {
                 "id": "compress-source",
                 "title": "Image Compressor implementation",
                 "detail": "Reviewed source evidence no longer matches; implementation review is required.",
-                "status": "testing"
+                "status": "testing",
+                "creditWeight": 0.2
               },
               {
                 "id": "compress-test",
                 "title": "Image Compressor browser verification",
                 "detail": "Verify target size, unit selection, format preservation, output invalidation and invalid-image handling.",
-                "status": "complete"
+                "status": "complete",
+                "verificationWeight": 0.2
               },
               {
                 "id": "creative-save",
                 "title": "Creative tools export and save handling",
                 "detail": "Verify exported bytes and mock native save cancellation and failure.",
-                "status": "complete"
+                "status": "complete",
+                "verificationWeight": 0.2
               },
               {
                 "id": "creative-native",
                 "title": "Native creative tools and real-image acceptance",
                 "detail": "Verify Windows saves, representative real images, memory and signature compatibility warnings.",
-                "status": "testing"
+                "status": "testing",
+                "verificationWeight": 0.3
               },
               {
                 "id": "reporting",
                 "title": "In-app and website reporting",
                 "detail": "Private preview reporting implementation and staging intake regression passed; production and installed-app acceptance remain pending.",
-                "status": "testing"
+                "status": "testing",
+                "verificationWeight": 0.3
               },
               {
                 "id": "signature-compat",
                 "title": "Signature regression verification",
                 "detail": "Core signature regression passed in the matching Windows build's npm test suite.",
-                "status": "complete"
+                "status": "complete",
+                "verificationWeight": 0.2
               }
             ]
           },
@@ -603,7 +622,8 @@
                 "id": "notice-source",
                 "title": "Update notice and defer implementation",
                 "detail": "Reviewed source evidence no longer matches; implementation review is required.",
-                "status": "testing"
+                "status": "testing",
+                "creditWeight": 0.1
               },
               {
                 "id": "notice",
@@ -637,7 +657,8 @@
                 "id": "launcher-prerequisite",
                 "title": "MD Launcher installation prerequisite",
                 "detail": "Verify current installer blocks installation without Launcher and permits installation with Launcher.",
-                "status": "testing"
+                "status": "testing",
+                "verificationWeight": 0.2
               }
             ]
           },
@@ -826,7 +847,7 @@
           "From 1.5.3 onward, feature regression, matched performance measurements and native Windows acceptance are mandatory; packaging cannot substitute for evidence.",
           "Readiness uses approved milestone weights: finished implementation awaiting acceptance earns half of its feature weight; fully verified work earns its full weight. Independent release gates and final stage acceptance are binary.",
           "A changed source revision or skipped, failed or missing verification cannot retain full verification credit; reviewed finished implementation may retain half until acceptance.",
-          "Independent weighted tasks follow the same lifecycle credit. Feature-linked checks and implementation-only checks never earn duplicate credit."
+          "Every recorded check has its own share of the existing stage budget. Linked verification uses separate test-work points, never a second copy of the feature weight. Scope breakdown is included in its binary gate."
         ]
       },
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
