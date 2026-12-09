@@ -234,6 +234,51 @@ function renderReadiness(p,milestones,percent,weights){
 }
 
 let progressProduct='md-launcher';
+
+// Optimistic version-specific forecast; not release readiness credit.
+const completionEstimates={
+ 'ghost-signature@1.6.0':{asOf:'2026-12-09T16:52:00Z',baseline:19,days:7},
+ 'md-launcher@1.1.0':{asOf:'2026-12-09T16:52:00Z',baseline:2.2,days:10}
+};
+function completionForecast(e,p,reviewed){
+ if(!e||!Number.isFinite(p)||p<0||p>100)return null;
+ const start=Date.parse(e.asOf),b=e.baseline,d=e.days*86400000,r=Date.parse(reviewed);
+ if(!Number.isFinite(start)||!Number.isFinite(b)||b<0||b>=100||!Number.isFinite(d)||d<=0||d>365*86400000)return null;
+ // Accelerate when verified progress is ahead of plan; do not reset on refresh.
+ return Math.min(start+d,Math.max(start,Number.isFinite(r)?r:start)+(100-p)*d/(100-b));
+}
+function completionParts(deadline,now){
+ const s=Math.max(0,Math.ceil((deadline-now)/1000));
+ return [Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0'));
+}
+let completionProducts=new Map(),completionClock=null;
+function renderCompletion(){
+ const box=$('completion-estimate');if(!box)return;
+ const item=completionProducts.get(progressProduct),p=item?.product;
+ let mode='pending',deadline=null;
+ if(p&&(!p.next||isEmptyCycle(p.next)||p.next.version===p.released?.version))mode='idle';
+ else if(item?.percent===100)mode='ready';
+ else if(p?.next){
+  deadline=completionForecast(p.next.estimatedCompletion||completionEstimates[p.id+'@'+p.next.version],item.percent,item.reviewedAt);
+  if(deadline!==null)mode=deadline>Date.now()?'countdown':'elapsed';
+ }
+ if(!completionClock||completionClock.box!==box||completionClock.mode!==mode||completionClock.deadline!==deadline){
+  box.replaceChildren();box.append(el('span','completionLabel','Estimated Completion'));const digits=[];
+  if(mode==='countdown'){
+   const timer=el('div','completionDigits');timer.dir='ltr';timer.setAttribute('role','timer');timer.setAttribute('aria-live','off');
+   for(const [i,label] of ['Days','Hours','Minutes','Seconds'].entries()){
+    if(i){const colon=el('span','completionColon',':');colon.setAttribute('aria-hidden','true');timer.append(colon);}
+    const unit=el('span','completionUnit'),value=el('strong','completionValue');unit.append(el('small','completionUnitLabel',label),value);digits.push(value);timer.append(unit);
+   }
+   box.append(timer);box.title=t('Optimistic estimate assuming uninterrupted development and successful validation. Not a guaranteed release date.');
+  }else{
+   box.append(el('span','completionState',({idle:'No active development cycle',ready:'Ready for release',elapsed:'Estimate elapsed · reassessment needed',pending:'Estimate pending'})[mode]));box.removeAttribute('title');
+  }
+  completionClock={box,mode,deadline,digits};
+ }
+ if(mode==='countdown'){const parts=completionParts(deadline,Date.now());completionClock.digits.forEach((n,i)=>{if(n.textContent!==parts[i])n.textContent=parts[i];});}
+}
+
 function isEmptyCycle(n){return n?.status==='planned'&&Array.isArray(n.milestones)&&!n.milestones.length&&Object.values(n.changes||{}).every(x=>Array.isArray(x)&&!x.length)&&!n.blockers?.length&&!n.notes?.length;}
 function progressPanel(p,percent){
  const group=el('section','progressProductPanel');group.dataset.productId=p.id;group.dataset.version=p.next?.version||p.released?.version||'';group.hidden=p.id!==progressProduct;
@@ -247,13 +292,14 @@ function progressPicker(products){
  for(const p of products){const option=el('option','',p.name);option.value=p.id;selector.append(option);}
  selector.value=progressProduct;
  const arrow=el('span','comparisonTitleArrow');arrow.setAttribute('aria-hidden','true');picker.append(selector,arrow);heading.append(picker);head.append(heading);
+ const eta=el('div','completionEstimate');eta.id='completion-estimate';head.append(eta);
  const refresh=el('button','progressRefresh');refresh.type='button';refresh.id='progress-refresh';refresh.setAttribute('aria-label',t('Refresh live data'));refresh.title=t('Refresh live data');refresh.disabled=Boolean(refreshBatch);refresh.setAttribute('aria-busy',String(Boolean(refreshBatch)));
  refresh.append(svgEl('svg',{viewBox:'0 0 24 24',width:18,height:18,fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}),el('span','','Refresh'));
  refresh.firstChild.append(svgEl('path',{d:'M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.8-3L20 9M4 15l2.6 3A7 7 0 0 0 18.4 15'}));
  const status=el('span','srProgress');status.id='progress-refresh-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');head.append(refresh,status);
  refresh.addEventListener('click',()=>refreshDashboard(true));
  const body=el('div','');body.id='progressProductBody';card.append(head,body);$('progressList').append(card);
- selector.onchange=()=>{progressProduct=selector.value;for(const panel of body.children)panel.hidden=panel.dataset.productId!==progressProduct;};
+ selector.onchange=()=>{progressProduct=selector.value;for(const panel of body.children)panel.hidden=panel.dataset.productId!==progressProduct;renderCompletion();};
 }
 // Preserve each product's disclosure state across background data refreshes.
 function captureProgressDetails(){
@@ -335,14 +381,16 @@ function attachProductDetails(card,p){
  });
 }
 function render(m){getProductDialog();if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');$('count').textContent=t(m.products.length+' product'+(m.products.length===1?'':'s'));$('updated').textContent=t('Reviewed '+m.updatedAt);$('methodology').textContent=t(m.methodology.description);
-const products=[...m.products].sort((a,b)=>Number(b.id==='md-launcher')-Number(a.id==='md-launcher'));progressPicker(products);
+completionProducts=new Map();
+ const products=[...m.products].sort((a,b)=>Number(b.id==='md-launcher')-Number(a.id==='md-launcher'));progressPicker(products);
 for(const p of products){if(p.released&&!version.test(p.released.version))throw Error('Invalid release version');const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');const img=el('img','productLogo');img.src=p.id==='md-launcher'?'icons/launcher.png':'icons/ghost-signature.png';img.alt='';img.width=52;img.height=52;mark.append(img);row.append(mark,el('span','tag',p.released?'v'+p.released.version+' · Released':'Coming soon'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+(p.id==='ghost-signature'?' · Local processing':'')));const actions=el('div','actions');if(p.released)actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));else{const pending=el('button','btn','Download — coming soon');pending.disabled=true;pending.type='button';actions.append(pending);}card.append(actions);attachProductDetails(card,p);$('productList').append(card);
 const resources=[['User guide','Installation, tools and troubleshooting.',p.guide],['Changelog','Published features and improvements.',p.changelog],['All releases','Official version history and downloads.',p.releases]];for(const [title,desc,url] of resources){if(!url)continue;const a=link('',url,'resource');a.append(el('strong','',p.name+' · '+title),el('p','',desc));$('resourceList').append(a);}
-if(!p.next||isEmptyCycle(p.next)){const idle=progressPanel(p,p.released?100:0);idle.append(renderReadiness(p,[],p.released?100:0,null));renderHistory(p,idle);continue;}if(p.next.version!=null&&!version.test(p.next.version))throw Error('Invalid target version');
+if(!p.next||isEmptyCycle(p.next)){completionProducts.set(p.id,{product:p,percent:p.released?100:0,reviewedAt:m.updatedAt});const idle=progressPanel(p,p.released?100:0);idle.append(renderReadiness(p,[],p.released?100:0,null));renderHistory(p,idle);continue;}if(p.next.version!=null&&!version.test(p.next.version))throw Error('Invalid target version');
 const raw=p.next.milestones||[],groups=featuresByMilestone(p,raw);
 const milestones=raw.map(x=>{const features=groups.get(x.id)||[];return {...x,features,status:deriveStageStatus(x,features)};});
 const weights=p.next.weights||p.weights||(p.id==='ghost-signature'?m.methodology.weights:null),percent=readinessPercent(milestones,weights);
-const c=progressPanel(p,percent);
+completionProducts.set(p.id,{product:p,percent,reviewedAt:m.updatedAt});
+ const c=progressPanel(p,percent);
 if(p.next.summary)c.append(el('p','updateSummary',p.next.summary));
 c.append(renderReadiness(p,milestones,percent,weights));
 const blockerPanel=el('section','blockerPanel');blockerPanel.append(el('h4','','What is blocking release?'),el('p','subtle','Outstanding requirements before this update becomes publicly available.'));
@@ -353,7 +401,7 @@ for(const [key,label,mark] of [['added','Added','+'],['changed','Changed','↻']
 const ms=el('details','milestonePanel');ms.dataset.disclosure='milestones';ms.append(el('summary','','Verification milestones'));for(const x of milestones){if(!states[x.status])throw Error('Unknown milestone status');const a=el('div','milestone '+x.status),body=el('div');body.append(el('strong','',x.title),el('p','',x.detail));const status=el('span','status',stageLabel(x));status.append(el('span','subtle taskCredit','Weight: '+percentLabel(weights?.[x.id]??null)+' · Earned: '+percentLabel(weights?milestoneCredit(x,weights[x.id]):null)));a.append(el('span','state',x.status==='complete'?'✓':x.status==='testing'?'○':'○'),body,status);ms.append(a);}c.append(ms);
 if(p.next.notes?.length){const note=el('details','knownNotes');note.dataset.disclosure='limitations';note.append(el('summary','','Current limitations & notes'));const ul=el('ul');for(const x of p.next.notes)ul.append(el('li','',x));note.append(ul);c.append(note);}
 renderHistory(p,c);
-}}
+ }renderCompletion();}
 const cmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]-y[i];}return 0;};
 
 const metricNumber=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
@@ -635,8 +683,9 @@ async function refreshLiveProgress(){
  }finally{finishReloadNavigation();refreshing=false;}
 }
 refreshDashboard();
+setInterval(()=>{if(!document.hidden)renderCompletion();},1000);
 setInterval(()=>{if(!document.hidden)refreshDashboard();},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDashboard();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderCompletion();refreshDashboard();}});
 
 // Approved production reporting, activated after stable v1.5.3 publication.
 const REPORT_PRODUCTION_PUBLIC_ENABLED = true;
