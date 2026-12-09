@@ -1,5 +1,10 @@
 'use strict';
 const ARABIC = {
+  "Automated and owner-confirmed manual checks complete; formal release evidence review remains required.": "اكتملت الاختبارات الآلية والفحوص اليدوية التي أكدها المالك؛ تبقى المراجعة الرسمية لأدلة الإصدار.",
+  "Formal owner acceptance and signed release readiness remain.": "يتبقى الاعتماد الرسمي للمالك وجاهزية الإصدار الموقّع.",
+  "Desktop reporting verified; website reporting verification confirmed by the owner. Public activation is separate.": "تم التحقق من تقارير التطبيق، وأكد المالك التحقق من تقارير الموقع. التفعيل العام خطوة منفصلة.",
+  "Development and verification complete; manual acceptance checks confirmed by the owner.": "اكتمل التطوير والتحقق؛ وأكد المالك إتمام فحوص القبول اليدوية.",
+  "Manual verification confirmed by the owner for this release.": "أكد المالك إتمام التحقق اليدوي لهذا الإصدار.",
   "Verified release readiness": "جاهزية الإصدار الموثقة",
   "Owner-confirmed implementation complete; outstanding acceptance checks are shown below.": "أكد المالك اكتمال التنفيذ؛ تظهر اختبارات القبول المتبقية أدناه.",
   "Development and automated milestone coverage": "تغطية التطوير والمراحل الآلية",

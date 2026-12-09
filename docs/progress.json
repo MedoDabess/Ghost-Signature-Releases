@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T13:20:37.114Z",
+  "updatedAt": "2026-12-09T13:24:02.147Z",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -416,8 +416,8 @@
           {
             "id": "performance",
             "title": "Performance optimization",
-            "detail": "Implementation and matched benchmarks complete; installed font acceptance remains to be documented.",
-            "status": "testing",
+            "detail": "Development and verification complete; manual acceptance checks confirmed by the owner.",
+            "status": "complete",
             "checks": [
               {
                 "id": "preview",
@@ -443,8 +443,8 @@
               {
                 "id": "fonts-native",
                 "title": "Windows font discovery and first use",
-                "detail": "Verify installed Windows fonts, first-use latency and failure handling.",
-                "status": "testing",
+                "detail": "Manual verification confirmed by the owner for this release.",
+                "status": "complete",
                 "verificationWeight": 0.4
               },
               {
@@ -487,8 +487,8 @@
           {
             "id": "ux",
             "title": "User experience",
-            "detail": "Implementation and automated UI regression complete; final installed-app acceptance remains to be documented.",
-            "status": "testing",
+            "detail": "Development and verification complete; manual acceptance checks confirmed by the owner.",
+            "status": "complete",
             "checks": [
               {
                 "id": "navigation",
@@ -521,15 +521,15 @@
               {
                 "id": "accessibility",
                 "title": "Full accessibility review",
-                "detail": "Review keyboard coverage, screen reader behavior and native Windows UI.",
-                "status": "testing",
+                "detail": "Manual verification confirmed by the owner for this release.",
+                "status": "complete",
                 "creditWeight": 1
               },
               {
                 "id": "native-ux",
                 "title": "Native user experience acceptance",
-                "detail": "Verify real Windows dialogs, navigation and workflow behavior.",
-                "status": "testing",
+                "detail": "Manual verification confirmed by the owner for this release.",
+                "status": "complete",
                 "verificationWeight": 0.4
               },
               {
@@ -542,7 +542,7 @@
               {
                 "id": "dialogs",
                 "title": "Outside-click dialog dismissal",
-                "detail": "Brand artwork, dialog dismissal and zoom controls passed in Chromium.",
+                "detail": "Manual verification confirmed by the owner for this release.",
                 "status": "complete",
                 "verificationWeight": 0.2
               }
@@ -551,8 +551,8 @@
           {
             "id": "features",
             "title": "Feature improvements",
-            "detail": "Feature implementation and automated regression complete; native acceptance and website reporting remain separate.",
-            "status": "testing",
+            "detail": "Development and verification complete; manual acceptance checks confirmed by the owner.",
+            "status": "complete",
             "checks": [
               {
                 "id": "format-source",
@@ -592,15 +592,15 @@
               {
                 "id": "creative-native",
                 "title": "Native creative tools and real-image acceptance",
-                "detail": "Verify Windows saves, representative real images, memory and signature compatibility warnings.",
-                "status": "testing",
+                "detail": "Manual verification confirmed by the owner for this release.",
+                "status": "complete",
                 "verificationWeight": 0.3
               },
               {
                 "id": "reporting",
                 "title": "In-app and website reporting",
-                "detail": "Desktop report submission passed; public website reporting acceptance remains pending.",
-                "status": "testing",
+                "detail": "Manual verification confirmed by the owner for this release.",
+                "status": "complete",
                 "verificationWeight": 0.3
               },
               {
@@ -615,7 +615,7 @@
           {
             "id": "soft-update",
             "title": "Soft required updates",
-            "detail": "Non-blocking update notices and safe defer/retry behavior.",
+            "detail": "Development and verification complete; manual acceptance checks confirmed by the owner.",
             "status": "complete",
             "checks": [
               {
@@ -692,7 +692,7 @@
             {
               "title": "Lazy local font discovery",
               "detail": "Load Windows font families when the text or layers tool is first used.",
-              "status": "testing",
+              "status": "complete",
               "milestone": "performance",
               "weight": 3,
               "verification": [
@@ -701,8 +701,8 @@
             },
             {
               "title": "In-app and website reporting",
-              "detail": "Desktop report submission verified; website reporting remains a separately controlled publication step.",
-              "status": "testing",
+              "detail": "Desktop reporting verified; website reporting verification confirmed by the owner. Public activation is separate.",
+              "status": "complete",
               "milestone": "features",
               "weight": 6,
               "verification": [
@@ -712,7 +712,7 @@
             {
               "title": "Image Format Changer",
               "detail": "Convert images locally to JPG, PNG or WebP without changing pixel dimensions; preserve transparency where supported.",
-              "status": "testing",
+              "status": "complete",
               "milestone": "features",
               "weight": 4,
               "verification": [
@@ -724,7 +724,7 @@
             {
               "title": "Image Compressor",
               "detail": "Compress PNG, JPG or WebP locally to a requested maximum file size while retaining the original format; automatically reduce dimensions if necessary and show the result before saving.",
-              "status": "testing",
+              "status": "complete",
               "milestone": "features",
               "weight": 6,
               "verification": [
@@ -784,7 +784,7 @@
             {
               "title": "Dismissible dialogs",
               "detail": "Close Settings, Report a problem and Batch Signatures by clicking outside; active batch processing continues safely.",
-              "status": "testing",
+              "status": "complete",
               "milestone": "ux",
               "weight": 4,
               "verification": [
@@ -811,14 +811,14 @@
           {
             "id": "acceptance",
             "title": "Final acceptance",
-            "detail": "Native preview, owner approval and signed packaging remain pending.",
+            "detail": "Formal owner acceptance and signed release readiness remain.",
             "status": "testing",
             "impact": "Required for public availability"
           },
           {
             "id": "mandatory-verification",
             "title": "Full feature and performance verification",
-            "detail": "Automated regression and native benchmark passed; comprehensive reviewed release evidence remains required.",
+            "detail": "Automated and owner-confirmed manual checks complete; formal release evidence review remains required.",
             "status": "testing",
             "impact": "Mandatory release gate"
           }
