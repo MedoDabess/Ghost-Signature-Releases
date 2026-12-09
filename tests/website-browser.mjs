@@ -118,22 +118,28 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
  const groups=featuresByMilestone(p,p.next.milestones),expected=readinessPercent(p.next.milestones.map(m=>({...m,features:groups.get(m.id)})),p.next.weights||manifest.methodology.weights);
  for(const viewport of [{width:1920,height:1080},{width:1440,height:900},{width:1280,height:900},{width:1024,height:768},{width:768,height:1024},{width:430,height:932},{width:390,height:844},{width:320,height:568}]){
   const page=await browser.newPage({viewport,isMobile:viewport.width<=430,hasTouch:viewport.width<=768});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('https://api.github.com/**',r=>r.fulfill({status:200,json:{tag_name:'v'+p.released.version,published_at:p.released.publishedAt,html_url:p.released.url,draft:false,prerelease:false,assets:[{name:'Ghost-Signature-'+p.released.version+'-x64-setup.exe',browser_download_url:p.released.download}]}}));await page.goto(url);await page.locator('.readinessHero:visible').waitFor();assert.equal(await page.locator('#progress-product').inputValue(),'md-launcher');await assertCollapsedNotes(page);await assertResponsiveWorkspace(page);await openAllNotes(page);await assertReadableNotes(page);await closeAllNotes(page);assert.equal(await page.locator('.featureRoadmap').count(),0);const launchPanel=visibleProgress(page);await launchPanel.locator('.legendItem').filter({hasText:'Implementation'}).click();assert.match(await launchPanel.locator('.milestoneFeatures').textContent(),/Notification Center/);await launchPanel.locator('.legendItem').filter({hasText:'App library'}).click();assert.match(await launchPanel.locator('.milestoneFeatures').textContent(),/Offline Mode/);await selectProgress(page,'ghost-signature');await assertCollapsedNotes(page);await assertResponsiveWorkspace(page);
-  // Validate the new studio surfaces and actual GitHub language feed for every viewport.
+  // Language comparison uses only historical version records, never active progress.
   const languages=JSON.parse(fs.readFileSync('docs/languages.json','utf8'));
-  // Test-only version-matched fixture; never replace or relabel the production feed.
-  languages.sources=Object.fromEntries(manifest.products.map(p=>[p.id,{version:p.next.version,scope:'development-branch'}]));
+  const publishedChoices=comparisonCatalog.products.find(p=>p.id==='ghost-signature').versions.filter(v=>v.version.localeCompare(p.released.version,undefined,{numeric:true})<=0).map(v=>v.version);
+  // Explicitly synthetic fixture for testing selection and arithmetic only.
+  languages.archive={'ghost-signature':Object.fromEntries(publishedChoices.map((v,i)=>[v,{scope:'signed-preparation',languages:{Rust:100*(i+1),JavaScript:200}}])),'md-launcher':{'1.0.2':{scope:'publish-build',languages:{HTML:200,Rust:100}}}};
   await page.route('**/languages.json',r=>r.fulfill({json:languages}));
   await page.evaluate(()=>refreshLanguages());
   for(const id of ['ghost-signature','md-launcher']){
    await selectProgress(page,id);
-   const panel=visibleProgress(page),stats=panel.locator('.languageStats'),raw=languages.products[id];
-   const total=Object.values(raw).reduce((a,b)=>a+b,0);
-   await stats.locator('.languageStatsBar').waitFor();
-   const actual=await stats.locator('.languageStatsItem').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.querySelector('.languageStatsName').textContent,row.querySelector('.subtle').textContent])));
-   assert.deepEqual(actual,Object.fromEntries(Object.entries(raw).map(([name,bytes])=>[name,(bytes/total*100).toFixed(1)+'%'])));
-   assert.equal(await stats.locator('.languageStatsSegment').count(),Object.keys(raw).length);
-   assert(await stats.evaluate(x=>x.scrollWidth<=x.clientWidth+1),'Language stats must fit');
+   assert.equal(await visibleProgress(page).locator('.languageStats').count(),0);
+   await page.locator('#compare-product').selectOption(id);
+   const section=page.locator('.languageComparison');await section.waitFor();
+   const cards=await section.locator('.languageStats').all();
+   assert.equal(cards.length,id==='ghost-signature'?2:1);
+   for(const card of cards){
+    const v=await card.getAttribute('data-version'),raw=languages.archive[id][v].languages,total=Object.values(raw).reduce((a,b)=>a+b,0);
+    const actual=await card.locator('.languageStatsItem').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.querySelector('.languageStatsName').textContent,row.querySelector('.subtle').textContent])));
+    assert.deepEqual(actual,Object.fromEntries(Object.entries(raw).map(([name,bytes])=>[name,(bytes/total*100).toFixed(1)+'%'])));
+    assert(await card.evaluate(x=>x.scrollWidth<=x.clientWidth+1),'Language comparison must fit');
+   }
   }
+  await page.locator('#compare-product').selectOption('ghost-signature');
   await selectProgress(page,'ghost-signature');
   // Both product cards open the native dialog without hijacking download links.
   for(const id of ['md-launcher','ghost-signature']){

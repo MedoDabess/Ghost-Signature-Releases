@@ -557,3 +557,23 @@ footer{padding-block:20px 28px;line-height:1.6}
 .roadmapCurrentState{font-size:12px;font-weight:600;color:var(--muted)}
 .roadmapInteractionHint{margin-bottom:14px}
 @media(max-width:630px){.roadmapCurrent{padding:9px 10px}.roadmapCurrentTitle{font-size:13px}.roadmapInteractionHint{font-size:11px;text-align:start}}
+
+/* Language comparison belongs solely to the published-version comparison. */
+.languageComparison{margin:18px 0;min-width:0}
+.languageCompareColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.languageCompareColumns[data-count="1"]{grid-template-columns:minmax(0,1fr)}
+.languageComparison .languageStats{border:1px solid var(--line);background:var(--readiness-inset);padding:13px;border-radius:12px;min-width:0}
+.languageComparison .languageStats h5{margin:0 0 12px;font-size:15px;color:var(--text)}
+.languageComparison .languageStatsLegend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:8px 12px}
+.languageComparison .languageStatsItem .subtle{margin-inline-start:auto}
+.languageChanges{margin:12px 0;color:var(--muted);font-size:13px}
+.languageChanges p{margin:5px 0}
+.languageDifferenceRows{margin-top:10px}
+.languageDifferenceRow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:12px}
+.languageDifferenceRow strong{overflow-wrap:anywhere;color:var(--text)}
+.languageDelta{font-variant-numeric:tabular-nums;color:var(--muted);text-align:end}
+.languageAdvantages{border:1px solid var(--line);border-radius:12px;padding:0 13px;margin-top:12px;background:var(--readiness-inset)}
+.languageAdvantages[open]{padding-bottom:12px}
+.languageAdvantage{border-top:1px solid var(--line);padding:8px 0}
+.languageAdvantage p{margin:3px 0;font-size:13px;line-height:1.5}
+@media(max-width:630px){.languageCompareColumns{grid-template-columns:minmax(0,1fr)}.languageDifferenceRow{gap:5px;font-size:11px}.languageComparison .languageStats{padding:11px}}

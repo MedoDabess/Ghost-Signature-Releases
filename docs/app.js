@@ -369,7 +369,7 @@ function renderComparisons(data,manifest,live){
  if(choices.length===1){
  const record=records.get(choices[0]),card=el('article','comparisonCard');
  card.append(comparisonHeading('Published versions only'),el('p','comparisonSummary',"This is the first published version. Feature details are available now; a performance comparison requires a second public release and matched measurements."));
- const versionBox=el('div','compareVersion');versionBox.append(el('strong','','v'+choices[0]),el('span','subtle',record?.kind||'Published · detailed data pending'));card.append(versionBox);
+ const versionBox=el('div','compareVersion');versionBox.append(el('strong','','v'+choices[0]),el('span','subtle',record?.kind||'Published · detailed data pending'));card.append(versionBox,languageComparisonSlot(product.id,[choices[0]]));
  if(product.id==='md-launcher'){
  const group=el('details','launcherPerfDisclosure');const summary=el('summary','featureDisclosureSummary');summary.append(el('strong','','Performance & speed'),el('span','featureDisclosureToggle'));group.append(summary);
  const content=el('div','launcherPerfContent'),baseline=product.performanceBaseline;
@@ -398,7 +398,7 @@ function renderComparisons(data,manifest,live){
  const controls=el('div','compareSelectors');function select(label,id){const wrap=el('label','compareVersionPicker');wrap.append(el('span','statLabel',label));const s=el('select','comparisonSelect');s.id=id;s.setAttribute('aria-label',t(label));for(const v of choices){const opt=el('option','','v'+v+(records.get(v)?.kind==='Update validation build'?' · validation':''));opt.value=v;s.append(opt);}wrap.append(s);controls.append(wrap);return s;}
  const a=select('Version A','compare-version-a'),b=select('Version B','compare-version-b');const remembered=comparisonSelections.get(product.id);a.value=remembered&&choices.includes(remembered.a)?remembered.a:choices[Math.max(0,choices.length-2)];b.value=remembered&&choices.includes(remembered.b)?remembered.b:choices[choices.length-1];card.append(controls);const body=el('div','comparisonBody');card.append(body);
  function show(){const current=body.querySelector('.featureDisclosure');const expanded=current?current.open:(comparisonSelections.get(product.id)?.expanded||false);comparisonSelections.set(product.id,{...comparisonSelections.get(product.id),expanded});const from=a.value,to=b.value,va=records.get(from),vb=records.get(to);body.replaceChildren();if(from===to){body.append(el('p','comparisonSummary','Choose two different versions to see changes.'));return;}
- const versions=el('div','compareVersions');for(const [v,t,r] of [[from,'Version A',va],[to,'Version B',vb]]){const item=el('div','compareVersion');item.append(el('span','statLabel',t),el('strong','','v'+v),el('span','subtle',r?.kind||'Published · detailed data pending'));versions.append(item);}body.append(versions);
+ const versions=el('div','compareVersions');for(const [v,t,r] of [[from,'Version A',va],[to,'Version B',vb]]){const item=el('div','compareVersion');item.append(el('span','statLabel',t),el('strong','','v'+v),el('span','subtle',r?.kind||'Published · detailed data pending'));versions.append(item);}body.append(versions,languageComparisonSlot(product.id,[from,to]));
  const metrics=el('div','compareGroup');metrics.append(el('h4','','Performance & speed'),el('p','subtle',product.id==='md-launcher'?'Measured UI timings with fixed simulated Tauri operations. These are not native Windows startup, internet download, installer duration or RAM measurements.':'Measured browser-engine performance on identical workloads, not native Windows app timings. Percentages compare Version B with Version A.'));
  const pair=product.benchmarks.find(x=>x.from===from&&x.to===to||x.from===to&&x.to===from);
  for(const def of product.metricDefinitions){const value=pair?.metrics.find(x=>x.id===def.id),reverse=pair&&pair.from!==from;if(def.optional&&!value)continue;metrics.append(compareMetric({...def,before:value?(reverse?value.after:value.before):null,after:value?(reverse?value.before:value.after):null,detail:value?.detail},from,to));}body.append(metrics);
@@ -468,29 +468,70 @@ function finishReloadNavigation(){
 // GitHub Linguist byte counts are synchronized server-side; never request private repos in the browser.
 const languageColors=Object.freeze({Python:'#3572A5',HTML:'#e34c26',JavaScript:'#f1e05a',Rust:'#dea584',Batchfile:'#C1F12E',TypeScript:'#3178c6',CSS:'#563d7c',Shell:'#89e051',PowerShell:'#012456',C:'#555555','C++':'#f34b7d','C#':'#178600',Go:'#00ADD8',Java:'#b07219',Ruby:'#701516',Swift:'#F05138',Kotlin:'#A97BFF'});
 let languageSnapshot=null;
-function renderLanguages(){
- for(const panel of document.querySelectorAll('#progressProductBody > .progressProductPanel')){
-  panel.querySelector('.languageStats')?.remove();
-  const section=el('div','languageStats'),heading=el('h4','','Languages Used');
-  const version=panel.dataset.version;
-  if(version)heading.append(document.createTextNode(' — v'+version));
-  section.append(heading);
-  const source=languageSnapshot?.sources?.[panel.dataset.productId];
-  const raw=source?.version===version&&source?.scope==='development-branch'?languageSnapshot?.products?.[panel.dataset.productId]:null;
-  const entries=raw?Object.entries(raw).filter(([name,bytes])=>name.length>0&&Number.isSafeInteger(bytes)&&bytes>0).sort((a,b)=>b[1]-a[1]):[];
-  const total=entries.reduce((sum,[,bytes])=>sum+bytes,0);
-  if(!total){section.append(el('p','subtle','Development language statistics are not available yet.'));panel.append(section);continue;}
-  const bar=el('div','languageStatsBar'),legend=el('ul','languageStatsLegend');
-  bar.setAttribute('aria-hidden','true');
-  for(const [name,bytes] of entries){
-   const percentage=bytes/total*100,label=percentage.toFixed(1)+'%',color=Object.hasOwn(languageColors,name)?languageColors[name]:'#8b949e';
+const languageAdvantages=Object.freeze({
+ Rust:'Native systems programming with compile-time memory safety and no garbage collector; well suited to performance-sensitive processing.',
+ JavaScript:'Flexible event-driven UI and web ecosystem; runtime and rendering architecture influence performance.',
+ TypeScript:'Static type checking on top of JavaScript; useful for maintaining larger interfaces.',
+ HTML:'Declarative structure for web interfaces; not a general-purpose programming language.',
+ CSS:'Responsive presentation and styling; not a general-purpose programming language.',
+ Python:'Readable scripting and rapid automation or prototyping; performance depends on the workload and implementation.',
+ PowerShell:'Windows automation and administrative scripting.',
+ Batchfile:'Lightweight Windows command automation and compatibility scripts.',
+ NSIS:'Installer packaging and Windows setup automation.',
+ Shell:'Command-line automation and build orchestration.',
+ C:'Low-level systems programming with explicit memory management.',
+ 'C++':'Native performance and extensive systems libraries, with greater manual memory-safety responsibilities.',
+ 'C#':'Managed application development with strong tooling and a broad .NET ecosystem.',
+ Go:'Compiled services and tools with built-in concurrency and garbage collection.',
+ Java:'Portable managed applications and a mature ecosystem.',
+ Swift:'Strongly typed native application development, especially in Apple ecosystems.',
+ Kotlin:'Concise strongly typed application development and JVM interoperability.',
+ Ruby:'Readable scripting and rapid tooling development.'
+});
+function languageComparisonSlot(productId,versions){
+ const section=el('section','languageComparison compareGroup');section.dataset.productId=productId;section.dataset.versions=versions.join(',');renderLanguageSection(section);return section;
+}
+function languageEntries(product,v){
+ const record=languageSnapshot?.archive?.[product]?.[v];
+ const scopes=['signed-preparation','publish-build','source-tag'];
+ if(!record||!scopes.includes(record.scope))return null;
+ const entries=Object.entries(record.languages||{}).filter(([name,bytes])=>name.length>0&&name.length<=80&&Number.isSafeInteger(bytes)&&bytes>0).sort((a,b)=>b[1]-a[1]);
+ const total=entries.reduce((sum,[,bytes])=>sum+bytes,0);
+ return total?{scope:record.scope,entries,total}:null;
+}
+function renderLanguageSection(section){
+ const versions=section.dataset.versions.split(','),product=section.dataset.productId,sets=versions.map(v=>languageEntries(product,v));
+ section.replaceChildren(el('h4','','Languages Used'),el('p','subtle','Source composition by version · measured by GitHub Linguist using code bytes, not runtime performance.'));
+ const cols=el('div','languageCompareColumns');cols.dataset.count=String(versions.length);
+ const scopes={'signed-preparation':'Signed release preparation source','publish-build':'Published build source','source-tag':'Version-tagged source'};
+ versions.forEach((v,i)=>{
+  const card=el('div','languageStats'),data=sets[i];card.dataset.version=v;card.append(el('h5','','v'+v));
+  if(!data){card.append(el('p','subtle','Verified historical language statistics are not available yet.'));cols.append(card);return;}
+  const bar=el('div','languageStatsBar'),legend=el('ul','languageStatsLegend');bar.setAttribute('aria-hidden','true');
+  for(const [name,bytes] of data.entries){
+   const percentage=bytes/data.total*100,label=percentage.toFixed(1)+'%',color=Object.hasOwn(languageColors,name)?languageColors[name]:name==='NSIS'?'#a0a0a0':'#8b949e';
    const segment=el('span','languageStatsSegment');segment.style.flexBasis=percentage+'%';segment.style.backgroundColor=color;segment.title=name+' '+label;bar.append(segment);
    const row=el('li','languageStatsItem'),dot=el('span','languageStatsDot'),language=el('span','languageStatsName'),value=el('span','subtle');
    dot.style.backgroundColor=color;dot.setAttribute('aria-hidden','true');language.textContent=name;value.textContent=label;row.append(dot,language,value);legend.append(row);
   }
-  section.append(bar,legend,el('p','subtle languageStatsSource','GitHub Linguist · Development branch'));
-  panel.append(section);
+  card.append(bar,legend,el('p','subtle languageStatsSource',scopes[data.scope]+' · GitHub Linguist'));cols.append(card);
+ });section.append(cols);
+ const names=[...new Set(sets.flatMap(x=>x?x.entries.map(([n])=>n):[]))];
+ if(!names.length)return;
+ if(sets.length===2&&sets.every(Boolean)){
+  const [before,after]=sets.map(x=>new Map(x.entries)),added=names.filter(n=>!before.has(n)&&after.has(n)),removed=names.filter(n=>before.has(n)&&!after.has(n));
+  const changes=el('div','languageChanges');
+  changes.append(el('p','',added.length?'Added in v'+versions[1]+': '+added.join(', '):'No newly introduced languages.'),el('p','',removed.length?'Absent from v'+versions[1]+': '+removed.join(', '):'No languages removed.'));
+  const differences=el('div','languageDifferenceRows');
+  for(const name of names){const a=(before.get(name)||0)/sets[0].total*100,b=(after.get(name)||0)/sets[1].total*100,d=b-a;const row=el('div','languageDifferenceRow');row.append(el('strong','',name),el('span','subtle',a.toFixed(1)+'% → '+b.toFixed(1)+'%'),el('span','languageDelta',(d>0?'+':'')+d.toFixed(1)+' pp'));differences.append(row);}
+  changes.append(differences);section.append(changes);
  }
+ const disclosure=el('details','languageAdvantages'),summary=el('summary','featureDisclosureSummary');summary.append(el('strong','','Language strengths & trade-offs'),el('span','featureDisclosureToggle'));disclosure.append(summary);
+ for(const name of names){const row=el('div','languageAdvantage');row.append(el('strong','',name),el('p','subtle',languageAdvantages[name]||'See the language documentation for its intended use and trade-offs.'));disclosure.append(row);}
+ disclosure.append(el('p','compareEvidence','No universal best language: native processing, interface design and automation have different requirements. Use the measured performance comparison to judge the actual versions.'));section.append(disclosure);
+}
+function renderLanguages(){
+ for(const section of document.querySelectorAll('#comparisonList .languageComparison'))renderLanguageSection(section);
 }
 async function refreshLanguages(){
  try{

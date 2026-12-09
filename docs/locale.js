@@ -1,5 +1,12 @@
 'use strict';
 const ARABIC = {
+  "Source composition by version · measured by GitHub Linguist using code bytes, not runtime performance.": "توزيع لغات المصدر حسب الإصدار، مقاس بحجم الكود باستخدام GitHub Linguist وليس أداء التشغيل.",
+  "Verified historical language statistics are not available yet.": "إحصائيات اللغات التاريخية الموثقة غير متاحة بعد.",
+  "Language strengths & trade-offs": "مميزات اللغات والمفاضلات",
+  "Signed release preparation source": "مصدر تجهيز الإصدار الموقّع",
+  "Published build source": "مصدر الإصدار المنشور",
+  "Version-tagged source": "المصدر الموسوم بالإصدار",
+  "No universal best language: native processing, interface design and automation have different requirements. Use the measured performance comparison to judge the actual versions.": "لا توجد لغة أفضل في كل الحالات؛ تعتمد الأفضلية على متطلبات المعالجة والواجهة والأتمتة. قارن قياسات الأداء الفعلية.",
   "Tap a milestone circle to view its details. Swipe the timeline on smaller screens.": "اضغط على دائرة المرحلة لعرض تفاصيلها. مرّر الجدول الزمني على الشاشات الصغيرة.",
   "Interactive milestone timeline": "الجدول الزمني التفاعلي للمراحل",
   "Select a milestone on the timeline to view its details.": "اختر مرحلة من الجدول الزمني لعرض تفاصيلها.",
