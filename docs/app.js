@@ -10,6 +10,19 @@ let light=false;try{light=localStorage.getItem('md-studio-theme')==='light';}cat
 const states={complete:'Complete',testing:'Testing',development:'In Development',planned:'Not Started',ready:'Ready',released:'Released'};
 const developmentFeatureStates={...states,testing:'Done / Testing'};
 const featureLabel=status=>developmentFeatureStates[status]||'Pending';
+const releaseGateIds=new Set(['scope','browser','windows','approval','packaging','review']);
+function stageLabel(m){return releaseGateIds.has(m.id)?(states[m.status]||'Pending'):featureLabel(m.status);}
+function checkLabel(m,c){return releaseGateIds.has(m.id)?(states[c.status]||'Pending'):featureLabel(c.status);}
+function deriveStageStatus(m,features){
+ const work=[...features,...(m.checks||[])];
+ if(releaseGateIds.has(m.id))return m.status;
+ if(m.status==='complete'&&work.every(x=>x.status==='complete'))return 'complete';
+ if(features.some(f=>f.status==='development')||m.status==='development'&&features.some(f=>f.status==='planned'))return 'development';
+ if(features.some(f=>f.status==='planned'))return work.some(x=>x.status!=='planned')?'development':'planned';
+ if(features.length&&features.every(f=>['testing','complete'].includes(f.status)))return 'testing';
+ if(work.some(x=>x.status==='development'))return 'development';
+ return m.status==='complete'?'testing':m.status;
+}
 const version=/^\d+\.\d+\.\d+$/;
 function renderHistory(p,target=$('progressList')){if(!p.history?.length)return;const box=el('details','historyCard');box.dataset.disclosure='history';box.append(el('summary','','Completed development cycles'));for(const h of [...p.history].reverse()){const row=el('div','archiveRow');row.append(el('strong','','v'+h.version+' · '+h.title),el('span','subtle','Released'));const a=link('Official release notes','https://github.com/MedoDabess/'+(p.id==='md-launcher'?'MD-Launcher-Releases':'Ghost-Signature-Releases')+'/releases/tag/v'+h.version,'archiveLink');row.append(a);box.append(row);}target.append(box);}
 // An original software-release timeline: the gradient represents the verified percentage,
@@ -126,7 +139,7 @@ function renderReadiness(p,milestones,percent,weights){
  if(values)for(let i=1;i<n;i++)svg.append(svgEl('line',{x1:left+width*thresholds[i]/100,x2:left+width*thresholds[i]/100,y1:barY,y2:barY+30,class:'roadmapDivider','clip-path':'url(#'+id+'-clip)'}));
  const featureGroups=new Map(milestones.map(m=>[m.id,m.features||[]]));
  const selectedDetail=el('div','milestoneDetail');selectedDetail.setAttribute('aria-live','polite');const legend=el('div','roadmapLegend'),nodes=[],buttons=[];
- function selectMilestone(i){const m=milestones[i];if(!m)return;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));nodes.forEach((g,j)=>g.classList.toggle('isSelected',j===i));selectedDetail.replaceChildren();const row=el('div','milestoneDetailHeading');row.append(el('strong','',m.title),el('span','detailState',states[m.status]||'Pending'));selectedDetail.append(row,el('p','',m.detail));if(values)selectedDetail.append(el('p','subtle','Milestone weight: '+percentLabel(values[i])+' · '+ 'Earned: '+percentLabel(milestoneCredit(m,values[i])===null?null:Math.round(milestoneCredit(m,values[i])*10)/10)));if(m.checks?.length){const ul=el('ul','subcheckList');for(const c of m.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',Number.isFinite(c.creditWeight)?(states[c.status]||'Pending')+' · '+percentLabel(c.creditWeight)+' weight · '+percentLabel(c.status==='complete'?c.creditWeight:0)+' earned':states[c.status]||'Pending'));li.title=t(c.detail);ul.append(li);}selectedDetail.append(ul);}
+ function selectMilestone(i){const m=milestones[i];if(!m)return;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));nodes.forEach((g,j)=>g.classList.toggle('isSelected',j===i));selectedDetail.replaceChildren();const row=el('div','milestoneDetailHeading');row.append(el('strong','',m.title),el('span','detailState',stageLabel(m)));selectedDetail.append(row,el('p','',m.detail));if(values)selectedDetail.append(el('p','subtle','Milestone weight: '+percentLabel(values[i])+' · '+ 'Earned: '+percentLabel(milestoneCredit(m,values[i])===null?null:Math.round(milestoneCredit(m,values[i])*10)/10)));if(m.checks?.length){const ul=el('ul','subcheckList');for(const c of m.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',checkLabel(m,c)));if(Number.isFinite(c.creditWeight)){const points=el('span','subtle taskCredit','Weight: '+percentLabel(c.creditWeight)+' · Earned: '+percentLabel(c.status==='complete'?c.creditWeight:0));li.children[1].append(points);}li.title=t(c.detail);ul.append(li);}selectedDetail.append(ul);}
  const items=featureGroups.get(m.id)||[];
  if(items.length){
   const featureList=el('ul','subcheckList milestoneFeatures');
@@ -150,9 +163,9 @@ function renderReadiness(p,milestones,percent,weights){
    g.append(svgEl('path',{d:'M '+x+' '+(y+19)+' C '+x+' '+(y+45)+', '+endX+' 79, '+endX+' '+barY,class:'roadmapConnector',fill:'none'}));
    g.append(svgEl('circle',{cx:endX,cy:barY,r:4,class:'roadmapAnchor'}));
    g.append(svgEl('circle',{cx:x,cy:y,r:19,class:'roadmapCircle'}));
-   g.append(svgEl('text',{x,y:y+1,'text-anchor':'middle','dominant-baseline':'middle',class:'roadmapGlyph'},m.status==='complete'?'✓':m.status==='testing'?'◔':m.status==='development'?'↻':String(i+1)));
+   g.append(svgEl('text',{x,y:y+1,'text-anchor':'middle','dominant-baseline':'middle',class:'roadmapGlyph'},m.status==='complete'?'✓':m.status==='testing'?'○':m.status==='development'?'↻':String(i+1)));
    svg.append(g);nodes.push(g);
-   const b=el('button','legendItem');b.type='button';b.dataset.state=m.status;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',t(m.title+' — '+(states[m.status]||'Pending')));b.append(el('span','legendDot'),el('span','legendLabel',compactNames[m.id]||m.title),el('span','legendState',states[m.status]||'Pending'));b.addEventListener('click',()=>selectMilestone(i));buttons.push(b);legend.append(b);
+   const b=el('button','legendItem');b.type='button';b.dataset.state=m.status;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',t(m.title+' — '+(stageLabel(m))));b.append(el('span','legendDot'),el('span','legendLabel',compactNames[m.id]||m.title),el('span','legendState',stageLabel(m)));b.addEventListener('click',()=>selectMilestone(i));buttons.push(b);legend.append(b);
  });
  if(percent!==null){const x=left+width*percent/100;svg.append(svgEl('line',{x1:x,x2:x,y1:barY-6,y2:barY+36,class:'roadmapCursor'}));svg.append(svgEl('circle',{cx:x,cy:barY+15,r:5,class:'roadmapCursorDot'}));}
  diagram.append(svg);wrap.append(diagram);if(milestones.length)wrap.append(legend);
@@ -198,7 +211,7 @@ for(const p of products){if(p.released&&!version.test(p.released.version))throw 
 const resources=[['User guide','Installation, tools and troubleshooting.',p.guide],['Changelog','Published features and improvements.',p.changelog],['All releases','Official version history and downloads.',p.releases]];for(const [title,desc,url] of resources){if(!url)continue;const a=link('',url,'resource');a.append(el('strong','',p.name+' · '+title),el('p','',desc));$('resourceList').append(a);}
 if(!p.next||isEmptyCycle(p.next)){const idle=progressPanel(p,p.released?100:0);idle.append(renderReadiness(p,[],p.released?100:0,null));renderHistory(p,idle);continue;}if(p.next.version!=null&&!version.test(p.next.version))throw Error('Invalid target version');
 const raw=p.next.milestones||[],groups=featuresByMilestone(p,raw);
-const milestones=raw.map(x=>{const features=groups.get(x.id)||[];return {...x,features,status:x.status==='complete'&&features.some(f=>f.status!=='complete')?'testing':x.status};});
+const milestones=raw.map(x=>{const features=groups.get(x.id)||[];return {...x,features,status:deriveStageStatus(x,features)};});
 const weights=p.next.weights||p.weights||(p.id==='ghost-signature'?m.methodology.weights:null),percent=readinessPercent(milestones,weights);
 const c=progressPanel(p,percent);
 if(p.next.summary)c.append(el('p','updateSummary',p.next.summary));
@@ -208,7 +221,7 @@ const blockers=p.next.blockers||[];if(!blockers.length)blockerPanel.append(el('p
 for(const b of blockers){const item=el('div','blockerItem'),body=el('div','blockerBody');body.append(el('strong','',b.title),el('p','',b.detail),el('small','',b.impact));item.append(el('span','blockerMark','!'),body,el('span','status',states[b.status]||'Pending'));blockerPanel.append(item);}c.append(blockerPanel);
 const changes=el('details','changes');changes.dataset.disclosure='changes';const changesSummary=el('summary','changesSummary'),changesLabel=el('span','changesLabel');changesLabel.append(el('strong','','Detailed update notes'),el('span','subtle','Added, changed, fixed, removed and compatibility'));changesSummary.append(changesLabel,el('span','changesToggle',''));changes.append(changesSummary,el('p','subtle','Proposed changes for the upcoming release. Testing labels distinguish implementation from completed validation.'));
 for(const [key,label,mark] of [['added','Added','+'],['changed','Changed','↻'],['fixed','Fixed','✓'],['removed','Removed / replaced','−'],['compatibility','Compatibility','↔']]){const group=el('details','changeGroup '+key);group.dataset.disclosure='change-'+key;const heading=el('summary');heading.append(el('span','changeMark',mark),el('strong','',label),el('span','changeCount',String((p.next.changes?.[key]||[]).length)));group.append(heading);const items=p.next.changes?.[key]||[];if(!items.length)group.append(el('p','subtle','None recorded.'));for(const x of items){const item=el('div','changeItem'),body=el('div');body.append(el('strong','',x.title),el('p','',x.detail));if(x.checks?.length){const list=el('ul','subcheckList');for(const c of x.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',states[c.status]||'Pending'));list.append(li);}body.append(list);}item.append(body,el('span','status',featureLabel(x.status)));group.append(item);}changes.append(group);}c.append(changes);
-const ms=el('details','milestonePanel');ms.dataset.disclosure='milestones';ms.append(el('summary','','Verification milestones'));for(const x of milestones){if(!states[x.status])throw Error('Unknown milestone status');const a=el('div','milestone '+x.status),body=el('div');body.append(el('strong','',x.title),el('p','',x.detail));a.append(el('span','state',x.status==='complete'?'✓':x.status==='testing'?'◔':'○'),body,el('span','status',states[x.status]));ms.append(a);}c.append(ms);
+const ms=el('details','milestonePanel');ms.dataset.disclosure='milestones';ms.append(el('summary','','Verification milestones'));for(const x of milestones){if(!states[x.status])throw Error('Unknown milestone status');const a=el('div','milestone '+x.status),body=el('div');body.append(el('strong','',x.title),el('p','',x.detail));a.append(el('span','state',x.status==='complete'?'✓':x.status==='testing'?'◔':'○'),body,el('span','status',stageLabel(x)));ms.append(a);}c.append(ms);
 if(p.next.notes?.length){const note=el('details','knownNotes');note.dataset.disclosure='limitations';note.append(el('summary','','Current limitations & notes'));const ul=el('ul');for(const x of p.next.notes)ul.append(el('li','',x));note.append(ul);c.append(note);}
 renderHistory(p,c);
 }}
