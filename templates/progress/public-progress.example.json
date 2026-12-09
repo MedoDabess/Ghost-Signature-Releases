@@ -29,7 +29,8 @@
           "id": "core-accept",
           "title": "Core feature acceptance",
           "detail": "Replace with actual acceptance criteria.",
-          "status": "planned"
+          "status": "planned",
+          "verificationWeight": 1
         }
       ]
     },
@@ -43,7 +44,8 @@
           "id": "example-accept",
           "title": "Example feature acceptance",
           "detail": "Replace with actual acceptance criteria.",
-          "status": "planned"
+          "status": "planned",
+          "verificationWeight": 1
         }
       ]
     },
