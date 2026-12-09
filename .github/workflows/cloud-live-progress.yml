@@ -76,6 +76,7 @@ jobs:
           fi
           echo 'Private sync preparation succeeded; no private content was published.'
       - name: Verify and synchronize Ghost Signature
+        id: ghost_sync
         if: steps.prepare.outcome == 'success'
         env:
           SOURCE_REPO: MedoDabess/MD-Ghost-Signature
@@ -94,6 +95,7 @@ jobs:
           fi
           echo 'Ghost Signature sync completed.'
       - name: Verify and synchronize MD Launcher
+        id: launcher_sync
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         env:
           PRIVATE_READ_TOKEN: ${{ secrets.MD_SYNC_READ_TOKEN }}
@@ -116,6 +118,39 @@ jobs:
             exit 1
           fi
           echo 'MD Launcher sync completed.'
+      - name: Record successful cloud verification heartbeat
+        if: ${{ !cancelled() && steps.ghost_sync.outcome == 'success' && steps.launcher_sync.outcome == 'success' }}
+        env:
+          SITE_TOKEN: ${{ secrets.MD_SYNC_SITE_TOKEN }}
+        run: |
+          set +x
+          python3 - <<'PY'
+          import os, json, base64, time
+          from datetime import datetime, timezone
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError
+          path = 'https://api.github.com/repos/MedoDabess/Ghost-Signature-Releases/contents/docs/progress.json'
+          branch = 'website/v0.1'
+          def request(url, method='GET', data=None):
+              req = Request(url, method=method, data=json.dumps(data).encode() if data else None,
+                  headers={'Authorization':'Bearer '+os.environ['SITE_TOKEN'], 'Accept':'application/vnd.github+json','User-Agent':'MD-Cloud-Progress','X-GitHub-Api-Version':'2022-11-28'})
+              with urlopen(req, timeout=25) as response:
+                  return json.load(response)
+          for i in range(3):
+              entry = request(path+'?ref=website%2Fv0.1')
+              data = json.loads(base64.b64decode(entry['content']))
+              if data.get('schemaVersion') != 1 or not isinstance(data.get('products'), list):
+                  raise ValueError('Invalid snapshot')
+              data['cloudCheckedAt'] = datetime.now(timezone.utc).isoformat(timespec='seconds')
+              payload = {'branch':branch,'sha':entry['sha'],'message':'docs: record successful cloud progress verification','content':base64.b64encode((json.dumps(data,ensure_ascii=False,indent=2)+'\n').encode()).decode()}
+              try:
+                  request(path,'PUT',payload)
+                  print('Cloud verification heartbeat published.')
+                  break
+              except HTTPError as exc:
+                  if exc.code not in (409,422) or i==2: raise
+                  time.sleep(2)
+          PY
       - name: Synchronize active development language statistics
         if: ${{ !cancelled() && steps.credentials.outputs.ready == 'true' }}
         env:
