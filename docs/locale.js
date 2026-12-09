@@ -1,5 +1,7 @@
 'use strict';
 const ARABIC = {
+  "Interactive milestone timeline": "الجدول الزمني التفاعلي للمراحل",
+  "Select a milestone on the timeline to view its details.": "اختر مرحلة من الجدول الزمني لعرض تفاصيلها.",
   "QUICK INFO": "معلومات سريعة",
   "View Upcoming Version": "عرض الإصدار القادم",
   "View Development Status": "عرض حالة التطوير",

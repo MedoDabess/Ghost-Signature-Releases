@@ -9,6 +9,23 @@ const server=createServer((req,res)=>{const n=req.url.split('?')[0]==='/'?'index
 async function assertResponsiveWorkspace(page){
  const panel=visibleProgress(page),workspace=panel.locator('.milestoneWorkspace');
  assert(await workspace.isVisible());
+ // Every SVG milestone is directly operable and synchronized with the existing legend.
+ const nodes=panel.locator('.roadmapNode[role=button]');
+ assert.equal(await nodes.count(),await workspace.locator('.legendItem').count());
+ const before=await panel.locator('.percentValue').textContent();
+ for(const node of await nodes.all()){
+  const id=await node.getAttribute('data-milestone');
+  await node.locator('.roadmapCircle').click();
+  assert.equal(await node.getAttribute('aria-pressed'),'true');
+  assert.equal(await panel.locator('.roadmapNode[aria-pressed=true]').count(),1);
+  assert.equal(await workspace.locator('.legendItem[aria-pressed=true]').getAttribute('data-milestone'),id);
+  assert.equal(await panel.locator('.readinessHero').getAttribute('data-selected-milestone'),id);
+  assert.equal(await panel.locator('.percentValue').textContent(),before);
+ }
+ await nodes.first().focus();await page.keyboard.press('Enter');
+ assert.equal(await nodes.first().getAttribute('aria-pressed'),'true');
+ await nodes.last().focus();await page.keyboard.press('Space');
+ assert.equal(await nodes.last().getAttribute('aria-pressed'),'true');
  for(const button of await workspace.locator('.legendItem').all()){
   await button.click();
   assert.equal(await button.getAttribute('aria-pressed'),'true');

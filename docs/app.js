@@ -141,12 +141,12 @@ function renderReadiness(p,milestones,percent,weights){
  stats.append(latest,from,to);wrap.append(stats);
  // Keep a native progress element for accessibility; the visible chart is SVG.
  const accessible=el('progress','srProgress');accessible.max=100;if(percent!==null)accessible.value=percent;accessible.setAttribute('aria-label',t('Release readiness'));wrap.append(accessible);
- const diagram=el('div','readinessDiagram'),id='roadmap-'+(++roadmapSerial);
- const svg=svgEl('svg',{viewBox:'0 0 680 154',class:'roadmapSvg','aria-hidden':'true',focusable:'false'});
+ const diagram=el('div','readinessDiagram'),id='roadmap-'+(++roadmapSerial),n=milestones.length;
+ const svg=svgEl('svg',{viewBox:'0 0 680 154',class:'roadmapSvg',...(n?{role:'group','aria-label':t('Interactive milestone timeline')}:{'aria-hidden':'true',focusable:'false'})});
  const defs=svgEl('defs'),gradient=svgEl('linearGradient',{id:id+'-gradient',x1:0,y1:0,x2:1,y2:0,gradientUnits:'objectBoundingBox'});
  for(const [offset,color] of [['0%','#08b9aa'],['35%','#179fc8'],['57%','#80b8f7'],['78%','#3f79f4'],['100%','#8359f7']])gradient.append(svgEl('stop',{offset,'stop-color':color}));
  defs.append(gradient);const clip=svgEl('clipPath',{id:id+'-clip'});clip.append(svgEl('rect',{x:16,y:105,width:648,height:30,rx:15}));defs.append(clip);svg.append(defs);
- const left=16,width=648,barY=105,n=milestones.length,values=milestoneWeights(milestones,weights),thresholds=[0];
+ const left=16,width=648,barY=105,values=milestoneWeights(milestones,weights),thresholds=[0];
  if(values)for(const weight of values)thresholds.push(thresholds.at(-1)+weight);
  svg.append(svgEl('rect',{x:left,y:barY,width,height:30,rx:15,class:'roadmapTrack'}));
  if(percent!==null&&percent>0)svg.append(svgEl('rect',{x:left,y:barY,width:width*percent/100,height:30,rx:15,fill:'url(#'+id+'-gradient)',class:'roadmapFill'}));
@@ -154,7 +154,7 @@ function renderReadiness(p,milestones,percent,weights){
  if(values)for(let i=1;i<n;i++)svg.append(svgEl('line',{x1:left+width*thresholds[i]/100,x2:left+width*thresholds[i]/100,y1:barY,y2:barY+30,class:'roadmapDivider','clip-path':'url(#'+id+'-clip)'}));
  const featureGroups=new Map(milestones.map(m=>[m.id,m.features||[]]));
  const selectedDetail=el('div','milestoneDetail');selectedDetail.id=id+'-detail';selectedDetail.setAttribute('aria-live','polite');const legend=el('div','roadmapLegend'),nodes=[],buttons=[];legend.setAttribute('role','group');legend.setAttribute('aria-label',t('Verification milestones'));
- function selectMilestone(i){const m=milestones[i];if(!m)return;wrap.dataset.selectedMilestone=m.id;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));nodes.forEach((g,j)=>g.classList.toggle('isSelected',j===i));selectedDetail.replaceChildren();const row=el('div','milestoneDetailHeading');row.append(el('strong','',m.title),el('span','detailState',stageLabel(m)));selectedDetail.append(row,el('p','',m.detail));if(values)selectedDetail.append(el('p','subtle','Milestone weight: '+percentLabel(values[i])+' · '+ 'Earned: '+percentLabel(milestoneCredit(m,values[i])===null?null:Math.round(milestoneCredit(m,values[i])*1000)/1000)));if(m.checks?.length){const ul=el('ul','subcheckList');for(const c of m.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',checkLabel(m,c)));const points=el('span','subtle taskCredit','Weight: '+percentLabel(checkWeight(c))+' · Earned: '+percentLabel(checkCredit(m,c)));li.children[2].append(points);if(!checkWeight(c))points.title=t('Unallocated legacy check; no independent credit');li.title=t(c.detail);ul.append(li);}selectedDetail.append(ul);}
+ function selectMilestone(i){const m=milestones[i];if(!m)return;wrap.dataset.selectedMilestone=m.id;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));nodes.forEach((g,j)=>{g.classList.toggle('isSelected',j===i);g.setAttribute('aria-pressed',String(j===i));});selectedDetail.replaceChildren();const row=el('div','milestoneDetailHeading');row.append(el('strong','',m.title),el('span','detailState',stageLabel(m)));selectedDetail.append(row,el('p','',m.detail));if(values)selectedDetail.append(el('p','subtle','Milestone weight: '+percentLabel(values[i])+' · '+ 'Earned: '+percentLabel(milestoneCredit(m,values[i])===null?null:Math.round(milestoneCredit(m,values[i])*1000)/1000)));if(m.checks?.length){const ul=el('ul','subcheckList');for(const c of m.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',checkLabel(m,c)));const points=el('span','subtle taskCredit','Weight: '+percentLabel(checkWeight(c))+' · Earned: '+percentLabel(checkCredit(m,c)));li.children[2].append(points);if(!checkWeight(c))points.title=t('Unallocated legacy check; no independent credit');li.title=t(c.detail);ul.append(li);}selectedDetail.append(ul);}
  const items=featureGroups.get(m.id)||[];
  if(items.length){
   const featureList=el('ul','subcheckList milestoneFeatures');
@@ -172,19 +172,41 @@ function renderReadiness(p,milestones,percent,weights){
   if(allocation)selectedDetail.append(el('p','subtle','Reserved final milestone acceptance · Weight: '+percentLabel(allocation.reserve)+' · Earned: '+percentLabel(milestoneComplete(m)?allocation.reserve:0)));
  }
 }
+ // Circle and legend use the same detail renderer. Only direct timeline interaction scrolls.
+ let detailMotion=null,nodeMotion=null;
+ function activateRoadmap(i,scrollToDetails){
+  selectMilestone(i);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   detailMotion?.cancel();nodeMotion?.cancel();
+   if(selectedDetail.animate)detailMotion=selectedDetail.animate([{opacity:.55},{opacity:1}],{duration:200,easing:'ease-out'});
+   const ring=nodes[i]?.querySelector('.roadmapSelectionRing');
+   if(ring?.animate)nodeMotion=ring.animate([{opacity:1,strokeWidth:4},{opacity:.7,strokeWidth:1.5}],{duration:260,easing:'ease-out'});
+  }
+  if(scrollToDetails){
+   const heading=selectedDetail.querySelector('.milestoneDetailHeading');
+   const rect=heading?.getBoundingClientRect();
+   if(rect&&(rect.top<0||rect.bottom>window.innerHeight)){
+    heading.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+   }
+  }
+ }
  // Space marker heads evenly to avoid collisions; their connectors terminate at weighted thresholds.
  milestones.forEach((m,i)=>{
    const x=left+width*(i+.5)/n,endX=left+width*(values?thresholds[i+1]/100:(i+1)/n),y=i%2===0?35:48;
-   const g=svgEl('g',{class:'roadmapNode node-'+m.status,'data-milestone':m.id});
+   const g=svgEl('g',{class:'roadmapNode node-'+m.status,'data-milestone':m.id,role:'button',tabindex:0,'aria-label':t(m.title+' — '+stageLabel(m)),'aria-controls':selectedDetail.id,'aria-pressed':'false'});
    g.append(svgEl('path',{d:'M '+x+' '+(y+19)+' C '+x+' '+(y+45)+', '+endX+' 79, '+endX+' '+barY,class:'roadmapConnector',fill:'none'}));
    g.append(svgEl('circle',{cx:endX,cy:barY,r:4,class:'roadmapAnchor'}));
+   g.append(svgEl('rect',{x:left+width*i/n,y:4,width:width/n,height:83,fill:'transparent',class:'roadmapHit','aria-hidden':'true'}));
+   g.append(svgEl('circle',{cx:x,cy:y,r:23,class:'roadmapSelectionRing','aria-hidden':'true'}));
    g.append(svgEl('circle',{cx:x,cy:y,r:19,class:'roadmapCircle'}));
    g.append(svgEl('text',{x,y:y+1,'text-anchor':'middle','dominant-baseline':'middle',class:'roadmapGlyph'},m.status==='complete'?'✓':m.status==='testing'?'○':m.status==='development'?'↻':String(i+1)));
+   g.addEventListener('click',()=>activateRoadmap(i,true));
+   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activateRoadmap(i,false);}});
    svg.append(g);nodes.push(g);
    const b=el('button','legendItem');b.type='button';b.dataset.state=m.status;b.dataset.milestone=m.id;b.setAttribute('aria-controls',selectedDetail.id);b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',t(m.title+' — '+(stageLabel(m))));b.append(el('span','legendDot'),el('span','legendLabel',compactNames[m.id]||m.title),el('span','legendState',stageLabel(m)));b.addEventListener('click',()=>selectMilestone(i));buttons.push(b);legend.append(b);
  });
  if(percent!==null){const x=left+width*percent/100;svg.append(svgEl('line',{x1:x,x2:x,y1:barY-6,y2:barY+36,class:'roadmapCursor'}));svg.append(svgEl('circle',{cx:x,cy:barY+15,r:5,class:'roadmapCursorDot'}));}
- diagram.append(svg);wrap.append(diagram);
+ diagram.append(svg);if(n)diagram.append(el('p','roadmapInteractionHint','Select a milestone on the timeline to view its details.'));wrap.append(diagram);
  if(milestones.length){const workspace=el('div','milestoneWorkspace');workspace.append(legend,selectedDetail);wrap.append(workspace);selectMilestone(active?milestones.indexOf(active):milestones.length-1);}
  if(idle){if(!(published&&p.id==='ghost-signature'))wrap.append(el('p','subtle','The next development cycle has not been announced.'));return wrap;}
  const next=el('div','readinessFoot');next.append(el('span','',active?'Next gate: '+active.title:'All recorded readiness milestones complete'),el('span','',p.next.blockers?.length?String(p.next.blockers.length)+' outstanding release requirements':'No outstanding requirements recorded'));wrap.append(next);return wrap;

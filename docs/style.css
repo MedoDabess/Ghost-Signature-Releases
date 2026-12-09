@@ -524,3 +524,17 @@ footer{padding-block:20px 28px;line-height:1.6}
 .productDialogQuickInfo>.productDialogKicker{margin:0 0 9px;line-height:1.4}
 .productDialogQuickInfo .productDialogFacts{margin:0}
 .productDialogNext>.productDialogKicker{display:block;line-height:1.4}
+
+/* Interactive milestone heads: existing weight geometry, shared detail panel. */
+.roadmapNode[role=button]{cursor:pointer;outline:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.roadmapNode .roadmapGlyph,.roadmapNode .roadmapSelectionRing{pointer-events:none}
+.roadmapNode .roadmapCircle,.roadmapNode .roadmapConnector,.roadmapNode .roadmapAnchor{transition:stroke .18s ease,fill .18s ease,stroke-width .18s ease}
+.roadmapSelectionRing{fill:none;stroke:var(--roadmap-active);stroke-width:1.5;opacity:0;transition:opacity .18s ease}
+.roadmapNode.isSelected .roadmapSelectionRing,.roadmapNode:focus-visible .roadmapSelectionRing{opacity:.7}
+.roadmapNode:focus-visible .roadmapSelectionRing{stroke-width:3;stroke:var(--accent)}
+.roadmapInteractionHint{font-size:12px;color:var(--muted);text-align:center;margin:2px 0 12px;line-height:1.5}
+@media(hover:hover) and (pointer:fine){
+ .roadmapNode[role=button]:hover .roadmapSelectionRing{opacity:1}
+ .roadmapNode[role=button]:hover .roadmapCircle{stroke:var(--roadmap-active);stroke-width:3}
+}
+@media(prefers-reduced-motion:reduce){.roadmapNode .roadmapCircle,.roadmapNode .roadmapConnector,.roadmapNode .roadmapAnchor,.roadmapSelectionRing{transition:none}}
