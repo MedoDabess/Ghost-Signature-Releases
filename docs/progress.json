@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T13:12:20+00:00",
+  "updatedAt": "2026-12-09T05:14:13.153Z",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -29,39 +29,39 @@
         "download": "https://github.com/MedoDabess/MD-Launcher-Releases/releases/download/v1.0.2/MD.Launcher_1.0.2_x64-setup.exe"
       },
       "next": {
-        "version": "1.0.3",
-        "title": "MD Launcher v1.0.3 development cycle",
-        "summary": "Development has started. The initial planning and benchmark foundation are established; feature-specific scope will be added after owner approval.",
+        "version": "1.1.0",
+        "title": "MD Launcher v1.1.0 — Performance & Experience Update",
+        "summary": "Owner-approved feature and performance update. Implementation and version-specific verification are in progress.",
         "status": "development",
         "milestones": [
           {
             "id": "scope",
             "title": "Update scope & planning",
-            "detail": "Version 1.0.3 development kickoff is approved. Detailed feature scope and acceptance criteria remain open.",
-            "status": "development",
+            "detail": "Owner approved the version 1.1.0 feature scope; detailed implementation tests remain pending.",
+            "status": "complete",
             "checks": [
               {
                 "id": "kickoff",
                 "title": "Development kickoff",
-                "detail": "Owner authorized the 1.0.3 development cycle.",
+                "detail": "Owner authorized the 1.1.0 development cycle.",
                 "status": "complete"
               },
               {
                 "id": "feature-scope",
-                "title": "Feature scope and acceptance criteria",
-                "detail": "Await owner instructions for version-specific changes.",
-                "status": "planned"
+                "title": "Approved feature scope",
+                "detail": "All proposed features approved; exact test criteria will be recorded during development.",
+                "status": "complete"
               }
             ]
           },
           {
             "id": "foundation",
             "title": "Interface & usability",
-            "detail": "Implement approved interface and usability improvements; verify Windows startup.",
+            "detail": "Anchored notification center with outside-click dismissal, persistent history, unread count, update and operation notifications; interface responsiveness and Windows startup.",
             "status": "planned",
             "checks": [
               {
-                "id": "interface-v103",
+                "id": "interface-v110",
                 "title": "Version-specific interface improvements",
                 "detail": "Implement the approved changes for this version.",
                 "status": "planned"
@@ -69,7 +69,7 @@
               {
                 "id": "runtime",
                 "title": "Windows startup smoke test",
-                "detail": "Verify the v1.0.3 executable starts.",
+                "detail": "Verify the v1.1.0 executable starts.",
                 "status": "planned"
               }
             ]
@@ -77,37 +77,37 @@
           {
             "id": "library",
             "title": "App library & management",
-            "detail": "Implement approved catalog, install, launch and uninstall improvements; verify actual behavior.",
+            "detail": "Offline launch, repair, quick launch, optional system tray, activity history and immediate installed-state refresh.",
             "status": "planned"
           },
           {
             "id": "downloads",
             "title": "Downloads & updates",
-            "detail": "Implement approved download and updater changes; verify successful and interrupted flows.",
+            "detail": "Smart download manager, automatic update discovery, configurable updates, caching and efficient install/uninstall.",
             "status": "planned"
           },
           {
             "id": "security",
             "title": "Security & performance",
-            "detail": "Repeatable performance baseline established; candidate measurements and native Windows performance remain pending.",
+            "detail": "Performance assessment before/after: startup, idle RAM/CPU, API calls, response times, install/uninstall; file integrity and failure handling.",
             "status": "development",
             "checks": [
               {
                 "id": "benchmark-foundation",
                 "title": "Performance benchmark foundation",
-                "detail": "Published 1.0.2 UI baseline completed with ten measured trials per operation; this is setup for future comparison, not 1.0.3 performance verification.",
+                "detail": "Published 1.0.2 UI baseline completed with ten measured trials per operation; this is setup for future comparison, not 1.1.0 performance verification.",
                 "status": "complete"
               },
               {
                 "id": "candidate-performance",
                 "title": "Candidate performance comparison",
-                "detail": "Run the matched benchmark against the actual 1.0.3 candidate.",
+                "detail": "Run the matched benchmark against the actual 1.1.0 candidate.",
                 "status": "planned"
               },
               {
                 "id": "native-performance",
                 "title": "Native Windows performance and security",
-                "detail": "Measure native startup and memory; review failure handling and security for 1.0.3.",
+                "detail": "Measure native startup and memory; review failure handling and security for 1.1.0.",
                 "status": "planned"
               }
             ]
@@ -121,7 +121,7 @@
           {
             "id": "windows",
             "title": "Windows build",
-            "detail": "Build and smoke-test the v1.0.3 Windows installer.",
+            "detail": "Build and smoke-test the v1.1.0 Windows installer.",
             "status": "planned"
           },
           {
@@ -133,37 +133,87 @@
           {
             "id": "packaging",
             "title": "Signed release readiness",
-            "detail": "Verify signed v1.0.3 installer and updater artifacts before publication.",
+            "detail": "Verify signed v1.1.0 installer and updater artifacts before publication.",
             "status": "planned"
           }
         ],
         "changes": {
-          "added": [],
-          "changed": [],
+          "added": [
+            {
+              "title": "Notification Center",
+              "detail": "Anchored bell dropdown; dismiss outside; unread counter, persistent history and deduplicated launcher/app update notifications.",
+              "status": "planned"
+            },
+            {
+              "title": "Smart Download Manager",
+              "detail": "Actual bytes, speed, remaining time and progress.",
+              "status": "planned"
+            },
+            {
+              "title": "Repair Program",
+              "detail": "Repair installed applications using verified installers.",
+              "status": "planned"
+            },
+            {
+              "title": "Offline Mode",
+              "detail": "Launch installed offline-capable software without network access.",
+              "status": "planned"
+            },
+            {
+              "title": "System Tray Support",
+              "detail": "Optional background tray operation; full quit stops checks.",
+              "status": "planned"
+            },
+            {
+              "title": "Activity History",
+              "detail": "Record install, update, uninstall and error events.",
+              "status": "planned"
+            },
+            {
+              "title": "Quick Launch",
+              "detail": "Launch most recently used installed app.",
+              "status": "planned"
+            }
+          ],
+          "changed": [
+            {
+              "title": "Smart Update System",
+              "detail": "Background update discovery and configurable automatic installation.",
+              "status": "planned"
+            },
+            {
+              "title": "Performance Optimization",
+              "detail": "Optimize startup, CPU, RAM, rendering, caching, API calls, download, install and uninstall responsiveness.",
+              "status": "planned"
+            },
+            {
+              "title": "Smart File Verification",
+              "detail": "Validate download integrity before execution.",
+              "status": "planned"
+            },
+            {
+              "title": "Performance Assessment",
+              "detail": "Compare reproducible measurements against version 1.0.2.",
+              "status": "planned"
+            }
+          ],
           "fixed": [],
           "removed": [],
           "compatibility": []
         },
         "blockers": [
           {
-            "id": "scope",
-            "title": "Update scope confirmation",
-            "detail": "The specific v1.0.3 changes and acceptance criteria have not yet been confirmed.",
-            "impact": "Required before implementation credit",
-            "status": "planned"
-          },
-          {
             "id": "release",
             "title": "Version-specific verification and release",
             "detail": "New runtime tests, signed artifacts and owner acceptance are required.",
-            "impact": "Required before official v1.0.3 release",
+            "impact": "Required before official v1.1.0 release",
             "status": "planned"
           }
         ],
         "notes": [
-          "Readiness starts from zero for the new cycle. Prior-version implementation and CI success do not count as v1.0.3 evidence.",
-          "Existing milestone weights are retained provisionally until the update scope is confirmed.",
-          "Kickoff and established benchmark infrastructure are credited as planning and test foundation only. No previous-version feature or build success is counted as 1.0.3 implementation."
+          "Readiness starts from zero for the new cycle. Prior-version implementation and CI success do not count as v1.1.0 evidence.",
+          "Kickoff and established benchmark infrastructure are credited as planning and test foundation only. No previous-version feature or build success is counted as 1.1.0 implementation.",
+          "Current milestone weights retained; no new feature or performance gain is credited without evidence."
         ]
       },
       "history": [],
