@@ -69,11 +69,12 @@ function featuresByMilestone(p,milestones){
     'Existing signature formats':['signature-compat'],
     'Lazy local font discovery':['fonts-native'],
     'Preview allocation and image resource cleanup':['preview','benchmark-review','benchmark-native'],
-    'Workspace rendering':['render','benchmark-review','benchmark-native']
+    'Workspace rendering':['render','benchmark-review','benchmark-native'],
+    ...(p.next?.version==='1.5.4'?{'Drag & Drop':['drop'],'Multiple Drag & Drop':['multi-drop'],'Copy & Paste':['clipboard'],'Quick Export':['quick-export'],'Cancel Processing':['cancel'],'Smart Progress Bar':['smart-progress'],'Automatic Preview':['auto-preview'],'Quick Reset':['quick-reset']}: {})
    }:{};
    const required=Array.isArray(explicit)&&explicit.length?explicit:legacyVerification[item.title];
    let status=item.status;
-   if(required?.length&&required.every(id=>checks.some(c=>c.id===id))){
+   if(required?.length){
     if(required.every(id=>checks.some(c=>c.id===id&&c.status==='complete')))status='complete';
     else if(status==='complete')status='testing';
    }
