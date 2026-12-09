@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T06:23:34+00:00",
+  "updatedAt": "2026-12-09T06:27:26+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses version-specific milestone and feature weights based on importance and complexity. Only fully verified features earn their assigned percentage points. Remaining milestone credit requires final acceptance; independent release gates require completion.",
@@ -427,7 +427,8 @@
                 "id": "signature-opt",
                 "title": "Signature processing optimization",
                 "detail": "Verify session reuse, responsive bit processing and signature/pixel parity.",
-                "status": "complete"
+                "status": "complete",
+                "creditWeight": 3
               },
               {
                 "id": "benchmark-browser",
@@ -465,31 +466,36 @@
                 "id": "navigation",
                 "title": "Navigation and editor workflow",
                 "detail": "Verify home, creative tools and editor navigation in Chromium.",
-                "status": "complete"
+                "status": "complete",
+                "creditWeight": 2.5
               },
               {
                 "id": "keyboard",
                 "title": "Keyboard and focus controls",
                 "detail": "Verify editor shortcuts, splitter keyboard control and focus exit in Chromium.",
-                "status": "complete"
+                "status": "complete",
+                "creditWeight": 1.5
               },
               {
                 "id": "feedback",
                 "title": "Feedback and error handling",
                 "detail": "Verify visible cancellation, failed save and dirty-work feedback.",
-                "status": "complete"
+                "status": "complete",
+                "creditWeight": 1.5
               },
               {
                 "id": "zoom",
                 "title": "Preview zoom and fit",
                 "detail": "Verify actual-size, fit and synchronized preview controls.",
-                "status": "complete"
+                "status": "complete",
+                "creditWeight": 1.5
               },
               {
                 "id": "accessibility",
                 "title": "Full accessibility review",
                 "detail": "Review keyboard coverage, screen reader behavior and native Windows UI.",
-                "status": "testing"
+                "status": "testing",
+                "creditWeight": 1
               },
               {
                 "id": "native-ux",
@@ -583,25 +589,29 @@
                 "id": "notice",
                 "title": "Non-blocking update notice",
                 "detail": "Verify a mocked updater announces without automatically installing.",
-                "status": "complete"
+                "status": "complete",
+                "creditWeight": 2
               },
               {
                 "id": "defer",
                 "title": "Defer and retry behavior",
                 "detail": "Verify dismissal, later versions and retry behavior with mocked updater.",
-                "status": "complete"
+                "status": "complete",
+                "creditWeight": 1.5
               },
               {
                 "id": "safety",
                 "title": "Unsaved work and update confirmation",
                 "detail": "Verify mocked update guards, confirmation and failure handling.",
-                "status": "complete"
+                "status": "complete",
+                "creditWeight": 1.5
               },
               {
                 "id": "native-update",
                 "title": "Native signed update validation",
                 "detail": "Verify signature enforcement, real installer execution and update recovery on Windows.",
-                "status": "testing"
+                "status": "testing",
+                "creditWeight": 0.5
               },
               {
                 "id": "launcher-prerequisite",
@@ -795,7 +805,8 @@
           "Manual approvals and reviewed feature changes are recorded with the corresponding source change. Native runtime acceptance remains separate from build verification.",
           "From 1.5.3 onward, feature regression, matched performance measurements and native Windows acceptance are mandatory; packaging cannot substitute for evidence.",
           "Readiness uses the approved milestone weights. Individual implementation and test subchecks are credited only when reviewed source evidence or a successful matching verification step is present. Native acceptance remains independent.",
-          "A changed source revision or a skipped, failed or missing verification cannot earn credit for a previously verified automated subcheck."
+          "A changed source revision or a skipped, failed or missing verification cannot earn credit for a previously verified automated subcheck.",
+          "Independent fully verified tasks carry explicit weights inside their existing milestone; feature-linked checks and implementation-only checks do not earn duplicate credit."
         ]
       },
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
