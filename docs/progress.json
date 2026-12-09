@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T17:47:04+00:00",
+  "updatedAt": "2026-12-09T18:46:02+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -426,20 +426,20 @@
             "id": "foundation",
             "title": "Native application foundation",
             "detail": "Establish native runtime, safe memory ownership and reproducible build.",
-            "status": "testing",
+            "status": "development",
             "checks": [
               {
                 "id": "workspace",
                 "title": "Native workspace and navigation",
-                "detail": "Native Iced desktop compilation passed; interactive runtime acceptance remains pending.",
-                "status": "complete",
+                "detail": "Initial Cargo and Iced source exists; build verification pending.",
+                "status": "development",
                 "creditWeight": 4
               },
               {
                 "id": "rgba",
                 "title": "RGBA storage and crop",
-                "detail": "Native RGBA storage and image transformation unit tests passed.",
-                "status": "complete",
+                "detail": "Owned buffer and checked crop implemented; Rust unit tests not yet executed.",
+                "status": "development",
                 "creditWeight": 4
               },
               {
@@ -455,19 +455,19 @@
             "id": "engine",
             "title": "Image and signature engine",
             "detail": "Port image editing and encrypted signatures without weakening protection.",
-            "status": "testing",
+            "status": "development",
             "checks": [
               {
                 "id": "codec",
                 "title": "Image decoding and export",
-                "detail": "Native raster codec unit tests passed; cross-version watermark and image metadata compatibility remain separate.",
-                "status": "complete",
+                "detail": "Bounded native PNG, JPEG and WebP support.",
+                "status": "planned",
                 "creditWeight": 6
               },
               {
                 "id": "crypto",
                 "title": "Cryptography and watermark port",
-                "detail": "Modern packet-level AES-GCM/PBKDF2 tests passed. PNG and JPEG carrier read/write with exact synthetic pixel vectors added; new native tests, compressed JPEG compatibility, visual mask carrier and legacy recovery remain pending.",
+                "detail": "Native modern packet, PNG/JPEG pixel carrier and authenticated visual mask tests passed. Original fixed-owner HMAC verification port added; native validation, compressed JPEG interoperability and complete cross-version fixtures remain pending.",
                 "status": "development",
                 "creditWeight": 10
               },
@@ -576,9 +576,9 @@
         "blockers": [
           {
             "id": "native-validation",
-            "title": "Native runtime and compatibility validation pending",
-            "detail": "Native compilation or unit-test evidence is available; installed runtime, compatibility and performance acceptance are still pending.",
-            "status": "testing",
+            "title": "Native validation pending",
+            "detail": "No native build or Rust unit-test run has been confirmed yet.",
+            "status": "development",
             "impact": "Required before claiming tested implementation or performance gains"
           }
         ],
