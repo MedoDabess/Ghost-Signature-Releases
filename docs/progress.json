@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T06:19:29+00:00",
+  "updatedAt": "2026-12-09T06:23:34+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses version-specific milestone and feature weights based on importance and complexity. Only fully verified features earn their assigned percentage points. Remaining milestone credit requires final acceptance; independent release gates require completion.",
@@ -58,18 +58,24 @@
             "id": "foundation",
             "title": "Interface & usability",
             "detail": "Anchored notification center with outside-click dismissal, persistent history, unread count, update and operation notifications; interface responsiveness and Windows startup.",
-            "status": "development",
+            "status": "planned",
             "checks": [
               {
                 "id": "interface-v110",
                 "title": "Version-specific interface improvements",
-                "detail": "Initial notification center and native event integration committed on development/v1.1.0; syntax checks passed, runtime tests pending.",
-                "status": "development"
+                "detail": "Implement the approved changes for this version.",
+                "status": "planned"
               },
               {
                 "id": "runtime",
                 "title": "Windows startup smoke test",
                 "detail": "Verify the v1.1.0 executable starts.",
+                "status": "planned"
+              },
+              {
+                "id": "accept-notification-center",
+                "title": "Notification Center acceptance",
+                "detail": "Verify the full approved workflow on the version-specific candidate: Anchored bell dropdown; dismiss outside; unread counter, persistent history and deduplicated launcher/app update notifications.",
                 "status": "planned"
               }
             ]
@@ -78,13 +84,65 @@
             "id": "library",
             "title": "App library & management",
             "detail": "Offline launch, repair, quick launch, optional system tray, activity history and immediate installed-state refresh.",
-            "status": "planned"
+            "status": "planned",
+            "checks": [
+              {
+                "id": "accept-repair-program",
+                "title": "Repair Program acceptance",
+                "detail": "Verify the full approved workflow on the version-specific candidate: Repair installed applications using verified installers.",
+                "status": "planned"
+              },
+              {
+                "id": "accept-offline-mode",
+                "title": "Offline Mode acceptance",
+                "detail": "Verify the full approved workflow on the version-specific candidate: Launch installed offline-capable software without network access.",
+                "status": "planned"
+              },
+              {
+                "id": "accept-system-tray-support",
+                "title": "System Tray Support acceptance",
+                "detail": "Verify the full approved workflow on the version-specific candidate: Optional background tray operation; full quit stops checks.",
+                "status": "planned"
+              },
+              {
+                "id": "accept-activity-history",
+                "title": "Activity History acceptance",
+                "detail": "Verify the full approved workflow on the version-specific candidate: Record install, update, uninstall and error events.",
+                "status": "planned"
+              },
+              {
+                "id": "accept-quick-launch",
+                "title": "Quick Launch acceptance",
+                "detail": "Verify the full approved workflow on the version-specific candidate: Launch most recently used installed app.",
+                "status": "planned"
+              }
+            ]
           },
           {
             "id": "downloads",
             "title": "Downloads & updates",
             "detail": "Smart download manager, automatic update discovery, configurable updates, caching and efficient install/uninstall.",
-            "status": "planned"
+            "status": "planned",
+            "checks": [
+              {
+                "id": "accept-automatic-update-notifications",
+                "title": "Automatic Update Notifications acceptance",
+                "detail": "Verify the full approved workflow on the version-specific candidate: Notify users about available launcher and app updates; runtime verification required.",
+                "status": "planned"
+              },
+              {
+                "id": "accept-smart-download-manager",
+                "title": "Smart Download Manager acceptance",
+                "detail": "Verify the full approved workflow on the version-specific candidate: Actual bytes, speed, remaining time and progress.",
+                "status": "planned"
+              },
+              {
+                "id": "accept-smart-update-system",
+                "title": "Smart Update System acceptance",
+                "detail": "Verify the full approved workflow on the version-specific candidate: Background update discovery and configurable automatic installation.",
+                "status": "planned"
+              }
+            ]
           },
           {
             "id": "security",
@@ -108,6 +166,24 @@
                 "id": "native-performance",
                 "title": "Native Windows performance and security",
                 "detail": "Measure native startup and memory; review failure handling and security for 1.1.0.",
+                "status": "planned"
+              },
+              {
+                "id": "accept-performance-optimization",
+                "title": "Performance Optimization acceptance",
+                "detail": "Verify the full approved workflow on the version-specific candidate: Optimize startup, CPU, RAM, rendering, caching, API calls, download, install and uninstall responsiveness.",
+                "status": "planned"
+              },
+              {
+                "id": "accept-smart-file-verification",
+                "title": "Smart File Verification acceptance",
+                "detail": "Verify the full approved workflow on the version-specific candidate: Validate download integrity before execution.",
+                "status": "planned"
+              },
+              {
+                "id": "accept-performance-assessment",
+                "title": "Performance Assessment acceptance",
+                "detail": "Verify the full approved workflow on the version-specific candidate: Compare reproducible measurements against version 1.0.2.",
                 "status": "planned"
               }
             ]
@@ -143,57 +219,81 @@
               "title": "Notification Center",
               "detail": "Anchored bell dropdown; dismiss outside; unread counter, persistent history and deduplicated launcher/app update notifications.",
               "status": "development",
+              "milestone": "foundation",
               "weight": 8,
-              "milestone": "foundation"
+              "verification": [
+                "accept-notification-center"
+              ]
             },
             {
               "title": "Automatic Update Notifications",
-              "detail": "Notify users about available launcher and app updates; native discovery and event integration started, runtime verification pending.",
+              "detail": "Notify users about available launcher and app updates; runtime verification required.",
               "status": "development",
+              "milestone": "downloads",
               "weight": 2,
-              "milestone": "downloads"
+              "verification": [
+                "accept-automatic-update-notifications"
+              ]
             },
             {
               "title": "Smart Download Manager",
               "detail": "Actual bytes, speed, remaining time and progress.",
               "status": "planned",
+              "milestone": "downloads",
               "weight": 9,
-              "milestone": "downloads"
+              "verification": [
+                "accept-smart-download-manager"
+              ]
             },
             {
               "title": "Repair Program",
               "detail": "Repair installed applications using verified installers.",
               "status": "planned",
+              "milestone": "library",
               "weight": 5,
-              "milestone": "library"
+              "verification": [
+                "accept-repair-program"
+              ]
             },
             {
               "title": "Offline Mode",
               "detail": "Launch installed offline-capable software without network access.",
               "status": "planned",
+              "milestone": "library",
               "weight": 4,
-              "milestone": "library"
+              "verification": [
+                "accept-offline-mode"
+              ]
             },
             {
               "title": "System Tray Support",
               "detail": "Optional background tray operation; full quit stops checks.",
               "status": "planned",
+              "milestone": "library",
               "weight": 3,
-              "milestone": "library"
+              "verification": [
+                "accept-system-tray-support"
+              ]
             },
             {
               "title": "Activity History",
               "detail": "Record install, update, uninstall and error events.",
               "status": "planned",
+              "milestone": "library",
               "weight": 3,
-              "milestone": "library"
+              "verification": [
+                "accept-activity-history"
+              ]
             },
             {
               "title": "Quick Launch",
               "detail": "Launch most recently used installed app.",
               "status": "planned",
+              "milestone": "library",
               "weight": 1,
-              "milestone": "library"
+              "verification": [
+                "accept-quick-launch"
+              ]
             }
           ],
           "changed": [
@@ -201,29 +301,41 @@
               "title": "Smart Update System",
               "detail": "Background update discovery and configurable automatic installation.",
               "status": "planned",
+              "milestone": "downloads",
               "weight": 9,
-              "milestone": "downloads"
+              "verification": [
+                "accept-smart-update-system"
+              ]
             },
             {
               "title": "Performance Optimization",
               "detail": "Optimize startup, CPU, RAM, rendering, caching, API calls, download, install and uninstall responsiveness.",
               "status": "planned",
+              "milestone": "security",
               "weight": 15,
-              "milestone": "security"
+              "verification": [
+                "accept-performance-optimization"
+              ]
             },
             {
               "title": "Smart File Verification",
               "detail": "Validate download integrity before execution.",
               "status": "planned",
+              "milestone": "security",
               "weight": 5,
-              "milestone": "security"
+              "verification": [
+                "accept-smart-file-verification"
+              ]
             },
             {
               "title": "Performance Assessment",
               "detail": "Compare reproducible measurements against version 1.0.2.",
               "status": "planned",
+              "milestone": "security",
               "weight": 3,
-              "milestone": "security"
+              "verification": [
+                "accept-performance-assessment"
+              ]
             }
           ],
           "fixed": [],
@@ -242,8 +354,7 @@
         "notes": [
           "Readiness starts from zero for the new cycle. Prior-version implementation and CI success do not count as v1.1.0 evidence.",
           "Kickoff and established benchmark infrastructure are credited as planning and test foundation only. No previous-version feature or build success is counted as 1.1.0 implementation.",
-          "Current milestone weights retained; no new feature or performance gain is credited without evidence.",
-          "Initial notification center code and native update discovery are on development/v1.1.0; syntax checks passed only. No functional or Windows acceptance credit yet."
+          "Current milestone weights retained; no new feature or performance gain is credited without evidence."
         ]
       },
       "history": [],
