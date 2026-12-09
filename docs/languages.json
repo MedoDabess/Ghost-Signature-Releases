@@ -59,9 +59,9 @@
     "ghost-signature": {
       "Batchfile": 385,
       "HTML": 49052,
-      "JavaScript": 134832,
+      "JavaScript": 135640,
       "NSIS": 4208,
-      "PowerShell": 10676,
+      "PowerShell": 10715,
       "Python": 7137,
       "Rust": 33945
     },
