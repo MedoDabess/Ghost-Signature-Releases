@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T10:22:24+00:00",
+  "updatedAt": "2026-12-09T10:50:38+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -606,8 +606,8 @@
               {
                 "id": "signature-compat",
                 "title": "Signature regression verification",
-                "detail": "Core signature regression passed in the matching Windows build's npm test suite.",
-                "status": "complete",
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing",
                 "verificationWeight": 0.2
               }
             ]
@@ -656,7 +656,7 @@
               {
                 "id": "launcher-prerequisite",
                 "title": "MD Launcher installation prerequisite",
-                "detail": "Verify installed Launcher is reused, missing Launcher is downloaded and installed automatically, and cancelled, offline, failed or corrupt downloads safely stop setup.",
+                "detail": "Clean installation failed with exit code 2. Diagnose extraction, download, verification, installer exit and final detection before accepting automatic Launcher installation.",
                 "status": "testing",
                 "verificationWeight": 0.2
               }
@@ -671,8 +671,8 @@
           {
             "id": "windows",
             "title": "Windows preview",
-            "detail": "Windows build workflow and Windows job passed for the current source revision. Native installed application acceptance remains separate.",
-            "status": "complete"
+            "detail": "Awaiting automated verification of the current source revision.",
+            "status": "development"
           },
           {
             "id": "approval",
@@ -683,8 +683,8 @@
           {
             "id": "packaging",
             "title": "Signed release readiness",
-            "detail": "Private signed candidate preparation is tracked separately; official release evidence and draft packaging remain required.",
-            "status": "testing"
+            "detail": "Awaiting automated verification of the current source revision.",
+            "status": "development"
           }
         ],
         "changes": {
@@ -735,7 +735,7 @@
             },
             {
               "title": "MD Launcher installation prerequisite",
-              "detail": "Windows setup requires MD Launcher. If missing, setup offers to automatically download and install the verified official Launcher; failure or cancellation stops Ghost Signature setup. Native acceptance pending.",
+              "detail": "Setup detects MD Launcher and offers automatic installation when missing. Clean Windows acceptance failed; diagnostic logging added and retesting required.",
               "status": "testing",
               "milestone": "soft-update",
               "weight": 2,
@@ -798,7 +798,7 @@
             {
               "title": "Existing signature formats",
               "detail": "Preserve encrypted signature formats and verification workflows; regression checks are required for each source revision.",
-              "status": "complete",
+              "status": "testing",
               "milestone": "features",
               "weight": 2,
               "verification": [
