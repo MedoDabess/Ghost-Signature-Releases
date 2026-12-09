@@ -16,14 +16,21 @@ async function assertMDTheme(page,light){
   const pairs=[];
   for(const fg of ['text','muted','accent','good','brand-warning','brand-grad1','brand-grad2','brand-grad3'])for(const bg of ['bg','panel','panel2','readiness-inset'])pairs.push({fg,bg,ratio:ratio(v(fg),v(bg))});
   pairs.push({fg:'onaccent',bg:'accent',ratio:ratio(v('onaccent'),v('accent'))});
-  const stop=document.querySelector('.roadmapSvg linearGradient stop');
+  const stops=Array.from(document.querySelectorAll('.roadmapSvg linearGradient stop')).slice(0,5);
+  const progressStyle=getComputedStyle(document.querySelector('#progress'));
+  const pv=n=>progressStyle.getPropertyValue('--'+n).trim().toLowerCase();
+  const percent=document.querySelector('.readinessTop .percentValue');
   const logo=document.querySelector('.mdBrandMark .mdInk');
   const header=document.querySelector('.top');
-  return {light:root.classList.contains('light'),theme:document.querySelector('#theme').getAttribute('aria-checked'),bg:v('bg'),accent:v('accent'),bodyColor:getComputedStyle(document.body).backgroundColor,bodyMatches:rgb(getComputedStyle(document.body).backgroundColor).join()===rgb(v('bg')).join(),logoMatches:!!logo&&rgb(getComputedStyle(logo).fill).join()===rgb(v('text')).join(),gradientMatches:!!stop&&rgb(getComputedStyle(stop).stopColor).join()===rgb(v('brand-grad1')).join(),suite:document.querySelector('#products h2').textContent,violations:pairs.filter(p=>p.ratio<4.5),fits:root.scrollWidth<=innerWidth+1&&header.scrollWidth<=header.clientWidth+1};
+  return {light:root.classList.contains('light'),theme:document.querySelector('#theme').getAttribute('aria-checked'),bg:v('bg'),accent:v('accent'),bodyColor:getComputedStyle(document.body).backgroundColor,bodyMatches:rgb(getComputedStyle(document.body).backgroundColor).join()===rgb(v('bg')).join(),logoMatches:!!logo&&rgb(getComputedStyle(logo).fill).join()===rgb(v('text')).join(),gradientMatches:stops.length===5&&stops.every((s,i)=>rgb(getComputedStyle(s).stopColor).join()===rgb(['#08b9aa','#179fc8','#80b8f7','#3f79f4','#8359f7'][i]).join()),progressGradient:pv('readiness-gradient'),percentGradient:percent?getComputedStyle(percent).backgroundImage:null,progressTrack:pv('roadmap-track'),progressNode:pv('roadmap-node'),progressActive:pv('roadmap-active'),progressBar:pv('bar'),progressPanel:pv('panel'),suite:document.querySelector('#products h2').textContent,violations:pairs.filter(p=>p.ratio<4.5),fits:root.scrollWidth<=innerWidth+1&&header.scrollWidth<=header.clientWidth+1};
  },light);
  assert.equal(result.light,light);assert.equal(result.theme,String(light));
  assert.equal(result.bg,light?'#f4f6fc':'#0e1118');assert.equal(result.accent,light?'#465bbd':'#b9c6ff');
- assert(result.bodyMatches&&result.logoMatches&&result.gradientMatches,'Theme tokens must apply to page, logo and roadmap');
+ assert(result.bodyMatches&&result.logoMatches,'Brand theme must apply to page and logo');
+ assert(result.gradientMatches,'Original five roadmap gradient stops must remain unchanged');
+ assert.equal(result.progressGradient,'linear-gradient(108deg,#08b9aa 4%,#169fd1 36%,#527ff4 70%,#8359f7 100%)');
+ assert(result.percentGradient?.includes('rgb(8, 185, 170)')&&result.percentGradient?.includes('rgb(131, 89, 247)'),'Progress percentage retains original gradient');
+ assert.deepEqual([result.progressTrack,result.progressNode,result.progressActive,result.progressBar,result.progressPanel],light?['#e1e7f2','#f2f5fb','#3469cd','#dfe5f0','#fff']:['#242b3b','#222b3b','#70a8ff','#273044','#171c26']);
  assert.equal(result.suite,'MD Software Suite');assert.deepEqual(result.violations,[],'Brand text contrast >= 4.5:1');assert(result.fits,'No horizontal overflow with brand');
 }
 
