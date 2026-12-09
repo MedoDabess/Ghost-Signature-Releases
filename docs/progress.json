@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T12:43:39.215Z",
+  "updatedAt": "2026-12-09T12:43:22+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -616,7 +616,7 @@
             "id": "soft-update",
             "title": "Soft required updates",
             "detail": "Non-blocking update notices and safe defer/retry behavior.",
-            "status": "development",
+            "status": "complete",
             "checks": [
               {
                 "id": "notice-source",
