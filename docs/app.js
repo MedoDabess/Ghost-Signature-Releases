@@ -571,7 +571,7 @@ function renderDevelopmentLanguages(){
    const row=el('li','languageStatsItem'),dot=el('span','languageStatsDot'),language=el('span','languageStatsName'),value=el('span','subtle');
    dot.style.backgroundColor=color;dot.setAttribute('aria-hidden','true');language.textContent=name;value.textContent=label;row.append(dot,language,value);legend.append(row);
   }
-  section.append(bar,legend,el('p','subtle languageStatsSource','GitHub Linguist · Development branch'));
+  section.append(bar,legend,el('p','subtle languageStatsSource',source?.path==='native-v16'?'GitHub Linguist · Native application source':'GitHub Linguist · Development branch'));
   panel.append(section);
  }
 }
