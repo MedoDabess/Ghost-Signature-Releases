@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T11:19:06+00:00",
+  "updatedAt": "2026-12-09T11:24:15+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -683,8 +683,8 @@
           {
             "id": "packaging",
             "title": "Signed release readiness",
-            "detail": "Private signed candidate preparation is tracked separately; official release evidence and draft packaging remain required.",
-            "status": "testing"
+            "detail": "Awaiting automated verification of the current source revision.",
+            "status": "development"
           }
         ],
         "changes": {
