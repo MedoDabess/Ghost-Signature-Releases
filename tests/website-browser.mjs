@@ -3,6 +3,11 @@ import {createServer} from 'node:http';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const manifest=JSON.parse(fs.readFileSync('tests/fixtures/active-progress.json','utf8'));
+// Exercise feature-bearing milestones with the actual current Launcher roadmap fixture.
+const current=JSON.parse(fs.readFileSync('docs/progress.json','utf8')).products.find(p=>p.id==='md-launcher');
+const launcherFixture=manifest.products.find(p=>p.id==='md-launcher');
+if(current?.next?.version==='1.1.0'){launcherFixture.next=structuredClone(current.next);launcherFixture.weights=structuredClone(current.weights);}
+else {launcherFixture.next.changes.added.push({title:'Notification Center',detail:'Synthetic feature test',status:'testing'},{title:'Offline Mode',detail:'Synthetic feature test',status:'planned'});}
 const comparisonCatalog=JSON.parse(fs.readFileSync('docs/comparisons.json','utf8'));
 const server=createServer((req,res)=>{const n=req.url.split('?')[0]==='/'?'index.html':req.url.split('?')[0].slice(1);if(!['index.html','app.js','locale.js','style.css','progress.json','comparisons.json'].includes(n)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',n.endsWith('.js')?'application/javascript':n.endsWith('.css')?'text/css':n.endsWith('.json')?'application/json':'text/html; charset=utf-8');res.end(n==='progress.json'?JSON.stringify(manifest):fs.readFileSync('docs/'+n));});
 
