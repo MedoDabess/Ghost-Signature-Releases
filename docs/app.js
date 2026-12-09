@@ -441,11 +441,14 @@ function renderLanguages(){
  for(const panel of document.querySelectorAll('#progressProductBody > .progressProductPanel')){
   panel.querySelector('.languageStats')?.remove();
   const section=el('div','languageStats'),heading=el('h4','','Languages Used');
+  const version=panel.dataset.version;
+  if(version)heading.append(document.createTextNode(' — v'+version));
   section.append(heading);
-  const raw=languageSnapshot?.products?.[panel.dataset.productId];
+  const source=languageSnapshot?.sources?.[panel.dataset.productId];
+  const raw=source?.version===version&&source?.scope==='development-branch'?languageSnapshot?.products?.[panel.dataset.productId]:null;
   const entries=raw?Object.entries(raw).filter(([name,bytes])=>name.length>0&&Number.isSafeInteger(bytes)&&bytes>0).sort((a,b)=>b[1]-a[1]):[];
   const total=entries.reduce((sum,[,bytes])=>sum+bytes,0);
-  if(!total){section.append(el('p','subtle','GitHub language statistics are not available yet.'));panel.append(section);continue;}
+  if(!total){section.append(el('p','subtle','Development language statistics are not available yet.'));panel.append(section);continue;}
   const bar=el('div','languageStatsBar'),legend=el('ul','languageStatsLegend');
   bar.setAttribute('aria-hidden','true');
   for(const [name,bytes] of entries){
@@ -454,7 +457,7 @@ function renderLanguages(){
    const row=el('li','languageStatsItem'),dot=el('span','languageStatsDot'),language=el('span','languageStatsName'),value=el('span','subtle');
    dot.style.backgroundColor=color;dot.setAttribute('aria-hidden','true');language.textContent=name;value.textContent=label;row.append(dot,language,value);legend.append(row);
   }
-  section.append(bar,legend,el('p','subtle languageStatsSource','Powered by GitHub · Live statistics'));
+  section.append(bar,legend,el('p','subtle languageStatsSource','GitHub Linguist · Development branch'));
   panel.append(section);
  }
 }
