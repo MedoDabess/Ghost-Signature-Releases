@@ -353,3 +353,16 @@ details.changes[open]{padding-bottom:10px}
 @media(max-width:380px){
  .readinessTop .percentValue{font-size:clamp(38px,12vw,58px)}
 }
+
+/* Compact language distribution: GitHub colors, native studio design tokens. */
+.progressCard .languageStats{margin-top:18px;padding:16px 0 0;border-top:1px solid var(--line);min-width:0}
+.progressCard .languageStats h4{margin:0 0 12px;font-size:14px;font-weight:650;color:var(--text)}
+.languageStatsBar{display:flex;gap:2px;width:100%;height:6px;border-radius:999px;overflow:hidden;background:var(--bar)}
+.languageStatsSegment{flex-grow:0;flex-shrink:1;min-width:0}
+.languageStatsLegend{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;padding:0;margin:12px 0 0;font-size:13px}
+.languageStatsItem{display:flex;align-items:center;gap:5px;min-width:0;max-width:100%;color:var(--text)}
+.languageStatsDot{width:8px;height:8px;flex:0 0 8px;border-radius:50%}
+.languageStatsName{font-weight:600;overflow-wrap:anywhere}
+.languageStatsItem .subtle{font-variant-numeric:tabular-nums}
+.languageStatsSource{font-size:12px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--muted)}
+@media(max-width:480px){.progressCard .languageStats{margin-top:16px;padding-top:14px}.languageStatsLegend{gap:7px 12px;font-size:12px}}
