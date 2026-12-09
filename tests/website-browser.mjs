@@ -33,6 +33,7 @@ async function assertResponsiveWorkspace(page){
   await button.click();
   assert.equal(await button.getAttribute('aria-pressed'),'true');
   assert.equal(await panel.locator('.legendItem[aria-pressed=true]').count(),1);
+  await workspace.locator('.milestoneDetail').evaluate(async e=>{await Promise.all(e.getAnimations().map(a=>a.finished.catch(()=>{})));});
   const violations=await workspace.evaluate(root=>{
    const errors=[],legend=root.querySelector('.roadmapLegend'),detail=root.querySelector('.milestoneDetail');
    const rect=e=>e.getBoundingClientRect(),l=rect(legend),d=rect(detail),outer=rect(root),rtl=document.documentElement.dir==='rtl';
@@ -127,7 +128,17 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   await page.evaluate(()=>refreshLanguages());
   for(const id of ['ghost-signature','md-launcher']){
    await selectProgress(page,id);
-   assert.equal(await visibleProgress(page).locator('.languageStats').count(),0);
+   const liveStats=visibleProgress(page).locator('.languageStats');
+   assert.equal(await liveStats.count(),1);
+   const active=manifest.products.find(p=>p.id===id).next.version;
+   assert((await liveStats.locator('h4').textContent()).endsWith('v'+active));
+   const liveRaw=languages.products[id],liveSource=languages.sources[id];
+   if(liveSource?.version===active&&liveSource.scope==='development-branch'){
+    await liveStats.locator('.languageStatsBar').waitFor();
+    const total=Object.values(liveRaw).reduce((a,b)=>a+b,0);
+    const actual=await liveStats.locator('.languageStatsItem').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.querySelector('.languageStatsName').textContent,row.querySelector('.subtle').textContent])));
+    assert.deepEqual(actual,Object.fromEntries(Object.entries(liveRaw).map(([n,b])=>[n,(b/total*100).toFixed(1)+'%'])));
+   }
    await page.locator('#compare-product').selectOption(id);
    const section=page.locator('.languageComparison');await section.waitFor();
    const cards=await section.locator('.languageStats').all();

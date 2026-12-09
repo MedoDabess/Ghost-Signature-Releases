@@ -530,7 +530,32 @@ function renderLanguageSection(section){
  for(const name of names){const row=el('div','languageAdvantage');row.append(el('strong','',name),el('p','subtle',languageAdvantages[name]||'See the language documentation for its intended use and trade-offs.'));disclosure.append(row);}
  disclosure.append(el('p','compareEvidence','No universal best language: native processing, interface design and automation have different requirements. Use the measured performance comparison to judge the actual versions.'));section.append(disclosure);
 }
+function renderDevelopmentLanguages(){
+ for(const panel of document.querySelectorAll('#progressProductBody > .progressProductPanel')){
+  panel.querySelector('.languageStats')?.remove();
+  const section=el('div','languageStats'),heading=el('h4','','Languages Used');
+  const version=panel.dataset.version;
+  if(version)heading.append(document.createTextNode(' — v'+version));
+  section.append(heading);
+  const source=languageSnapshot?.sources?.[panel.dataset.productId];
+  const raw=source?.version===version&&source?.scope==='development-branch'?languageSnapshot?.products?.[panel.dataset.productId]:null;
+  const entries=raw?Object.entries(raw).filter(([name,bytes])=>name.length>0&&Number.isSafeInteger(bytes)&&bytes>0).sort((a,b)=>b[1]-a[1]):[];
+  const total=entries.reduce((sum,[,bytes])=>sum+bytes,0);
+  if(!total){section.append(el('p','subtle','Development language statistics are not available yet.'));panel.append(section);continue;}
+  const bar=el('div','languageStatsBar'),legend=el('ul','languageStatsLegend');
+  bar.setAttribute('aria-hidden','true');
+  for(const [name,bytes] of entries){
+   const percentage=bytes/total*100,label=percentage.toFixed(1)+'%',color=Object.hasOwn(languageColors,name)?languageColors[name]:'#8b949e';
+   const segment=el('span','languageStatsSegment');segment.style.flexBasis=percentage+'%';segment.style.backgroundColor=color;segment.title=name+' '+label;bar.append(segment);
+   const row=el('li','languageStatsItem'),dot=el('span','languageStatsDot'),language=el('span','languageStatsName'),value=el('span','subtle');
+   dot.style.backgroundColor=color;dot.setAttribute('aria-hidden','true');language.textContent=name;value.textContent=label;row.append(dot,language,value);legend.append(row);
+  }
+  section.append(bar,legend,el('p','subtle languageStatsSource','GitHub Linguist · Development branch'));
+  panel.append(section);
+ }
+}
 function renderLanguages(){
+ renderDevelopmentLanguages();
  for(const section of document.querySelectorAll('#comparisonList .languageComparison'))renderLanguageSection(section);
 }
 async function refreshLanguages(){
