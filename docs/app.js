@@ -373,6 +373,40 @@ function finishReloadNavigation(){
  // Scroll once after that content exists; never jump on background refreshes.
  requestAnimationFrame(()=>$('progress').scrollIntoView({block:'start',behavior:'instant'}));
 }
+// GitHub Linguist byte counts are synchronized server-side; never request private repos in the browser.
+const languageColors=Object.freeze({Python:'#3572A5',HTML:'#e34c26',JavaScript:'#f1e05a',Rust:'#dea584',Batchfile:'#C1F12E',TypeScript:'#3178c6',CSS:'#563d7c',Shell:'#89e051',PowerShell:'#012456',C:'#555555','C++':'#f34b7d','C#':'#178600',Go:'#00ADD8',Java:'#b07219',Ruby:'#701516',Swift:'#F05138',Kotlin:'#A97BFF'});
+let languageSnapshot=null;
+function renderLanguages(){
+ for(const panel of document.querySelectorAll('#progressProductBody > .progressProductPanel')){
+  panel.querySelector('.languageStats')?.remove();
+  const section=el('section','languageStats'),heading=el('h4','','Languages Used');
+  section.append(heading);
+  const raw=languageSnapshot?.products?.[panel.dataset.productId];
+  const entries=raw?Object.entries(raw).filter(([name,bytes])=>name.length>0&&Number.isSafeInteger(bytes)&&bytes>0).sort((a,b)=>b[1]-a[1]):[];
+  const total=entries.reduce((sum,[,bytes])=>sum+bytes,0);
+  if(!total){section.append(el('p','subtle','GitHub language statistics are not available yet.'));panel.append(section);continue;}
+  const bar=el('div','languageStatsBar'),legend=el('ul','languageStatsLegend');
+  bar.setAttribute('aria-hidden','true');
+  for(const [name,bytes] of entries){
+   const percentage=bytes/total*100,label=percentage.toFixed(1)+'%',color=Object.hasOwn(languageColors,name)?languageColors[name]:'#8b949e';
+   const segment=el('span','languageStatsSegment');segment.style.flexBasis=percentage+'%';segment.style.backgroundColor=color;segment.title=name+' '+label;bar.append(segment);
+   const row=el('li','languageStatsItem'),dot=el('span','languageStatsDot'),language=el('span','languageStatsName'),value=el('span','subtle');
+   dot.style.backgroundColor=color;dot.setAttribute('aria-hidden','true');language.textContent=name;value.textContent=label;row.append(dot,language,value);legend.append(row);
+  }
+  section.append(bar,legend,el('p','subtle languageStatsSource','Source: GitHub · default branch · share of code by bytes'));
+  panel.append(section);
+ }
+}
+async function refreshLanguages(){
+ try{
+  const response=await fetch('languages.json',{cache:'no-store',signal:AbortSignal.timeout(5000)});
+  if(!response.ok)throw Error('Unavailable');
+  const data=await response.json();
+  if(data.schemaVersion!==1||!data.products||typeof data.products!=='object')throw Error('Invalid language data');
+  languageSnapshot=data;
+ }catch(_){/* Retain the previous successfully retrieved GitHub statistics. */}
+ renderLanguages();
+}
 let lastSnapshot=null,refreshing=false;
 async function refreshLiveProgress(){
  if(refreshing)return;refreshing=true;
@@ -400,7 +434,7 @@ async function refreshLiveProgress(){
  }catch(_){
   $('liveStatus').textContent=t('Live check unavailable · showing last verified snapshot');
   if(!lastSnapshot){$('error').textContent=t('Progress information is temporarily unavailable. Use the official release page for downloads.');$('error').append(document.createElement('br'),link('Official release page','https://github.com/MedoDabess/Ghost-Signature-Releases/releases/latest'));$('count').textContent=t('Unavailable');}
- }finally{finishReloadNavigation();refreshing=false;}
+ }finally{finishReloadNavigation();await refreshLanguages();refreshing=false;}
 }
 refreshLiveProgress();
 setInterval(()=>{if(!document.hidden)refreshLiveProgress();},60000);
