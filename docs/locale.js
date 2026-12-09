@@ -1,8 +1,5 @@
 'use strict';
 const ARABIC = {
-  "Languages Used": "اللغات المستخدمة",
-  "GitHub language statistics are not available yet.": "إحصاءات اللغات من GitHub غير متاحة بعد.",
-  "Source: GitHub · default branch · share of code by bytes": "المصدر: GitHub · الفرع الافتراضي · حصة الكود بالبايت",
   "Development has not started. No changes or milestones have been announced.": "لم يبدأ التطوير بعد. لم يُعلن عن أي تغييرات أو مراحل تحقق.",
   "Use the approved Ghost Signature artwork in the app header.": "استخدام شعار التوقيع الشبح المعتمد في ترويسة البرنامج.",
   "Compress PNG, JPG or WebP locally to a requested maximum file size while retaining the original format; automatically reduce dimensions if necessary and show the result before saving.": "اضغط صور PNG أو JPG أو WebP محليًا إلى حد الحجم المطلوب مع الاحتفاظ بالصيغة الأصلية؛ تُخفّض الأبعاد تلقائيًا عند الحاجة وتُعرض النتيجة قبل الحفظ.",
