@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T06:43:33+00:00",
+  "updatedAt": "2026-12-09T06:48:56+00:00",
   "methodology": {
     "label": "Release readiness",
-    "description": "Release readiness uses version-specific milestone and feature weights based on importance and complexity. Only fully verified features earn their assigned percentage points. Remaining milestone credit requires final acceptance; independent release gates require completion.",
+    "description": "Development progress uses version-specific weights based on importance and complexity. Finished implementation under testing earns half its weight; fully verified features and independent tasks earn full weight. Not started and in-development work earn zero. Final acceptance and independent release gates require completion.",
     "weights": {
       "scope": 2,
       "performance": 25,
@@ -562,7 +562,7 @@
               {
                 "id": "reporting",
                 "title": "In-app and website reporting",
-                "detail": "Implement and verify user-reviewed diagnostic reporting.",
+                "detail": "Private preview reporting implementation and staging intake regression passed; production and installed-app acceptance remain pending.",
                 "status": "testing"
               },
               {
@@ -660,8 +660,8 @@
             },
             {
               "title": "In-app and website reporting",
-              "detail": "Planned reporting for bugs, feedback and feature requests, with user-reviewed diagnostics and no automatic upload of private images or passwords.",
-              "status": "planned",
+              "detail": "Reporting for bugs, feedback and feature requests is implemented in the private preview; staging intake tests passed. Final production integration, website form and native acceptance remain under verification; diagnostics are user-reviewed.",
+              "status": "testing",
               "milestone": "features",
               "weight": 6,
               "verification": [
@@ -804,9 +804,9 @@
           "Automated gates track the current source revision; passing a build is not proof that all roadmap features are implemented.",
           "Manual approvals and reviewed feature changes are recorded with the corresponding source change. Native runtime acceptance remains separate from build verification.",
           "From 1.5.3 onward, feature regression, matched performance measurements and native Windows acceptance are mandatory; packaging cannot substitute for evidence.",
-          "Readiness uses the approved milestone weights. Individual implementation and test subchecks are credited only when reviewed source evidence or a successful matching verification step is present. Native acceptance remains independent.",
-          "A changed source revision or a skipped, failed or missing verification cannot earn credit for a previously verified automated subcheck.",
-          "Independent fully verified tasks carry explicit weights inside their existing milestone; feature-linked checks and implementation-only checks do not earn duplicate credit."
+          "Readiness uses approved milestone weights: finished implementation awaiting acceptance earns half of its feature weight; fully verified work earns its full weight. Independent release gates and final stage acceptance are binary.",
+          "A changed source revision or skipped, failed or missing verification cannot retain full verification credit; reviewed finished implementation may retain half until acceptance.",
+          "Independent weighted tasks follow the same lifecycle credit. Feature-linked checks and implementation-only checks never earn duplicate credit."
         ]
       },
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
