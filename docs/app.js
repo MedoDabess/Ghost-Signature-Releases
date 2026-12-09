@@ -567,37 +567,41 @@ function languageEntries(product,v){
  const total=entries.reduce((sum,[,bytes])=>sum+bytes,0);
  return total?{scope:record.scope,entries,total}:null;
 }
-// Mobile-only overview: full-width composition strips and one shared language table.
+// Mobile-only comparison: a single row per language, with both percentages and proportional bars.
 function mobileLanguageOverview(versions,sets,desktopColumns){
  if(versions.length!==2||!sets.some(Boolean))return null;
- const overview=el('div','mobileLanguageOverview'),bars=el('div','mobileLanguageBars');
+ const overview=el('div','mobileLanguageOverview');
  const names=[...new Set(sets.flatMap(data=>data?data.entries.map(([name])=>name):[]))];
  const maps=sets.map(data=>new Map(data?.entries||[]));
  const percentage=(i,name)=>sets[i]?100*(maps[i].get(name)||0)/sets[i].total:null;
- versions.forEach((v,i)=>{
-  const item=el('div','mobileLanguageBarRow');
-  item.append(el('strong','mobileLanguageVersion','v'+v));
-  const original=desktopColumns.children[i],bar=original?.querySelector('.languageStatsBar'),source=original?.querySelector('.languageStatsSource');
-  if(bar){item.append(bar.cloneNode(true));if(source)item.append(source.cloneNode(true));}
-  else item.append(el('p','subtle mobileLanguageUnavailable','Verified historical language statistics are not available yet.'));
-  bars.append(item);
- });
- overview.append(bars);
  const table=el('table','mobileLanguageTable'),thead=el('thead'),head=el('tr'),tbody=el('tbody');
  for(const label of ['Languages Used',...versions.map(v=>'v'+v)]){const th=el('th','',label);th.scope='col';head.append(th);}
  thead.append(head);table.append(thead,tbody);
  for(const name of names){
-  const row=el('tr'),key=el('th','mobileLanguageKey'),dot=el('span','languageStatsDot'),label=el('span','languageStatsName');
-  key.scope='row';dot.style.backgroundColor=Object.hasOwn(languageColors,name)?languageColors[name]:name==='NSIS'?'#a0a0a0':'#8b949e';dot.setAttribute('aria-hidden','true');label.textContent=name;key.append(dot,label);row.append(key);
-  const values=versions.map((_,i)=>percentage(i,name));
-  values.forEach((value,i)=>{
-   const td=el('td','mobileLanguageNumber'),number=el('span','mobileLanguagePercent',value===null?'—':value.toFixed(1)+'%');td.append(number);
-   if(i===1&&values.every(v=>v!==null)){const delta=value-values[0];td.append(el('small','mobileLanguageDelta',(delta>0?'+':'')+delta.toFixed(1)+' pp'));}
+  const row=el('tr'),key=el('th','mobileLanguageKey');
+  key.scope='row';key.textContent=name;row.append(key);
+  const color=Object.hasOwn(languageColors,name)?languageColors[name]:name==='NSIS'?'#a0a0a0':'#8b949e';
+  versions.forEach((_,i)=>{
+   const value=percentage(i,name),td=el('td','mobileLanguageNumber');
+   td.append(el('span','mobileLanguagePercent',value===null?'—':value.toFixed(1)+'%'));
+   if(value!==null){
+    const bar=svgEl('svg',{class:'mobileLanguageMiniBar',viewBox:'0 0 100 6',preserveAspectRatio:'none','aria-hidden':'true'});
+    bar.append(svgEl('rect',{class:'mobileLanguageTrack',x:0,y:0,width:100,height:6,rx:3}));
+    if(value>0)bar.append(svgEl('rect',{x:0,y:0,width:Math.min(100,value),height:6,rx:Math.min(3,value/2),fill:color}));
+    td.append(bar);
+   }
    row.append(td);
   });
   tbody.append(row);
  }
- overview.append(table);return overview;
+ overview.append(table);
+ const notes=el('div','mobileLanguageSources');
+ versions.forEach((v,i)=>{
+  const source=desktopColumns.children[i]?.querySelector('.languageStatsSource');
+  const line=el('p','subtle');line.append(el('strong','','v'+v+' · '),el('span','',source?source.textContent:'Not verified'));notes.append(line);
+ });
+ if(sets.some(data=>!data))notes.append(el('p','subtle','Verified historical language statistics are not available yet.'));
+ overview.append(notes);return overview;
 }
 function renderLanguageSection(section){
  const expanded=section.querySelector('.languageAdvantages')?.open||false;
