@@ -38,14 +38,26 @@ function milestoneWeights(milestones,weights){
  const values=ids.map(id=>weights[id]);
  return Math.abs(values.reduce((a,b)=>a+b,0)-100)<1e-8?values:null;
 }
+function checkWeight(c){
+ return c.creditWeight??c.verificationWeight??c.gateWeight??0;
+}
+function checkCredit(m,c){
+ return Number.isFinite(c.gateWeight)?(milestoneComplete(m)?c.gateWeight:0):earnedWeight(c.status,checkWeight(c));
+}
 function featureAllocation(m,weight){
- const features=m.features||[],tasks=(m.checks||[]).filter(c=>Object.hasOwn(c,'creditWeight'));
+ const features=m.features||[],checks=m.checks||[],fields=['creditWeight','verificationWeight','gateWeight'],tasks=checks.filter(c=>fields.some(k=>Object.hasOwn(c,k)));
+ if(tasks.some(c=>fields.filter(k=>Object.hasOwn(c,k)).length!==1||!Number.isFinite(checkWeight(c))||checkWeight(c)<=0)||new Set(tasks.map(c=>c.id)).size!==tasks.length)return null;
+ if(['scope','browser','windows','approval','packaging','review'].includes(m.id)){
+  if(features.length||tasks.some(c=>!Object.hasOwn(c,'gateWeight')))return null;
+  if(tasks.length&&(tasks.length!==checks.length||Math.abs(tasks.reduce((s,c)=>s+checkWeight(c),0)-weight)>1e-8))return null;
+  return {total:tasks.length?weight:0,reserve:tasks.length?0:weight,taskTotal:tasks.length?weight:0};
+ }
  if(!features.length&&!tasks.length)return {total:0,reserve:weight,taskTotal:0};
- if(['scope','browser','windows','approval','packaging','review'].includes(m.id))return null;
  if(new Set(features.map(f=>f.title)).size!==features.length||features.some(f=>!Number.isFinite(f.weight)||f.weight<=0||f.milestone!==m.id))return null;
  const linked=new Set(features.flatMap(f=>f.verification||[]));
- if(new Set(tasks.map(c=>c.id)).size!==tasks.length||tasks.some(c=>!Number.isFinite(c.creditWeight)||c.creditWeight<=0||linked.has(c.id)))return null;
- const taskTotal=tasks.reduce((sum,c)=>sum+c.creditWeight,0);
+ if(tasks.some(c=>Object.hasOwn(c,'gateWeight')||Object.hasOwn(c,'verificationWeight')!==linked.has(c.id)))return null;
+ if(tasks.some(c=>Object.hasOwn(c,'verificationWeight'))&&tasks.length!==checks.length)return null;
+ const taskTotal=tasks.reduce((sum,c)=>sum+checkWeight(c),0);
  const total=features.reduce((sum,f)=>sum+f.weight,0)+taskTotal;
  if(total>=weight-1e-8)return null;
  return {total,reserve:weight-total,taskTotal};
@@ -60,7 +72,7 @@ function milestoneCredit(m,weight){
  const allocation=featureAllocation(m,weight);
  if(!allocation)return null;
  if(milestoneComplete(m))return weight;
- return (m.features||[]).reduce((sum,f)=>sum+earnedWeight(f.status,f.weight),0)+(m.checks||[]).filter(c=>Number.isFinite(c.creditWeight)).reduce((sum,c)=>sum+earnedWeight(c.status,c.creditWeight),0);
+ return (m.features||[]).reduce((sum,f)=>sum+earnedWeight(f.status,f.weight),0)+(m.checks||[]).reduce((sum,c)=>sum+checkCredit(m,c),0);
 }
 function readinessPercent(milestones,weights){
  const values=milestoneWeights(milestones,weights);
@@ -68,9 +80,9 @@ function readinessPercent(milestones,weights){
  const credits=milestones.map((m,i)=>milestoneCredit(m,values[i]));
  if(credits.some(v=>v===null))return null;
  const sum=credits.reduce((total,v)=>total+v,0);
- return Math.min(milestones.every(milestoneComplete)?100:99.9,Math.round(sum*100)/100);
+ return Math.min(milestones.every(milestoneComplete)?100:99.9,Math.round(sum*1000)/1000);
 }
-function percentLabel(percent){return percent===null?'—':(Math.round(percent*100)%10===0?percent.toFixed(1):percent.toFixed(2))+'%';}
+function percentLabel(percent){return percent===null?'—':Number(percent.toFixed(3)).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:3,useGrouping:false})+'%';}
 // Existing weighted stages own the approved features; never duplicate them as a separate dashboard.
 function featuresByMilestone(p,milestones){
  const ids=new Set(milestones.map(m=>m.id)),groups=new Map(milestones.map(m=>[m.id,[]]));
@@ -142,7 +154,7 @@ function renderReadiness(p,milestones,percent,weights){
  if(values)for(let i=1;i<n;i++)svg.append(svgEl('line',{x1:left+width*thresholds[i]/100,x2:left+width*thresholds[i]/100,y1:barY,y2:barY+30,class:'roadmapDivider','clip-path':'url(#'+id+'-clip)'}));
  const featureGroups=new Map(milestones.map(m=>[m.id,m.features||[]]));
  const selectedDetail=el('div','milestoneDetail');selectedDetail.id=id+'-detail';selectedDetail.setAttribute('aria-live','polite');const legend=el('div','roadmapLegend'),nodes=[],buttons=[];legend.setAttribute('role','group');legend.setAttribute('aria-label',t('Verification milestones'));
- function selectMilestone(i){const m=milestones[i];if(!m)return;wrap.dataset.selectedMilestone=m.id;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));nodes.forEach((g,j)=>g.classList.toggle('isSelected',j===i));selectedDetail.replaceChildren();const row=el('div','milestoneDetailHeading');row.append(el('strong','',m.title),el('span','detailState',stageLabel(m)));selectedDetail.append(row,el('p','',m.detail));if(values)selectedDetail.append(el('p','subtle','Milestone weight: '+percentLabel(values[i])+' · '+ 'Earned: '+percentLabel(milestoneCredit(m,values[i])===null?null:Math.round(milestoneCredit(m,values[i])*100)/100)));if(m.checks?.length){const ul=el('ul','subcheckList');for(const c of m.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',checkLabel(m,c)));if(Number.isFinite(c.creditWeight)){const points=el('span','subtle taskCredit','Weight: '+percentLabel(c.creditWeight)+' · Earned: '+percentLabel(earnedWeight(c.status,c.creditWeight)));li.children[2].append(points);}li.title=t(c.detail);ul.append(li);}selectedDetail.append(ul);}
+ function selectMilestone(i){const m=milestones[i];if(!m)return;wrap.dataset.selectedMilestone=m.id;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));nodes.forEach((g,j)=>g.classList.toggle('isSelected',j===i));selectedDetail.replaceChildren();const row=el('div','milestoneDetailHeading');row.append(el('strong','',m.title),el('span','detailState',stageLabel(m)));selectedDetail.append(row,el('p','',m.detail));if(values)selectedDetail.append(el('p','subtle','Milestone weight: '+percentLabel(values[i])+' · '+ 'Earned: '+percentLabel(milestoneCredit(m,values[i])===null?null:Math.round(milestoneCredit(m,values[i])*1000)/1000)));if(m.checks?.length){const ul=el('ul','subcheckList');for(const c of m.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',checkLabel(m,c)));const points=el('span','subtle taskCredit','Weight: '+percentLabel(checkWeight(c))+' · Earned: '+percentLabel(checkCredit(m,c)));li.children[2].append(points);if(!checkWeight(c))points.title=t('Unallocated legacy check; no independent credit');li.title=t(c.detail);ul.append(li);}selectedDetail.append(ul);}
  const items=featureGroups.get(m.id)||[];
  if(items.length){
   const featureList=el('ul','subcheckList milestoneFeatures');
@@ -157,7 +169,7 @@ function renderReadiness(p,milestones,percent,weights){
    li.append(el('span','subcheckDot',item.status==='complete'?'✓':'○'),content,featureStatus);featureList.append(li);
   }
   selectedDetail.append(featureList);
-  if(allocation)selectedDetail.append(el('p','subtle','Reserved final milestone acceptance: '+percentLabel(Math.round(allocation.reserve*100)/100)));
+  if(allocation)selectedDetail.append(el('p','subtle','Reserved final milestone acceptance · Weight: '+percentLabel(allocation.reserve)+' · Earned: '+percentLabel(milestoneComplete(m)?allocation.reserve:0)));
  }
 }
  // Space marker heads evenly to avoid collisions; their connectors terminate at weighted thresholds.
@@ -225,8 +237,8 @@ const blockerPanel=el('section','blockerPanel');blockerPanel.append(el('h4','','
 const blockers=p.next.blockers||[];if(!blockers.length)blockerPanel.append(el('p','subtle','No outstanding blockers recorded.'));
 for(const b of blockers){const item=el('div','blockerItem'),body=el('div','blockerBody');body.append(el('strong','',b.title),el('p','',b.detail),el('small','',b.impact));item.append(el('span','blockerMark','!'),body,el('span','status',states[b.status]||'Pending'));blockerPanel.append(item);}c.append(blockerPanel);
 const changes=el('details','changes');changes.dataset.disclosure='changes';const changesSummary=el('summary','changesSummary'),changesLabel=el('span','changesLabel');changesLabel.append(el('strong','','Detailed update notes'),el('span','subtle','Added, changed, fixed, removed and compatibility'));changesSummary.append(changesLabel,el('span','changesToggle',''));changes.append(changesSummary,el('p','subtle','Proposed changes for the upcoming release. Testing labels distinguish implementation from completed validation.'));
-for(const [key,label,mark] of [['added','Added','+'],['changed','Changed','↻'],['fixed','Fixed','✓'],['removed','Removed / replaced','−'],['compatibility','Compatibility','↔']]){const group=el('details','changeGroup '+key);group.dataset.disclosure='change-'+key;const heading=el('summary');heading.append(el('span','changeMark',mark),el('strong','',label),el('span','changeCount',String((p.next.changes?.[key]||[]).length)));group.append(heading);const items=p.next.changes?.[key]||[];if(!items.length)group.append(el('p','subtle','None recorded.'));for(const x of items){const item=el('div','changeItem'),body=el('div');body.append(el('strong','',x.title),el('p','',x.detail));if(x.checks?.length){const list=el('ul','subcheckList');for(const c of x.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',states[c.status]||'Pending'));list.append(li);}body.append(list);}item.append(body,el('span','status',featureLabel(x.status)));group.append(item);}changes.append(group);}c.append(changes);
-const ms=el('details','milestonePanel');ms.dataset.disclosure='milestones';ms.append(el('summary','','Verification milestones'));for(const x of milestones){if(!states[x.status])throw Error('Unknown milestone status');const a=el('div','milestone '+x.status),body=el('div');body.append(el('strong','',x.title),el('p','',x.detail));a.append(el('span','state',x.status==='complete'?'✓':x.status==='testing'?'◔':'○'),body,el('span','status',stageLabel(x)));ms.append(a);}c.append(ms);
+for(const [key,label,mark] of [['added','Added','+'],['changed','Changed','↻'],['fixed','Fixed','✓'],['removed','Removed / replaced','−'],['compatibility','Compatibility','↔']]){const group=el('details','changeGroup '+key);group.dataset.disclosure='change-'+key;const heading=el('summary');heading.append(el('span','changeMark',mark),el('strong','',label),el('span','changeCount',String((p.next.changes?.[key]||[]).length)));group.append(heading);const items=p.next.changes?.[key]||[];if(!items.length)group.append(el('p','subtle','None recorded.'));for(const x of items){const item=el('div','changeItem'),body=el('div');body.append(el('strong','',x.title),el('p','',x.detail));if(x.checks?.length){const list=el('ul','subcheckList');for(const c of x.checks){const li=el('li','subcheck');li.dataset.state=c.status;li.append(el('span','subcheckDot',c.status==='complete'?'✓':'○'),el('span','',c.title),el('small','',states[c.status]||'Pending'));list.append(li);}body.append(list);}const tracked=milestones.flatMap(m=>m.features||[]).find(f=>f.title===x.title)||x;const status=el('span','status',featureLabel(tracked.status));status.append(el('span','subtle taskCredit','Weight: '+percentLabel(tracked.weight??0)+' · Earned: '+percentLabel(earnedWeight(tracked.status,tracked.weight??0))));item.append(body,status);group.append(item);}changes.append(group);}c.append(changes);
+const ms=el('details','milestonePanel');ms.dataset.disclosure='milestones';ms.append(el('summary','','Verification milestones'));for(const x of milestones){if(!states[x.status])throw Error('Unknown milestone status');const a=el('div','milestone '+x.status),body=el('div');body.append(el('strong','',x.title),el('p','',x.detail));const status=el('span','status',stageLabel(x));status.append(el('span','subtle taskCredit','Weight: '+percentLabel(weights?.[x.id]??null)+' · Earned: '+percentLabel(weights?milestoneCredit(x,weights[x.id]):null)));a.append(el('span','state',x.status==='complete'?'✓':x.status==='testing'?'○':'○'),body,status);ms.append(a);}c.append(ms);
 if(p.next.notes?.length){const note=el('details','knownNotes');note.dataset.disclosure='limitations';note.append(el('summary','','Current limitations & notes'));const ul=el('ul');for(const x of p.next.notes)ul.append(el('li','',x));note.append(ul);c.append(note);}
 renderHistory(p,c);
 }}
