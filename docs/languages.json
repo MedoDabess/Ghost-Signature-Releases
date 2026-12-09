@@ -68,6 +68,9 @@
     }
   },
   "products": {
+    "ghost-signature": {
+      "Rust": 5966
+    },
     "md-launcher": {
       "HTML": 42613,
       "JavaScript": 17925,
@@ -77,6 +80,11 @@
   },
   "schemaVersion": 1,
   "sources": {
+    "ghost-signature": {
+      "path": "native-v16",
+      "scope": "development-branch",
+      "version": "1.6.0"
+    },
     "md-launcher": {
       "scope": "development-branch",
       "version": "1.1.0"
