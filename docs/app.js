@@ -567,32 +567,30 @@ function languageEntries(product,v){
  const total=entries.reduce((sum,[,bytes])=>sum+bytes,0);
  return total?{scope:record.scope,entries,total}:null;
 }
-// Mobile-only comparison: a single row per language, with both percentages and proportional bars.
+// Mobile-only comparison: adjacent, equally scaled bars using the full available width.
 function mobileLanguageOverview(versions,sets,desktopColumns){
  if(versions.length!==2||!sets.some(Boolean))return null;
  const overview=el('div','mobileLanguageOverview');
  const names=[...new Set(sets.flatMap(data=>data?data.entries.map(([name])=>name):[]))];
  const maps=sets.map(data=>new Map(data?.entries||[]));
  const percentage=(i,name)=>sets[i]?100*(maps[i].get(name)||0)/sets[i].total:null;
- const table=el('table','mobileLanguageTable'),thead=el('thead'),head=el('tr'),tbody=el('tbody');
- for(const label of ['Languages Used',...versions.map(v=>'v'+v)]){const th=el('th','',label);th.scope='col';head.append(th);}
- thead.append(head);table.append(thead,tbody);
+ const table=el('table','mobileLanguageTable'),thead=el('thead'),head=el('tr');
+ for(const v of versions){const th=el('th','','v'+v);th.scope='col';head.append(th);}
+ thead.append(head);table.append(thead);
  for(const name of names){
-  const row=el('tr'),key=el('th','mobileLanguageKey');
-  key.scope='row';key.textContent=name;row.append(key);
+  const group=el('tbody','mobileLanguageGroup'),labelRow=el('tr'),key=el('th','mobileLanguageKey'),pair=el('tr','mobileLanguagePair');
+  key.scope='rowgroup';key.colSpan=2;key.textContent=name;labelRow.append(key);group.append(labelRow,pair);
   const color=Object.hasOwn(languageColors,name)?languageColors[name]:name==='NSIS'?'#a0a0a0':'#8b949e';
   versions.forEach((_,i)=>{
    const value=percentage(i,name),td=el('td','mobileLanguageNumber');
    td.append(el('span','mobileLanguagePercent',value===null?'—':value.toFixed(1)+'%'));
-   if(value!==null){
-    const bar=svgEl('svg',{class:'mobileLanguageMiniBar',viewBox:'0 0 100 6',preserveAspectRatio:'none','aria-hidden':'true'});
-    bar.append(svgEl('rect',{class:'mobileLanguageTrack',x:0,y:0,width:100,height:6,rx:3}));
-    if(value>0)bar.append(svgEl('rect',{x:0,y:0,width:Math.min(100,value),height:6,rx:Math.min(3,value/2),fill:color}));
-    td.append(bar);
-   }
-   row.append(td);
+   const bar=svgEl('svg',{class:'mobileLanguageMiniBar',viewBox:'0 0 100 12',preserveAspectRatio:'none','aria-hidden':'true'});
+   bar.append(svgEl('rect',{class:'mobileLanguageTrack',x:0,y:0,width:100,height:12,rx:2}));
+   if(value!==null&&value>0)bar.append(svgEl('rect',{x:0,y:0,width:Math.min(100,value),height:12,rx:Math.min(2,value/2),fill:color}));
+   if(value===null)bar.setAttribute('class','mobileLanguageMiniBar mobileLanguageUnknown');
+   td.append(bar);pair.append(td);
   });
-  tbody.append(row);
+  table.append(group);
  }
  overview.append(table);
  const notes=el('div','mobileLanguageSources');
