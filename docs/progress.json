@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T05:14:13.153Z",
+  "updatedAt": "2026-12-09T05:15:57.113Z",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
@@ -58,13 +58,13 @@
             "id": "foundation",
             "title": "Interface & usability",
             "detail": "Anchored notification center with outside-click dismissal, persistent history, unread count, update and operation notifications; interface responsiveness and Windows startup.",
-            "status": "planned",
+            "status": "development",
             "checks": [
               {
                 "id": "interface-v110",
                 "title": "Version-specific interface improvements",
-                "detail": "Implement the approved changes for this version.",
-                "status": "planned"
+                "detail": "Initial notification center and native event integration committed on development/v1.1.0; syntax checks passed, runtime tests pending.",
+                "status": "development"
               },
               {
                 "id": "runtime",
@@ -142,7 +142,7 @@
             {
               "title": "Notification Center",
               "detail": "Anchored bell dropdown; dismiss outside; unread counter, persistent history and deduplicated launcher/app update notifications.",
-              "status": "planned"
+              "status": "development"
             },
             {
               "title": "Smart Download Manager",
@@ -213,7 +213,8 @@
         "notes": [
           "Readiness starts from zero for the new cycle. Prior-version implementation and CI success do not count as v1.1.0 evidence.",
           "Kickoff and established benchmark infrastructure are credited as planning and test foundation only. No previous-version feature or build success is counted as 1.1.0 implementation.",
-          "Current milestone weights retained; no new feature or performance gain is credited without evidence."
+          "Current milestone weights retained; no new feature or performance gain is credited without evidence.",
+          "Initial notification center code and native update discovery are on development/v1.1.0; syntax checks passed only. No functional or Windows acceptance credit yet."
         ]
       },
       "history": [],
