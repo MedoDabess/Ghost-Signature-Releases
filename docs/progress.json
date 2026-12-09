@@ -353,20 +353,20 @@
               {
                 "id": "navigation",
                 "title": "Navigation and editor workflow",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing"
+                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "status": "complete"
               },
               {
                 "id": "keyboard",
                 "title": "Keyboard and focus controls",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing"
+                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "status": "complete"
               },
               {
                 "id": "feedback",
                 "title": "Feedback and error handling",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing"
+                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "status": "complete"
               },
               {
                 "id": "zoom",
@@ -403,8 +403,8 @@
               {
                 "id": "format-test",
                 "title": "Format Changer browser verification",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing"
+                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "status": "complete"
               },
               {
                 "id": "compress-source",
@@ -415,14 +415,14 @@
               {
                 "id": "compress-test",
                 "title": "Image Compressor browser verification",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing"
+                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "status": "complete"
               },
               {
                 "id": "creative-save",
                 "title": "Creative tools export and save handling",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing"
+                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "status": "complete"
               },
               {
                 "id": "creative-native",
@@ -459,20 +459,20 @@
               {
                 "id": "notice",
                 "title": "Non-blocking update notice",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing"
+                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "status": "complete"
               },
               {
                 "id": "defer",
                 "title": "Defer and retry behavior",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing"
+                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "status": "complete"
               },
               {
                 "id": "safety",
                 "title": "Unsaved work and update confirmation",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing"
+                "detail": "Matching current-revision automated test passed; separate native acceptance remains independent.",
+                "status": "complete"
               },
               {
                 "id": "native-update",
