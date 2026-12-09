@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-08T12:40:18+00:00",
   "methodology": {
     "label": "Release readiness",
-    "description": "Release readiness uses approved milestone weights and verified subchecks, reserving a final acceptance share for each milestone. Only completed evidence counts. Windows build contributes 3%; official publication is verified separately.",
+    "description": "Release readiness uses version-specific milestone and feature weights based on importance and complexity. Only fully verified features earn their assigned percentage points. Remaining milestone credit requires final acceptance; independent release gates require completion.",
     "weights": {
       "scope": 2,
       "performance": 25,
@@ -29,33 +29,47 @@
         "download": "https://github.com/MedoDabess/MD-Launcher-Releases/releases/download/v1.0.2/MD.Launcher_1.0.2_x64-setup.exe"
       },
       "next": {
-        "version": "1.0.3",
-        "title": "MD Launcher v1.0.3 development cycle",
-        "summary": "New development cycle. The feature scope is awaiting confirmation; only verified v1.0.3 work earns readiness credit.",
-        "status": "planned",
+        "version": "1.1.0",
+        "title": "MD Launcher v1.1.0 — Performance & Experience Update",
+        "summary": "Owner-approved feature and performance update. Implementation and version-specific verification are in progress.",
+        "status": "development",
         "milestones": [
           {
             "id": "scope",
             "title": "Update scope & planning",
-            "detail": "Define and approve the actual v1.0.3 changes and acceptance criteria.",
-            "status": "planned"
+            "detail": "Owner approved the version 1.1.0 feature scope; detailed implementation tests remain pending.",
+            "status": "complete",
+            "checks": [
+              {
+                "id": "kickoff",
+                "title": "Development kickoff",
+                "detail": "Owner authorized the 1.1.0 development cycle.",
+                "status": "complete"
+              },
+              {
+                "id": "feature-scope",
+                "title": "Approved feature scope",
+                "detail": "All proposed features approved; exact test criteria will be recorded during development.",
+                "status": "complete"
+              }
+            ]
           },
           {
             "id": "foundation",
             "title": "Interface & usability",
-            "detail": "Implement approved interface and usability improvements; verify Windows startup.",
-            "status": "planned",
+            "detail": "Anchored notification center with outside-click dismissal, persistent history, unread count, update and operation notifications; interface responsiveness and Windows startup.",
+            "status": "development",
             "checks": [
               {
-                "id": "interface-v103",
+                "id": "interface-v110",
                 "title": "Version-specific interface improvements",
-                "detail": "Implement the approved changes for this version.",
-                "status": "planned"
+                "detail": "Initial notification center and native event integration committed on development/v1.1.0; syntax checks passed, runtime tests pending.",
+                "status": "development"
               },
               {
                 "id": "runtime",
                 "title": "Windows startup smoke test",
-                "detail": "Verify the v1.0.3 executable starts.",
+                "detail": "Verify the v1.1.0 executable starts.",
                 "status": "planned"
               }
             ]
@@ -63,20 +77,40 @@
           {
             "id": "library",
             "title": "App library & management",
-            "detail": "Implement approved catalog, install, launch and uninstall improvements; verify actual behavior.",
+            "detail": "Offline launch, repair, quick launch, optional system tray, activity history and immediate installed-state refresh.",
             "status": "planned"
           },
           {
             "id": "downloads",
             "title": "Downloads & updates",
-            "detail": "Implement approved download and updater changes; verify successful and interrupted flows.",
+            "detail": "Smart download manager, automatic update discovery, configurable updates, caching and efficient install/uninstall.",
             "status": "planned"
           },
           {
             "id": "security",
             "title": "Security & performance",
-            "detail": "Review failure handling and security; measure startup, memory and responsiveness.",
-            "status": "planned"
+            "detail": "Performance assessment before/after: startup, idle RAM/CPU, API calls, response times, install/uninstall; file integrity and failure handling.",
+            "status": "development",
+            "checks": [
+              {
+                "id": "benchmark-foundation",
+                "title": "Performance benchmark foundation",
+                "detail": "Published 1.0.2 UI baseline completed with ten measured trials per operation; this is setup for future comparison, not 1.1.0 performance verification.",
+                "status": "complete"
+              },
+              {
+                "id": "candidate-performance",
+                "title": "Candidate performance comparison",
+                "detail": "Run the matched benchmark against the actual 1.1.0 candidate.",
+                "status": "planned"
+              },
+              {
+                "id": "native-performance",
+                "title": "Native Windows performance and security",
+                "detail": "Measure native startup and memory; review failure handling and security for 1.1.0.",
+                "status": "planned"
+              }
+            ]
           },
           {
             "id": "browser",
@@ -87,7 +121,7 @@
           {
             "id": "windows",
             "title": "Windows build",
-            "detail": "Build and smoke-test the v1.0.3 Windows installer.",
+            "detail": "Build and smoke-test the v1.1.0 Windows installer.",
             "status": "planned"
           },
           {
@@ -99,46 +133,127 @@
           {
             "id": "packaging",
             "title": "Signed release readiness",
-            "detail": "Verify signed v1.0.3 installer and updater artifacts before publication.",
+            "detail": "Verify signed v1.1.0 installer and updater artifacts before publication.",
             "status": "planned"
           }
         ],
         "changes": {
-          "added": [],
-          "changed": [],
+          "added": [
+            {
+              "title": "Notification Center",
+              "detail": "Anchored bell dropdown; dismiss outside; unread counter, persistent history and deduplicated launcher/app update notifications.",
+              "status": "development",
+              "weight": 8,
+              "milestone": "foundation"
+            },
+            {
+              "title": "Automatic Update Notifications",
+              "detail": "Notify users about available launcher and app updates; native discovery and event integration started, runtime verification pending.",
+              "status": "development",
+              "weight": 2,
+              "milestone": "downloads"
+            },
+            {
+              "title": "Smart Download Manager",
+              "detail": "Actual bytes, speed, remaining time and progress.",
+              "status": "planned",
+              "weight": 9,
+              "milestone": "downloads"
+            },
+            {
+              "title": "Repair Program",
+              "detail": "Repair installed applications using verified installers.",
+              "status": "planned",
+              "weight": 5,
+              "milestone": "library"
+            },
+            {
+              "title": "Offline Mode",
+              "detail": "Launch installed offline-capable software without network access.",
+              "status": "planned",
+              "weight": 4,
+              "milestone": "library"
+            },
+            {
+              "title": "System Tray Support",
+              "detail": "Optional background tray operation; full quit stops checks.",
+              "status": "planned",
+              "weight": 3,
+              "milestone": "library"
+            },
+            {
+              "title": "Activity History",
+              "detail": "Record install, update, uninstall and error events.",
+              "status": "planned",
+              "weight": 3,
+              "milestone": "library"
+            },
+            {
+              "title": "Quick Launch",
+              "detail": "Launch most recently used installed app.",
+              "status": "planned",
+              "weight": 1,
+              "milestone": "library"
+            }
+          ],
+          "changed": [
+            {
+              "title": "Smart Update System",
+              "detail": "Background update discovery and configurable automatic installation.",
+              "status": "planned",
+              "weight": 9,
+              "milestone": "downloads"
+            },
+            {
+              "title": "Performance Optimization",
+              "detail": "Optimize startup, CPU, RAM, rendering, caching, API calls, download, install and uninstall responsiveness.",
+              "status": "planned",
+              "weight": 15,
+              "milestone": "security"
+            },
+            {
+              "title": "Smart File Verification",
+              "detail": "Validate download integrity before execution.",
+              "status": "planned",
+              "weight": 5,
+              "milestone": "security"
+            },
+            {
+              "title": "Performance Assessment",
+              "detail": "Compare reproducible measurements against version 1.0.2.",
+              "status": "planned",
+              "weight": 3,
+              "milestone": "security"
+            }
+          ],
           "fixed": [],
           "removed": [],
           "compatibility": []
         },
         "blockers": [
           {
-            "id": "scope",
-            "title": "Update scope confirmation",
-            "detail": "The specific v1.0.3 changes and acceptance criteria have not yet been confirmed.",
-            "impact": "Required before implementation credit",
-            "status": "planned"
-          },
-          {
             "id": "release",
             "title": "Version-specific verification and release",
             "detail": "New runtime tests, signed artifacts and owner acceptance are required.",
-            "impact": "Required before official v1.0.3 release",
+            "impact": "Required before official v1.1.0 release",
             "status": "planned"
           }
         ],
         "notes": [
-          "Readiness starts from zero for the new cycle. Prior-version implementation and CI success do not count as v1.0.3 evidence.",
-          "Existing milestone weights are retained provisionally until the update scope is confirmed."
+          "Readiness starts from zero for the new cycle. Prior-version implementation and CI success do not count as v1.1.0 evidence.",
+          "Kickoff and established benchmark infrastructure are credited as planning and test foundation only. No previous-version feature or build success is counted as 1.1.0 implementation.",
+          "Current milestone weights retained; no new feature or performance gain is credited without evidence.",
+          "Initial notification center code and native update discovery are on development/v1.1.0; syntax checks passed only. No functional or Windows acceptance credit yet."
         ]
       },
       "history": [],
       "weights": {
-        "scope": 5,
-        "foundation": 15,
-        "library": 20,
-        "downloads": 20,
-        "security": 15,
-        "browser": 15,
+        "scope": 2,
+        "foundation": 10,
+        "library": 18,
+        "downloads": 22,
+        "security": 25,
+        "browser": 13,
         "windows": 3,
         "approval": 4,
         "packaging": 3
@@ -176,14 +291,14 @@
               {
                 "id": "preview",
                 "title": "Preview allocation and pixel fidelity",
-                "detail": "Verify exact preview pixels and released preview buffers in Chromium.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "render",
                 "title": "Redundant rendering and translation",
-                "detail": "Verify redundant canvas draws are eliminated and dynamic translations still work.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "fonts-source",
@@ -200,14 +315,14 @@
               {
                 "id": "signature-opt",
                 "title": "Signature processing optimization",
-                "detail": "Verify session reuse, responsive bit processing and signature/pixel parity.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "benchmark-browser",
                 "title": "Matched browser benchmark",
-                "detail": "Run the matched baseline and candidate benchmark with parity checks; not native Windows performance.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "benchmark-review",
@@ -238,26 +353,26 @@
               {
                 "id": "navigation",
                 "title": "Navigation and editor workflow",
-                "detail": "Verify home, creative tools and editor navigation in Chromium.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "keyboard",
                 "title": "Keyboard and focus controls",
-                "detail": "Verify editor shortcuts, splitter keyboard control and focus exit in Chromium.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "feedback",
                 "title": "Feedback and error handling",
-                "detail": "Verify visible cancellation, failed save and dirty-work feedback.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "zoom",
                 "title": "Preview zoom and fit",
-                "detail": "Verify actual-size, fit and synchronized preview controls.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "accessibility",
@@ -288,8 +403,8 @@
               {
                 "id": "format-test",
                 "title": "Format Changer browser verification",
-                "detail": "Verify three output formats, dimensions and transparency on a synthetic fixture.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "compress-source",
@@ -300,14 +415,14 @@
               {
                 "id": "compress-test",
                 "title": "Image Compressor browser verification",
-                "detail": "Verify target size, unit selection, format preservation, output invalidation and invalid-image handling.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "creative-save",
                 "title": "Creative tools export and save handling",
-                "detail": "Verify exported bytes and mock native save cancellation and failure.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "creative-native",
@@ -324,8 +439,8 @@
               {
                 "id": "signature-compat",
                 "title": "Signature regression verification",
-                "detail": "Verify existing signature modes, wrong-password and integrity behavior using the core regression suite.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               }
             ]
           },
@@ -344,20 +459,20 @@
               {
                 "id": "notice",
                 "title": "Non-blocking update notice",
-                "detail": "Verify a mocked updater announces without automatically installing.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "defer",
                 "title": "Defer and retry behavior",
-                "detail": "Verify dismissal, later versions and retry behavior with mocked updater.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "safety",
                 "title": "Unsaved work and update confirmation",
-                "detail": "Verify mocked update guards, confirmation and failure handling.",
-                "status": "complete"
+                "detail": "Awaiting a successful matching verification step for the current source revision.",
+                "status": "testing"
               },
               {
                 "id": "native-update",
@@ -370,8 +485,8 @@
           {
             "id": "browser",
             "title": "Browser verification",
-            "detail": "Automated verification of the current source revision passed.",
-            "status": "complete"
+            "detail": "Awaiting automated verification of the current source revision.",
+            "status": "development"
           },
           {
             "id": "windows",
@@ -388,8 +503,8 @@
           {
             "id": "packaging",
             "title": "Signed release readiness",
-            "detail": "Private signed candidate preparation is tracked separately; official release evidence and draft packaging remain required.",
-            "status": "testing"
+            "detail": "Awaiting automated verification of the current source revision.",
+            "status": "development"
           }
         ],
         "changes": {
@@ -397,51 +512,69 @@
             {
               "title": "Lazy local font discovery",
               "detail": "Load Windows font families when the text or layers tool is first used.",
-              "status": "testing"
+              "status": "testing",
+              "weight": 3,
+              "milestone": "performance"
             },
             {
               "title": "In-app and website reporting",
               "detail": "Planned reporting for bugs, feedback and feature requests, with user-reviewed diagnostics and no automatic upload of private images or passwords.",
-              "status": "planned"
+              "status": "planned",
+              "weight": 6,
+              "milestone": "features"
             },
             {
               "title": "Image Format Changer",
               "detail": "Convert images locally to JPG, PNG or WebP without changing pixel dimensions; preserve transparency where supported.",
-              "status": "testing"
+              "status": "testing",
+              "weight": 4,
+              "milestone": "features"
             },
             {
               "title": "Image Compressor",
               "detail": "Compress PNG, JPG or WebP locally to a requested maximum file size while retaining the original format; automatically reduce dimensions if necessary and show the result before saving.",
-              "status": "testing"
+              "status": "testing",
+              "weight": 6,
+              "milestone": "features"
             },
             {
               "title": "MD Launcher installation prerequisite",
               "detail": "Windows setup requires MD Launcher to be installed first. Native verification is pending.",
-              "status": "testing"
+              "status": "testing",
+              "weight": 2,
+              "milestone": "soft-update"
             }
           ],
           "changed": [
             {
               "title": "Preview allocation and image resource cleanup",
               "detail": "Write ImageData directly to the preview; release temporary decode canvas backing after readback.",
-              "status": "testing"
+              "status": "testing",
+              "weight": 7,
+              "milestone": "performance"
             },
             {
               "title": "Workspace rendering",
               "detail": "Avoid redundant editor compositing during unrelated state refreshes and translate changed UI subtrees rather than repeatedly scanning the workspace.",
-              "status": "testing"
+              "status": "testing",
+              "weight": 8,
+              "milestone": "performance"
             },
             {
               "title": "Updated product branding",
               "detail": "Use the approved Ghost Signature artwork in the app header.",
-              "status": "testing"
+              "status": "testing",
+              "weight": 2,
+              "milestone": "ux"
             }
           ],
           "fixed": [
             {
               "title": "Dismissible dialogs",
               "detail": "Close Settings, Report a problem and Batch Signatures by clicking outside; active batch processing continues safely.",
-              "status": "testing"
+              "status": "testing",
+              "weight": 4,
+              "milestone": "ux"
             }
           ],
           "removed": [],
@@ -449,7 +582,9 @@
             {
               "title": "Existing signature formats",
               "detail": "Preserve encrypted signature formats and verification workflows; regression checks are required for each source revision.",
-              "status": "testing"
+              "status": "testing",
+              "weight": 2,
+              "milestone": "features"
             }
           ]
         },
@@ -482,7 +617,18 @@
           "From 1.5.3 onward, feature regression, matched performance measurements and native Windows acceptance are mandatory; packaging cannot substitute for evidence.",
           "Readiness uses the approved milestone weights. Individual implementation and test subchecks are credited only when reviewed source evidence or a successful matching verification step is present. Native acceptance remains independent.",
           "A changed source revision or a skipped, failed or missing verification cannot earn credit for a previously verified automated subcheck."
-        ]
+        ],
+        "weights": {
+          "scope": 2,
+          "performance": 25,
+          "ux": 15,
+          "features": 20,
+          "soft-update": 8,
+          "browser": 20,
+          "windows": 3,
+          "approval": 4,
+          "packaging": 3
+        }
       },
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
       "changelog": "https://github.com/MedoDabess/Ghost-Signature-Releases/blob/main/CHANGELOG.md",
