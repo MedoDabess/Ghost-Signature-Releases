@@ -1,0 +1,118 @@
+name: Cloud live progress (5 minutes)
+on:
+  schedule:
+    - cron: '2-57/5 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: cloud-live-progress
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: ${{ github.repository == 'MedoDabess/Ghost-Signature-Releases' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'MedoDabess' && github.triggering_actor == 'MedoDabess')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check secure configuration
+        id: credentials
+        env:
+          READ_TOKEN: ${{ secrets.MD_SYNC_READ_TOKEN }}
+          SITE_TOKEN: ${{ secrets.MD_SYNC_SITE_TOKEN }}
+        run: |
+          set +x
+          if [[ -z "$READ_TOKEN" || -z "$SITE_TOKEN" ]]; then
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::Cloud sync is not configured. Add both repository secrets before running.'
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then exit 1; fi
+          else
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Prepare reviewed private sync code on temporary runner
+        id: prepare
+        if: steps.credentials.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.MD_SYNC_READ_TOKEN }}
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_CONFIG_COUNT: '2'
+          GIT_CONFIG_KEY_0: credential.helper
+          GIT_CONFIG_VALUE_0: ''
+          GIT_CONFIG_KEY_1: credential.helper
+          GIT_CONFIG_VALUE_1: '!gh auth git-credential'
+        run: |
+          set +x
+          set -euo pipefail
+          umask 077
+          work="$RUNNER_TEMP/md-progress"
+          mkdir -p "$work/ghost/scripts" "$work/ghost/tests"
+          logfile="$work/prepare.log"
+          trap 'rm -f "$logfile"' EXIT
+          prepare() {
+            # Use only owner-reviewed default-branch sync scripts, never run app source.
+            local ghost_ref launcher_ref p
+            ghost_ref=$(gh api repos/MedoDabess/MD-Ghost-Signature/commits/main --jq .sha) || return 1
+            launcher_ref=$(gh api repos/MedoDabess/MD-Launcher/commits/main --jq .sha) || return 1
+            [[ "$ghost_ref" =~ ^[0-9a-f]{40}$ && "$launcher_ref" =~ ^[0-9a-f]{40}$ ]] || return 1
+            for p in scripts/sync-public-progress.py scripts/live_progress.py scripts/progress_evidence.py scripts/test_progress_evidence.py tests/test_live_progress.py; do
+              gh api -H 'Accept: application/vnd.github.raw+json' "repos/MedoDabess/MD-Ghost-Signature/contents/$p?ref=$ghost_ref" > "$work/ghost/$p" || return 1
+            done
+            # The launcher checker needs history and a limited set of source files.
+            git clone --quiet --filter=blob:none --single-branch --branch main --no-checkout https://github.com/MedoDabess/MD-Launcher.git "$work/launcher" || return 1
+            git -C "$work/launcher" sparse-checkout set --no-cone '/public-progress.json' '/src-tauri/tauri.conf.json' '/src-tauri/src/main.rs' '/ui/desktop.js' '/ui/index.html' '/.github/workflows/windows.yml' '/scripts/sync-public-progress.py' || return 1
+            git -C "$work/launcher" checkout --quiet --detach "$launcher_ref" || return 1
+            for p in public-progress.json src-tauri/tauri.conf.json src-tauri/src/main.rs ui/desktop.js ui/index.html scripts/sync-public-progress.py; do
+              [[ -f "$work/launcher/$p" && ! -L "$work/launcher/$p" ]] || return 1
+            done
+          }
+          if ! prepare >"$logfile" 2>&1; then
+            echo '::error::Private sync preparation failed. Check read-token permissions and repository access.'
+            exit 1
+          fi
+          echo 'Private sync preparation succeeded; no private content was published.'
+      - name: Verify and synchronize Ghost Signature
+        if: steps.prepare.outcome == 'success'
+        env:
+          SOURCE_REPO: MedoDabess/MD-Ghost-Signature
+          SOURCE_READ_TOKEN: ${{ secrets.MD_SYNC_READ_TOKEN }}
+          PUBLIC_WRITE_TOKEN: ${{ secrets.MD_SYNC_SITE_TOKEN }}
+          TARGET_BRANCH: auto
+        run: |
+          set +x
+          set -euo pipefail
+          cd "$RUNNER_TEMP/md-progress/ghost"
+          logfile="$RUNNER_TEMP/md-progress/ghost.log"
+          trap 'rm -f "$logfile"' EXIT
+          if ! (python3 -m unittest discover -s tests -p test_live_progress.py && python3 scripts/test_progress_evidence.py && python3 scripts/sync-public-progress.py) >"$logfile" 2>&1; then
+            echo '::error::Ghost Signature verification or sync failed. No private diagnostics are printed.'
+            exit 1
+          fi
+          echo 'Ghost Signature sync completed.'
+      - name: Verify and synchronize MD Launcher
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        env:
+          PRIVATE_READ_TOKEN: ${{ secrets.MD_SYNC_READ_TOKEN }}
+          MD_PUBLIC_SITE_TOKEN: ${{ secrets.MD_SYNC_SITE_TOKEN }}
+          GIT_TERMINAL_PROMPT: '0'
+          GH_TOKEN: ${{ secrets.MD_SYNC_READ_TOKEN }}
+          GIT_CONFIG_COUNT: '2'
+          GIT_CONFIG_KEY_0: credential.helper
+          GIT_CONFIG_VALUE_0: ''
+          GIT_CONFIG_KEY_1: credential.helper
+          GIT_CONFIG_VALUE_1: '!gh auth git-credential'
+        run: |
+          set +x
+          set -euo pipefail
+          cd "$RUNNER_TEMP/md-progress/launcher"
+          logfile="$RUNNER_TEMP/md-progress/launcher.log"
+          trap 'rm -f "$logfile"' EXIT
+          if ! env GITHUB_REPOSITORY=MedoDabess/MD-Launcher GITHUB_TOKEN="$PRIVATE_READ_TOKEN" python3 scripts/sync-public-progress.py >"$logfile" 2>&1; then
+            echo '::error::MD Launcher verification or sync failed. No private diagnostics are printed.'
+            exit 1
+          fi
+          echo 'MD Launcher sync completed.'
+      - name: Remove temporary private files
+        if: always()
+        run: |
+          rm -rf -- "$RUNNER_TEMP/md-progress"
