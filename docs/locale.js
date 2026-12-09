@@ -1,5 +1,6 @@
 'use strict';
 const ARABIC = {
+  "MD Software Suite": "MD Software Suite",
   "MD Softwares": "MD Softwares",
   "MD Softwares — Medo Daabes": "MD Softwares — ميدو دعبس",
   "© Medo Daabes · MD Softwares": "© ميدو دعبس · MD Softwares",
