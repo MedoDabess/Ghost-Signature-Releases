@@ -812,8 +812,17 @@ html.light{
 .top nav a:hover{color:var(--accent)}
 .btn.primary{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
 .blockerMark,.light .blockerMark,.compareLoss{color:var(--brand-warning)}
-.roadmapSvg linearGradient stop:nth-child(1){stop-color:var(--brand-grad1)}
-.roadmapSvg linearGradient stop:nth-child(2),.roadmapSvg linearGradient stop:nth-child(3){stop-color:var(--brand-grad2)}
-.roadmapSvg linearGradient stop:nth-child(4),.roadmapSvg linearGradient stop:nth-child(5){stop-color:var(--brand-grad3)}
 .mdBrandMark .mdBlueStart,html.light .mdBrandMark .mdBlueStart{stop-color:var(--brand-primary)}
 .mdBrandMark .mdBlueEnd,html.light .mdBrandMark .mdBlueEnd{stop-color:var(--brand-highlight)}
+
+/* Owner-approved preservation: exact pre-brand progress colors in both themes.
+   Scope old theme variables to progress and comparison timing bars; layout and data unchanged. */
+#progress,#comparisonList .compareMetric,#comparisonList .launcherPerfDisclosure{--bg:#0e1118;--panel:#171c26;--panel2:#1e2532;--text:#edf1fa;--muted:#a3afc4;--accent:#b9c6ff;--onaccent:#15213a;--line:#303a4d;--good:#68d2a4;--bar:#273044;--roadmap-track:#242b3b;--roadmap-node:#222b3b;--roadmap-connector:#47546b;--roadmap-active:#70a8ff;--roadmap-faint:#7b879e;--readiness-inset:#111722;--readiness-gradient:linear-gradient(108deg,#08b9aa 4%,#169fd1 36%,#527ff4 70%,#8359f7 100%);--studio-shadow:0 12px 36px rgba(0,0,0,.13);
+ --studio-glow:rgba(113,137,239,.10);
+ --studio-soft:rgba(185,198,255,.055);}
+html.light #progress,html.light #comparisonList .compareMetric,html.light #comparisonList .launcherPerfDisclosure{--bg:#f5f7fc;--panel:#fff;--panel2:#edf1f9;--text:#182238;--muted:#526078;--accent:#465bbd;--onaccent:#fff;--line:#d7deec;--good:#16784f;--bar:#dfe5f0;--roadmap-track:#e1e7f2;--roadmap-node:#f2f5fb;--roadmap-connector:#a8b5cc;--roadmap-active:#3469cd;--roadmap-faint:#596d8b;--readiness-inset:#f5f7fc;--studio-shadow:0 10px 30px rgba(38,56,106,.065);
+ --studio-glow:rgba(70,91,189,.08);
+ --studio-soft:rgba(70,91,189,.045);}
+#progress .blockerMark{color:#edb66e}
+html.light #progress .blockerMark{color:#945b12}
+#comparisonList .compareMetric .compareLoss{color:#e2a569}
