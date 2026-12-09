@@ -729,38 +729,47 @@ footer{padding-block:20px 28px;line-height:1.6}
 }
 
 
-/* Mobile language composition: a single grouped chart on a common percentage scale. */
-.mobileLanguageOverview{display:none}
+/* Mobile Languages Used: GitHub-style horizontal, proportional language segments.
+   Keep the original release legends immediately beneath their own bars. */
 @media(max-width:760px){
- #comparisonList .languageComparison.hasMobileLanguageOverview>.languageCompareColumns,
- #comparisonList .languageComparison.hasMobileLanguageOverview .languageChanges{display:none}
- #comparisonList .languageComparison .mobileLanguageOverview{--language-a:#88a9f4;--language-b:#38cbb0;display:block;min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px 8px 10px;background:var(--readiness-inset,var(--panel2))}
- html.light #comparisonList .languageComparison .mobileLanguageOverview{--language-a:#446bbf;--language-b:#078575}
- #comparisonList .mobileLanguageChartLegend{display:flex;align-items:center;justify-content:center;gap:18px;margin:0 0 8px;direction:ltr}
- #comparisonList .mobileLanguageLegendItem{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-variant-numeric:tabular-nums}
- #comparisonList .mobileLanguageLegendDot{width:10px;height:10px;border-radius:3px;flex:none}
- #comparisonList .mobileLanguageLegendDot.series-0{background:var(--language-a)}
- #comparisonList .mobileLanguageLegendDot.series-1{background:var(--language-b)}
- #comparisonList .mobileLanguageChartViewport{width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;direction:ltr;scrollbar-width:thin;padding-bottom:3px}
- #comparisonList .mobileLanguageChartViewport:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
- #comparisonList .mobileLanguageChart{display:block;width:100%;height:auto;max-width:none;font-family:inherit;font-variant-numeric:tabular-nums}
- #comparisonList .mobileLanguageGrid{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
- #comparisonList .mobileLanguageAxis{stroke:var(--muted);stroke-width:1;opacity:.65}
- #comparisonList .mobileLanguageTick{font-size:9px;fill:var(--muted)}
- #comparisonList .mobileLanguageChartName{font-size:10px;font-weight:600;fill:var(--text)}
- #comparisonList .mobileLanguageChartValue{font-size:9px;font-weight:650;fill:var(--text)}
- #comparisonList .mobileLanguageChartBar.series-0{fill:var(--language-a)}
- #comparisonList .mobileLanguageChartBar.series-1{fill:var(--language-b)}
- #comparisonList .mobileLanguageSources{padding:8px 3px 0;border-top:1px solid var(--line)}
- #comparisonList .mobileLanguageSources p{margin:3px 0;font-size:10px;line-height:1.45;overflow-wrap:anywhere}
- #comparisonList .mobileLanguageSources strong{font-weight:650}
- #comparisonList .languageCompareColumns[data-count="1"] .languageStatsBar{height:16px;gap:0;border-radius:6px}
- #comparisonList .languageCompareColumns[data-count="1"] .languageStatsLegend{font-size:12px;gap:10px}
+ #comparisonList .languageComparison .languageCompareColumns{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:0;width:100%;min-width:0;
+  border:1px solid var(--line);border-radius:12px;padding:12px;
+  background:var(--readiness-inset,var(--panel2));box-sizing:border-box
+ }
+ #comparisonList .languageComparison .languageCompareColumns>.languageStats{
+  min-width:0;width:100%;box-sizing:border-box;border:0;border-radius:0;background:transparent;padding:0
+ }
+ #comparisonList .languageComparison .languageCompareColumns>.languageStats+.languageStats{
+  border-top:1px solid var(--line);margin-top:15px;padding-top:15px
+ }
+ #comparisonList .languageComparison .languageStats h5{
+  font-size:14px;text-align:start;font-weight:650;line-height:1.3;margin:0 0 9px
+ }
+ #comparisonList .languageComparison .languageStatsBar{
+  display:flex;width:100%;height:15px;gap:0;border-radius:5px;direction:ltr;overflow:hidden
+ }
+ #comparisonList .languageComparison .languageStatsSegment{flex-grow:0;flex-shrink:0;min-width:0}
+ #comparisonList .languageComparison .languageStatsLegend{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 13px;margin:11px 0 0;padding:0;font-size:12px
+ }
+ #comparisonList .languageComparison .languageStatsItem{
+  display:inline-flex;flex:0 1 auto;max-width:100%;min-width:0;align-items:center;gap:5px;line-height:1.45
+ }
+ #comparisonList .languageComparison .languageStatsDot{width:8px;height:8px;flex:0 0 8px}
+ #comparisonList .languageComparison .languageStatsName{min-width:0;overflow-wrap:anywhere;font-weight:600}
+ #comparisonList .languageComparison .languageStatsItem>.subtle{
+  margin:0;white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums
+ }
+ #comparisonList .languageComparison .languageStatsSource{
+  margin:10px 0 0;padding:0;border:0;font-size:10px;line-height:1.4;overflow-wrap:anywhere
+ }
+ #comparisonList .languageComparison .languageDifferenceRows{display:none}
  #progressProductBody .languageStatsBar{height:12px;gap:0;border-radius:6px}
 }
 @media(max-width:350px){
- #comparisonList .languageComparison .mobileLanguageOverview{padding:10px 5px 8px}
- #comparisonList .mobileLanguageChartLegend{gap:12px}
+ #comparisonList .languageComparison .languageCompareColumns{padding:10px}
+ #comparisonList .languageComparison .languageStatsLegend{gap:7px 10px}
 }
 
 /* MD Softwares approved indigo monogram; scope to the header only. */
