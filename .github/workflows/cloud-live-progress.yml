@@ -130,8 +130,16 @@ jobs:
           umask 077
           work=$(mktemp -d "$RUNNER_TEMP/md-languages.XXXXXX")
           trap 'rm -rf -- "$work"' EXIT
-          if ! (sudo apt-get update -qq && sudo apt-get install -y -qq build-essential cmake pkg-config libicu-dev zlib1g-dev libcurl4-openssl-dev libssl-dev ruby-dev && gem install github-linguist -v 9.7.0 --no-document && github-linguist --version) >"$work/setup.log" 2>&1; then
-            echo '::error::Linguist setup failed; retaining last verified statistics.'
+          # Use the upstream prebuilt image, not native Ruby compilation on the runner.
+          # The analyzer runs offline with a read-only clone and no tokens passed to the container.
+          image=ghcr.io/github-linguist/linguist:v9.7.0
+          if ! docker pull "$image"; then
+            echo '::error::Unable to pull the official Linguist image.'
+            exit 1
+          fi
+          export LINGUIST_IMAGE="$(docker image inspect --format '{{.Id}}' "$image")"
+          if ! docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges "$LINGUIST_IMAGE" ruby -e 'require "linguist"; puts "Linguist ready"'; then
+            echo '::error::Linguist container self-check failed.'
             exit 1
           fi
           export LANG_WORK="$work"
@@ -180,7 +188,7 @@ jobs:
                       dest = os.path.join(os.environ["LANG_WORK"], product)
                       subprocess.run(["git", "clone", "--quiet", "--no-checkout", "--single-branch", "--branch", ref, "https://github.com/MedoDabess/" + repo + ".git", dest], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=90)
                       subprocess.run(["git", "-C", dest, "cat-file", "-e", sha + "^{commit}"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
-                      output = subprocess.check_output(["github-linguist", dest, "--rev", sha, "--json"], stderr=subprocess.DEVNULL, timeout=90)
+                      output = subprocess.check_output(["docker", "run", "--rm", "--network", "none", "--read-only", "--tmpfs", "/tmp", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", str(os.getuid()) + ":" + str(os.getgid()), "-e", "HOME=/tmp", "-v", dest + ":/repo:ro", "-w", "/repo", os.environ["LINGUIST_IMAGE"], "github-linguist", "/repo", "--rev", sha, "--json"], stderr=subprocess.DEVNULL, timeout=120)
                       raw = {name: item["size"] for name, item in json.loads(output).items() if type(item["size"]) is int and item["size"] > 0}
                       if not raw or any(not isinstance(k, str) or not 0 < len(k) <= 80 for k in raw): raise ValueError("invalid statistics")
                       products[product] = raw
