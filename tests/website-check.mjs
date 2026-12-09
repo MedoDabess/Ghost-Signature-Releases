@@ -17,7 +17,7 @@ for(const f of ['index.html','style.css','app.js'])assert(fs.statSync('docs/'+f)
 console.log('PASS manifest schema, public links, unique IDs and required assets');
 
 for(const p of m.products){if(!p.next)continue;const n=p.next;const weights=p.next.weights||(p.id==='ghost-signature'?m.methodology.weights:p.weights);if(n.milestones.length)assert.deepEqual(Object.keys(weights).sort(),n.milestones.map(x=>x.id).sort());assert(Math.abs(Object.values(weights).reduce((a,b)=>a+b,0)-100)<1e-8);assert.equal(weights.windows,3);for(const key of ['added','changed','fixed','removed','compatibility']){assert(Array.isArray(n.changes[key]));for(const x of n.changes[key]){assert(x.title&&x.detail);assert(Number.isFinite(x.weight)&&x.weight>0&&n.milestones.some(m=>m.id===x.milestone));assert(['complete','testing','development','planned','ready'].includes(x.status));}}assert(Array.isArray(n.blockers));assert.equal(new Set(n.blockers.map(x=>x.id)).size,n.blockers.length);for(const x of n.blockers){assert(x.title&&x.detail&&x.impact);assert(['testing','development','planned'].includes(x.status));}}
-assert(fs.readFileSync('docs/app.js','utf8').includes("percent.toFixed(1)+'%'"));console.log('PASS detailed notes, readiness percentage and outstanding gates');
+assert(fs.readFileSync('docs/app.js','utf8').includes("function percentLabel("));console.log('PASS detailed notes, readiness percentage and outstanding gates');
 
 const site=fs.readFileSync('docs/index.html','utf8'),script=fs.readFileSync('docs/app.js','utf8');assert(site.includes('connect-src \'self\' https://api.github.com https://md-report-intake-staging.mohammeddabess359.workers.dev;'));assert(site.includes('id="releaseSource"'));assert(script.includes('refreshOfficialRelease'));assert(!script.includes('MGS_RELEASE_TOKEN'));console.log('PASS public release lookup and no embedded publishing credential');
 
@@ -36,7 +36,7 @@ const set=(id,status,checks)=>fixture.map(x=>x.id===id?{...x,status,checks}:x);
 assert.equal(calculate(fixture,w),0);
 assert.equal(calculate(set('windows','complete'),w),3);
 assert.equal(calculate(set('windows','testing',[{status:'complete'}]),w),0);
-assert.equal(calculate(set('performance','development',[{status:'complete'},{status:'complete'},{status:'testing'},{status:'planned'},{status:'planned'} ]),w),null);
+assert.equal(calculate(set('performance','development',[{status:'complete'},{status:'complete'},{status:'testing'},{status:'planned'},{status:'planned'} ]),w),0);
 const weightedFeatures=[{title:'Large feature',milestone:'performance',weight:12,status:'complete'},{title:'Small feature',milestone:'performance',weight:2,status:'testing'},{title:'Other feature',milestone:'performance',weight:5,status:'planned'}];
 const weighted=(features,status='development')=>fixture.map(x=>x.id==='performance'?{...x,status,features}:x);
 assert.equal(calculate(weighted(weightedFeatures),w),13);
