@@ -783,3 +783,37 @@ html.light .mdBrandMark .mdBlueEnd{stop-color:#6579d8}
 .brand .mdBrandName{white-space:nowrap}
 @media(max-width:760px){.brand .mark.mdBrandMark{width:44px;height:32px;flex-basis:44px}}
 @media(max-width:380px){.brand .mark.mdBrandMark{width:36px;height:28px;flex-basis:36px}.brand .mdBrandName{white-space:normal}}
+
+/* MD Software Suite — approved indigo brand, theme tokens only.
+   Semantic success/warning and language-specific chart colors remain distinct. */
+:root{
+ --bg:#0e1118;--panel:#121a2b;--panel2:#1b2540;--text:#edf1fa;--muted:#adb9d4;
+ --accent:#b9c6ff;--onaccent:#101832;--line:#344365;--good:#68d2a4;--bar:#263552;
+ --brand-primary:#465bbd;--brand-highlight:#7895ff;--brand-warning:#edb66e;
+ --roadmap-track:#263552;--roadmap-node:#202e4b;--roadmap-connector:#61749e;
+ --roadmap-active:#9baeff;--roadmap-faint:#a4b2cf;--readiness-inset:#101827;
+ --brand-grad1:#9baeff;--brand-grad2:#7895ff;--brand-grad3:#b9c6ff;
+ --readiness-gradient:linear-gradient(108deg,var(--brand-grad1),var(--brand-grad2) 48%,var(--brand-grad3));
+ --studio-glow:rgba(120,149,255,.16);--studio-soft:rgba(185,198,255,.07);
+ --studio-shadow:0 12px 36px rgba(0,0,0,.18);
+}
+html.light{
+ --bg:#f4f6fc;--panel:#ffffff;--panel2:#e9eefb;--text:#182238;--muted:#4d5a78;
+ --accent:#465bbd;--onaccent:#ffffff;--line:#cad4ef;--good:#16784f;--bar:#dce4f8;
+ --brand-primary:#465bbd;--brand-highlight:#5368c5;--brand-warning:#945b12;
+ --roadmap-track:#dce4f8;--roadmap-node:#e9eefb;--roadmap-connector:#8093c4;
+ --roadmap-active:#465bbd;--roadmap-faint:#4d5a78;--readiness-inset:#f4f6fc;
+ --brand-grad1:#3649a5;--brand-grad2:#465bbd;--brand-grad3:#4d61bf;
+ --studio-glow:rgba(70,91,189,.12);--studio-soft:rgba(70,91,189,.055);
+ --studio-shadow:0 10px 30px rgba(38,56,106,.08);
+}
+.hero{background:radial-gradient(ellipse at 92% 12%,var(--studio-glow),transparent 65%),linear-gradient(125deg,var(--panel),var(--bg));}
+.hero h1 span{color:var(--accent)}
+.top nav a:hover{color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.blockerMark,.light .blockerMark,.compareLoss{color:var(--brand-warning)}
+.roadmapSvg linearGradient stop:nth-child(1){stop-color:var(--brand-grad1)}
+.roadmapSvg linearGradient stop:nth-child(2),.roadmapSvg linearGradient stop:nth-child(3){stop-color:var(--brand-grad2)}
+.roadmapSvg linearGradient stop:nth-child(4),.roadmapSvg linearGradient stop:nth-child(5){stop-color:var(--brand-grad3)}
+.mdBrandMark .mdBlueStart,html.light .mdBrandMark .mdBlueStart{stop-color:var(--brand-primary)}
+.mdBrandMark .mdBlueEnd,html.light .mdBrandMark .mdBlueEnd{stop-color:var(--brand-highlight)}
