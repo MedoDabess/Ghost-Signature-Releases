@@ -284,3 +284,6 @@ details.changes[open]{padding-bottom:10px}
 
 /* Actual native progress elements: clearly visible in light and dark themes. */
 .launcherPerfSection{margin:14px 0 4px}.launcherPerfSectionTitle{font-size:12px;letter-spacing:.025em;color:var(--muted);margin:0 0 5px}.launcherPerfRow{padding:11px 0}.launcherPerfRow progress.launcherPerfTrack{display:block;height:14px;width:100%;margin:8px 0 2px;border:0;border-radius:20px;background:var(--bar);appearance:none;-webkit-appearance:none;overflow:hidden}.launcherPerfRow progress.launcherPerfTrack::-webkit-progress-bar{background:var(--bar);border-radius:20px}.launcherPerfRow progress.launcherPerfMeasured::-webkit-progress-value{background:var(--readiness-gradient);border-radius:20px}.launcherPerfRow progress.launcherPerfMeasured::-moz-progress-bar{background:var(--readiness-gradient);border-radius:20px}.launcherPerfPending{opacity:.65}@media(max-width:630px){.launcherPerfRow progress.launcherPerfTrack{height:12px}}
+
+/* Task weight is metadata, not part of the lifecycle label. */
+.taskCredit{display:block;font-size:.78em;margin-top:3px;line-height:1.4;overflow-wrap:anywhere;}
