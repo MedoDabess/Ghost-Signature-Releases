@@ -10,16 +10,18 @@ async function assertResponsiveWorkspace(page){
  const panel=visibleProgress(page),workspace=panel.locator('.milestoneWorkspace');
  assert(await workspace.isVisible());
  // Every SVG milestone is directly operable and synchronized with the existing legend.
- const nodes=panel.locator('.roadmapNode[role=button]');
+ const nodes=panel.locator('.roadmapTouchButton');
  assert.equal(await nodes.count(),await workspace.locator('.legendItem').count());
  const before=await panel.locator('.percentValue').textContent();
  for(const node of await nodes.all()){
   const id=await node.getAttribute('data-milestone');
-  await node.locator('.roadmapCircle').click();
+  await node.click();
   assert.equal(await node.getAttribute('aria-pressed'),'true');
-  assert.equal(await panel.locator('.roadmapNode[aria-pressed=true]').count(),1);
+  assert.equal(await panel.locator('.roadmapTouchButton[aria-pressed=true]').count(),1);
   assert.equal(await workspace.locator('.legendItem[aria-pressed=true]').getAttribute('data-milestone'),id);
   assert.equal(await panel.locator('.readinessHero').getAttribute('data-selected-milestone'),id);
+  assert.equal(await panel.locator('.roadmapNode.isSelected').getAttribute('data-milestone'),id);
+  assert.equal(await panel.locator('.roadmapCurrentTitle').textContent(),await panel.locator('.milestoneDetailHeading strong').textContent());
   assert.equal(await panel.locator('.percentValue').textContent(),before);
  }
  await nodes.first().focus();await page.keyboard.press('Enter');
@@ -117,6 +119,10 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   const page=await browser.newPage({viewport,isMobile:viewport.width<=430,hasTouch:viewport.width<=768});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('https://api.github.com/**',r=>r.fulfill({status:200,json:{tag_name:'v'+p.released.version,published_at:p.released.publishedAt,html_url:p.released.url,draft:false,prerelease:false,assets:[{name:'Ghost-Signature-'+p.released.version+'-x64-setup.exe',browser_download_url:p.released.download}]}}));await page.goto(url);await page.locator('.readinessHero:visible').waitFor();assert.equal(await page.locator('#progress-product').inputValue(),'md-launcher');await assertCollapsedNotes(page);await assertResponsiveWorkspace(page);await openAllNotes(page);await assertReadableNotes(page);await closeAllNotes(page);assert.equal(await page.locator('.featureRoadmap').count(),0);const launchPanel=visibleProgress(page);await launchPanel.locator('.legendItem').filter({hasText:'Implementation'}).click();assert.match(await launchPanel.locator('.milestoneFeatures').textContent(),/Notification Center/);await launchPanel.locator('.legendItem').filter({hasText:'App library'}).click();assert.match(await launchPanel.locator('.milestoneFeatures').textContent(),/Offline Mode/);await selectProgress(page,'ghost-signature');await assertCollapsedNotes(page);await assertResponsiveWorkspace(page);
   // Validate the new studio surfaces and actual GitHub language feed for every viewport.
   const languages=JSON.parse(fs.readFileSync('docs/languages.json','utf8'));
+  // Test-only version-matched fixture; never replace or relabel the production feed.
+  languages.sources=Object.fromEntries(manifest.products.map(p=>[p.id,{version:p.next.version,scope:'development-branch'}]));
+  await page.route('**/languages.json',r=>r.fulfill({json:languages}));
+  await page.evaluate(()=>refreshLanguages());
   for(const id of ['ghost-signature','md-launcher']){
    await selectProgress(page,id);
    const panel=visibleProgress(page),stats=panel.locator('.languageStats'),raw=languages.products[id];

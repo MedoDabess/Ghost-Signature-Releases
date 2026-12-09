@@ -538,3 +538,22 @@ footer{padding-block:20px 28px;line-height:1.6}
  .roadmapNode[role=button]:hover .roadmapCircle{stroke:var(--roadmap-active);stroke-width:3}
 }
 @media(prefers-reduced-motion:reduce){.roadmapNode .roadmapCircle,.roadmapNode .roadmapConnector,.roadmapNode .roadmapAnchor,.roadmapSelectionRing{transition:none}}
+
+/* Native HTML controls layered over the SVG: reliable mouse/touch activation, including iOS Safari. */
+.roadmapViewport{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:var(--roadmap-connector) transparent}
+.roadmapCanvas{position:relative;width:100%;max-width:1015px;margin-inline:auto}
+.roadmapCanvas .roadmapSvg{width:100%;height:auto;max-height:none;pointer-events:none}
+.roadmapInteractive .roadmapCanvas{min-width:460px}
+.roadmapControls{position:absolute;inset:0 2.352941% auto;height:56.5%;display:grid;align-items:stretch;z-index:1}
+.roadmapTouchButton{position:relative;display:block;width:100%;height:100%;min-width:0;min-height:0;border:0;padding:0;background:transparent;cursor:pointer;touch-action:manipulation;border-radius:9px;color:var(--accent);-webkit-tap-highlight-color:transparent}
+.roadmapTouchButton:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.roadmapButtonLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.roadmapNode.isHovered .roadmapSelectionRing,.roadmapNode.isFocused .roadmapSelectionRing{opacity:1;stroke-width:2.5}
+.roadmapNode.isSelected .roadmapCircle{fill:var(--roadmap-active);stroke:var(--roadmap-active);stroke-width:3}
+.roadmapNode.isSelected .roadmapGlyph{fill:var(--readiness-inset)}
+.roadmapNode.isSelected .roadmapSelectionRing{opacity:1;stroke-width:2}
+.roadmapCurrent{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;min-width:0;padding:10px 12px;border:1px solid var(--roadmap-active);background:var(--panel);border-radius:10px;margin:5px 0 6px;line-height:1.45}
+.roadmapCurrentTitle{font-size:14px;color:var(--text);overflow-wrap:anywhere}
+.roadmapCurrentState{font-size:12px;font-weight:600;color:var(--muted)}
+.roadmapInteractionHint{margin-bottom:14px}
+@media(max-width:630px){.roadmapCurrent{padding:9px 10px}.roadmapCurrentTitle{font-size:13px}.roadmapInteractionHint{font-size:11px;text-align:start}}

@@ -1,5 +1,6 @@
 'use strict';
 const ARABIC = {
+  "Tap a milestone circle to view its details. Swipe the timeline on smaller screens.": "اضغط على دائرة المرحلة لعرض تفاصيلها. مرّر الجدول الزمني على الشاشات الصغيرة.",
   "Interactive milestone timeline": "الجدول الزمني التفاعلي للمراحل",
   "Select a milestone on the timeline to view its details.": "اختر مرحلة من الجدول الزمني لعرض تفاصيلها.",
   "QUICK INFO": "معلومات سريعة",
