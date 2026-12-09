@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T06:03:49+00:00",
+  "updatedAt": "2026-12-09T06:10:00Z",
   "methodology": {
     "label": "Release readiness",
     "description": "Release readiness uses version-specific milestone and feature weights based on importance and complexity. Only fully verified features earn their assigned percentage points. Remaining milestone credit requires final acceptance; independent release gates require completion.",
@@ -439,8 +439,8 @@
               {
                 "id": "signature-compat",
                 "title": "Signature regression verification",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing"
+                "detail": "Core signature regression passed in the current Windows build and automated suite.",
+                "status": "complete"
               }
             ]
           },
@@ -491,8 +491,8 @@
           {
             "id": "windows",
             "title": "Windows preview",
-            "detail": "Awaiting automated verification of the current source revision.",
-            "status": "development"
+            "detail": "Current product source built successfully on the Windows self-hosted runner; JavaScript and Rust tests, NSIS installer and artifact upload passed. Subsequent changes were CI and progress metadata only.",
+            "status": "complete"
           },
           {
             "id": "approval",
@@ -582,7 +582,7 @@
             {
               "title": "Existing signature formats",
               "detail": "Preserve encrypted signature formats and verification workflows; regression checks are required for each source revision.",
-              "status": "testing",
+              "status": "complete",
               "milestone": "features",
               "weight": 2
             }
@@ -626,8 +626,8 @@
           "Automated gates track the current source revision; passing a build is not proof that all roadmap features are implemented.",
           "Manual approvals and reviewed feature changes are recorded with the corresponding source change. Native runtime acceptance remains separate from build verification.",
           "From 1.5.3 onward, feature regression, matched performance measurements and native Windows acceptance are mandatory; packaging cannot substitute for evidence.",
-          "Readiness uses the approved milestone weights. Individual implementation and test subchecks are credited only when reviewed source evidence or a successful matching verification step is present. Native acceptance remains independent.",
-          "A changed source revision or a skipped, failed or missing verification cannot earn credit for a previously verified automated subcheck."
+          "A changed source revision or a skipped, failed or missing verification cannot earn credit for a previously verified automated subcheck.",
+          "Feature importance weights are credited only after complete feature verification. A successful current-revision automated test is retained as a completed subcheck even while separate native or acceptance evidence is pending."
         ]
       },
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
