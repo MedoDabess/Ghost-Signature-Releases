@@ -254,14 +254,17 @@ function openProductDetails(p,trigger){
  for(const [label,value] of [['Platform',p.platform],['Latest release',p.released?'v'+p.released.version:'Not released'],['In development',p.next&&!isEmptyCycle(p.next)&&p.next.version?'v'+p.next.version:'—']]){
   const item=el('div','productDialogFact');item.append(el('dt','',label),el('dd','',value));facts.append(item);
  }
- shell.append(head,description,facts);
+ const quickInfo=el('div','productDialogQuickInfo');
+ const quickTitle=el('h3','productDialogKicker','QUICK INFO');quickInfo.append(quickTitle,facts);
+ shell.append(head,description,quickInfo);
  if(p.next&&!isEmptyCycle(p.next)){
   const next=el('div','productDialogNext');next.append(el('span','productDialogKicker','UPCOMING UPDATE'),el('h3','',p.next.title));
   if(p.next.summary)next.append(el('p','',p.next.summary));shell.append(next);
  }
  const actions=el('div','productDialogActions');
  if(p.released)actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));
- const progress=el('button','btn productDialogProgress','View development');progress.type='button';
+ const hasUpcoming=Boolean(p.next&&!isEmptyCycle(p.next)&&p.next.version);
+ const progress=el('button','btn productDialogProgress',hasUpcoming?'View Upcoming Version':'View Development Status');progress.type='button';
  progress.addEventListener('click',()=>{
   d.close();const picker=$('progress-product');if(!picker)return;
   picker.value=p.id;picker.dispatchEvent(new Event('change',{bubbles:true}));

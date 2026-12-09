@@ -117,6 +117,9 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
    await card.locator('h3').click();await dialog.waitFor({state:'visible'});
    assert.equal(await dialog.locator('h2').textContent(),await card.locator('h3').textContent());
    assert.equal(await dialog.locator('.productDialogFact').count(),3);
+   assert.equal(await dialog.locator('.productDialogQuickInfo > h3').textContent(),'QUICK INFO');
+   assert.equal(await dialog.locator('.productDialogProgress').textContent(),'View Upcoming Version');
+   assert(await dialog.locator('.productDialogQuickInfo + .productDialogNext').count()===1);
    assert.equal(await dialog.locator('a.btn.primary').getAttribute('href'),await card.locator('a.btn.primary').getAttribute('href'));
    assert(await dialog.evaluate(x=>{const r=x.getBoundingClientRect();return r.width<=innerWidth&&r.height<=innerHeight&&x.scrollWidth<=x.clientWidth+1}));
    await dialog.locator('.productDialogClose').click();await dialog.waitFor({state:'hidden'});

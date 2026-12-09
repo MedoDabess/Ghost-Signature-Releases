@@ -1,5 +1,8 @@
 'use strict';
 const ARABIC = {
+  "QUICK INFO": "معلومات سريعة",
+  "View Upcoming Version": "عرض الإصدار القادم",
+  "View Development Status": "عرض حالة التطوير",
   "View details": "عرض التفاصيل",
   "PRODUCT OVERVIEW": "نظرة عامة على البرنامج",
   "Close product details": "إغلاق تفاصيل البرنامج",
