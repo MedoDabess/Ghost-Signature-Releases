@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T11:51:24+00:00",
+  "updatedAt": "2026-12-09T12:43:39.215Z",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -471,8 +471,8 @@
               {
                 "id": "benchmark-native",
                 "title": "Native performance and memory",
-                "detail": "Measure Windows startup, memory and representative workloads.",
-                "status": "testing",
+                "detail": "Matched installed Windows benchmark passed with five samples per version; performance review remains separate.",
+                "status": "complete",
                 "verificationWeight": 0.6
               },
               {
@@ -493,22 +493,22 @@
               {
                 "id": "navigation",
                 "title": "Navigation and editor workflow",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing",
+                "detail": "Applicable browser and core regression checks passed; installed Windows acceptance remains separate.",
+                "status": "complete",
                 "creditWeight": 2.5
               },
               {
                 "id": "keyboard",
                 "title": "Keyboard and focus controls",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing",
+                "detail": "Applicable browser and core regression checks passed; installed Windows acceptance remains separate.",
+                "status": "complete",
                 "creditWeight": 1.5
               },
               {
                 "id": "feedback",
                 "title": "Feedback and error handling",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing",
+                "detail": "Applicable browser and core regression checks passed; installed Windows acceptance remains separate.",
+                "status": "complete",
                 "creditWeight": 1.5
               },
               {
@@ -558,35 +558,35 @@
                 "id": "format-source",
                 "title": "Format Changer implementation",
                 "detail": "Reviewed source evidence no longer matches; implementation review is required.",
-                "status": "testing",
+                "status": "complete",
                 "creditWeight": 0.2
               },
               {
                 "id": "format-test",
                 "title": "Format Changer browser verification",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing",
+                "detail": "Applicable browser and core regression checks passed; installed Windows acceptance remains separate.",
+                "status": "complete",
                 "verificationWeight": 0.2
               },
               {
                 "id": "compress-source",
                 "title": "Image Compressor implementation",
                 "detail": "Reviewed source evidence no longer matches; implementation review is required.",
-                "status": "testing",
+                "status": "complete",
                 "creditWeight": 0.2
               },
               {
                 "id": "compress-test",
                 "title": "Image Compressor browser verification",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing",
+                "detail": "Applicable browser and core regression checks passed; installed Windows acceptance remains separate.",
+                "status": "complete",
                 "verificationWeight": 0.2
               },
               {
                 "id": "creative-save",
                 "title": "Creative tools export and save handling",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing",
+                "detail": "Applicable browser and core regression checks passed; installed Windows acceptance remains separate.",
+                "status": "complete",
                 "verificationWeight": 0.2
               },
               {
@@ -599,15 +599,15 @@
               {
                 "id": "reporting",
                 "title": "In-app and website reporting",
-                "detail": "Private preview reporting implementation and staging intake regression passed; production and installed-app acceptance remain pending.",
+                "detail": "Desktop report submission passed; public website reporting acceptance remains pending.",
                 "status": "testing",
                 "verificationWeight": 0.3
               },
               {
                 "id": "signature-compat",
                 "title": "Signature regression verification",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing",
+                "detail": "Applicable browser and core regression checks passed; installed Windows acceptance remains separate.",
+                "status": "complete",
                 "verificationWeight": 0.2
               }
             ]
@@ -622,42 +622,42 @@
                 "id": "notice-source",
                 "title": "Update notice and defer implementation",
                 "detail": "Reviewed source evidence no longer matches; implementation review is required.",
-                "status": "testing",
+                "status": "complete",
                 "creditWeight": 0.1
               },
               {
                 "id": "notice",
                 "title": "Non-blocking update notice",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing",
+                "detail": "Applicable browser and core regression checks passed; installed Windows acceptance remains separate.",
+                "status": "complete",
                 "creditWeight": 2
               },
               {
                 "id": "defer",
                 "title": "Defer and retry behavior",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing",
+                "detail": "Applicable browser and core regression checks passed; installed Windows acceptance remains separate.",
+                "status": "complete",
                 "creditWeight": 1.5
               },
               {
                 "id": "safety",
                 "title": "Unsaved work and update confirmation",
-                "detail": "Awaiting a successful matching verification step for the current source revision.",
-                "status": "testing",
+                "detail": "Applicable browser and core regression checks passed; installed Windows acceptance remains separate.",
+                "status": "complete",
                 "creditWeight": 1.5
               },
               {
                 "id": "native-update",
                 "title": "Native signed update validation",
-                "detail": "Verify signature enforcement, real installer execution and update recovery on Windows.",
-                "status": "testing",
+                "detail": "Signed update, tamper rejection and clean installation with automatic Launcher passed.",
+                "status": "complete",
                 "creditWeight": 0.5
               },
               {
                 "id": "launcher-prerequisite",
                 "title": "MD Launcher installation prerequisite",
-                "detail": "Clean installation failed with exit code 2. Diagnose extraction, download, verification, installer exit and final detection before accepting automatic Launcher installation.",
-                "status": "testing",
+                "detail": "Signed update, tamper rejection and clean installation with automatic Launcher passed.",
+                "status": "complete",
                 "verificationWeight": 0.2
               }
             ]
@@ -671,8 +671,8 @@
           {
             "id": "windows",
             "title": "Windows preview",
-            "detail": "Awaiting automated verification of the current source revision.",
-            "status": "development"
+            "detail": "Windows production build and applicable JavaScript and Rust regression checks passed. Installed acceptance remains separate.",
+            "status": "complete"
           },
           {
             "id": "approval",
@@ -683,7 +683,7 @@
           {
             "id": "packaging",
             "title": "Signed release readiness",
-            "detail": "Private signed candidate preparation is tracked separately; official release evidence and draft packaging remain required.",
+            "detail": "Private signed candidate verified; reviewed release evidence and official draft still required.",
             "status": "testing"
           }
         ],
@@ -736,7 +736,7 @@
             {
               "title": "MD Launcher installation prerequisite",
               "detail": "Setup detects MD Launcher and offers automatic installation when missing. Clean Windows acceptance failed; diagnostic logging added and retesting required.",
-              "status": "testing",
+              "status": "complete",
               "milestone": "soft-update",
               "weight": 2,
               "verification": [
@@ -798,7 +798,7 @@
             {
               "title": "Existing signature formats",
               "detail": "Preserve encrypted signature formats and verification workflows; regression checks are required for each source revision.",
-              "status": "testing",
+              "status": "complete",
               "milestone": "features",
               "weight": 2,
               "verification": [

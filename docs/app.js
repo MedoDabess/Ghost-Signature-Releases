@@ -573,7 +573,7 @@ async function refreshLiveProgress(){
  if(refreshing)return;refreshing=true;
  try{
   const r=await fetch('progress.json',{cache:'no-store'});if(!r.ok)throw Error('Progress data unavailable');
-  const m=await refreshOfficialRelease(await r.json());const snapshot=JSON.stringify(m),previous=lastSnapshot;
+  const m=await refreshOfficialRelease(await r.json());const snapshot=JSON.stringify({...m,cloudCheckedAt:undefined}),previous=lastSnapshot;
   if(snapshot!==lastSnapshot){
    const pickerFocused=document.activeElement?.id==='progress-product';
    const savedDetails=captureProgressDetails();
@@ -591,7 +591,9 @@ async function refreshLiveProgress(){
    }
    lastSnapshot=snapshot;
   }
-  $('liveStatus').textContent=t('Live · last checked '+new Date().toLocaleTimeString(isArabic?'ar':'en', {hour:'2-digit',minute:'2-digit',second:'2-digit'}))+' · '+t('Snapshot updated '+new Date(m.updatedAt).toLocaleString(isArabic?'ar':'en'));
+  const cloudTime=Date.parse(m.cloudCheckedAt||''),cloudFresh=Number.isFinite(cloudTime)&&Date.now()-cloudTime<=10*60*1000;
+  const cloudLabel=Number.isFinite(cloudTime)?t('Cloud verified '+new Date(cloudTime).toLocaleString(isArabic?'ar':'en')):t('Last cloud verification unavailable');
+  $('liveStatus').textContent=t('Live · last checked '+new Date().toLocaleTimeString(isArabic?'ar':'en',{hour:'2-digit',minute:'2-digit',second:'2-digit'}))+' · '+cloudLabel+' · '+t('Data changed '+new Date(m.updatedAt).toLocaleString(isArabic?'ar':'en'))+(cloudFresh?'':' · '+t('Cloud verification delayed'));
   $('error').textContent='';
  }catch(_){
   $('liveStatus').textContent=t('Live check unavailable · showing last verified snapshot');

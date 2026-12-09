@@ -1,5 +1,16 @@
 'use strict';
 const ARABIC = {
+  "Applicable browser and core regression checks passed; installed Windows acceptance remains separate.": "نجحت اختبارات المتصفح والاختبارات الأساسية ذات الصلة؛ قبول ويندوز المثبت منفصل.",
+  "Windows production build and applicable JavaScript and Rust regression checks passed. Installed acceptance remains separate.": "نجح بناء ويندوز الإنتاجي واختبارات JavaScript وRust ذات الصلة؛ قبول التطبيق المثبت منفصل.",
+  "Signed update, tamper rejection and clean installation with automatic Launcher passed.": "نجح التحديث الموقّع ورفض التلاعب والتثبيت النظيف مع Launcher تلقائيًا.",
+  "Private signed candidate verified; reviewed release evidence and official draft still required.": "تم التحقق من الحزمة الخاصة الموقّعة؛ مراجعة الأدلة ومسودة الإصدار الرسمي ما زالتا مطلوبتين.",
+  "Matched installed Windows benchmark passed with five samples per version; performance review remains separate.": "نجح قياس الأداء المقارن على ويندوز المثبت بخمس عينات لكل إصدار؛ مراجعة الأداء منفصلة.",
+  "Desktop report submission passed; public website reporting acceptance remains pending.": "نجح إرسال التقرير من تطبيق سطح المكتب؛ قبول الإبلاغ عبر الموقع العام لا يزال معلقًا.",
+  "Awaiting full browser regression on the final source.": "بانتظار اختبار المتصفح الكامل على المصدر النهائي.",
+  "Last cloud verification unavailable": "توقيت آخر تحقق سحابي غير متاح",
+  "Cloud verification delayed": "التحقق السحابي متأخر",
+  "Cloud verified": "تم التحقق سحابيًا",
+  "Data changed": "آخر تغيير للبيانات",
   "Source composition by version · measured by GitHub Linguist using code bytes, not runtime performance.": "توزيع لغات المصدر حسب الإصدار، مقاس بحجم الكود باستخدام GitHub Linguist وليس أداء التشغيل.",
   "Verified historical language statistics are not available yet.": "إحصائيات اللغات التاريخية الموثقة غير متاحة بعد.",
   "Language strengths & trade-offs": "مميزات اللغات والمفاضلات",
@@ -483,6 +494,8 @@ function t(value){
  if((m=s.match(/^Earned: ([\d.]+%)$/)))return 'المحقق: '+m[1];
  if((m=s.match(/^Download v(\d+\.\d+\.\d+)$/)))return 'تحميل الإصدار '+m[1];
  if((m=s.match(/^(\d+) products?$/)))return 'عدد البرامج: '+m[1];
+ if((m=s.match(/^Cloud verified (.+)$/)))return 'آخر تحقق سحابي: '+m[1];
+ if((m=s.match(/^Data changed (.+)$/)))return 'آخر تغيير للبيانات: '+m[1];
  if((m=s.match(/^Reviewed (.+)$/)))return 'آخر مراجعة: '+m[1];
  if((m=s.match(/^Next gate: (.+)$/)))return 'المرحلة التالية: '+t(m[1]);
  if((m=s.match(/^(\d+) outstanding release requirements$/)))return 'متطلبات الإصدار المتبقية: '+m[1];
