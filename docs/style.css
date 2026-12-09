@@ -596,7 +596,7 @@ footer{padding-block:20px 28px;line-height:1.6}
 #progressList .progressRefresh{grid-area:refresh;justify-self:end}
 #progressList .completionEstimate{grid-area:estimate;justify-self:center;min-width:0;max-width:100%;text-align:center;display:grid;gap:3px;line-height:1.2}
 .completionLabel{font-size:11px;color:var(--muted);font-weight:600}
-.completionDigits{display:flex;align-items:flex-end;justify-content:center;gap:4px;font-variant-numeric:tabular-nums}
+.completionDigits{display:flex;direction:ltr;flex-direction:row;unicode-bidi:isolate;align-items:flex-end;justify-content:center;gap:4px;font-variant-numeric:tabular-nums}
 .completionUnit{display:grid;justify-items:center;gap:3px;min-width:33px}
 .completionUnitLabel{font-size:9px;color:var(--muted);font-weight:500;white-space:nowrap}
 .completionValue{font-size:clamp(19px,2.4vw,26px);font-weight:700;letter-spacing:-.035em;color:var(--accent)}
