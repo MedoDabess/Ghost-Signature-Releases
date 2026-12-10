@@ -70,7 +70,7 @@ for(const p of m.products){if(!p.next)continue;const weights=p.next.weights||(p.
 assert(script.includes("selector.id='progress-product'"));assert(script.includes("panel.hidden=panel.dataset.productId!==progressProduct"));console.log('PASS independent product weights, unpublished products and single dashboard selector');
 
 const launchComparison=comparisons.products.find(x=>x.id==='md-launcher');assert(launchComparison.versions.some(v=>v.version==='1.0.2'));assert(launchComparison.featureDefinitions.length>=7);assert(script.includes('if(choices.length===1)'));const ghostComparison=comparisons.products.find(x=>x.id==='ghost-signature');assert(ghostComparison.versions.some(v=>v.version==='1.5.3'));assert(ghostComparison.benchmarks.some(b=>b.from==='1.5.2'&&b.to==='1.5.3'&&b.metrics.length>=10));console.log('PASS first-release details and prepared candidate comparison evidence');
-const independentLookup=new Function(script.slice(script.indexOf('function independentBenchmark('),script.indexOf('function independentMetric('))+';return independentBenchmark;')();for(const older of ['1.4.2','1.5.0','1.5.1']){assert(independentLookup(ghostComparison,older,'startup'));assert(independentLookup(ghostComparison,'1.5.3','startup'));}assert.equal(independentLookup(ghostComparison,'0.0.0','startup'),null);assert(script.includes("if(!pair&&product.id==='ghost-signature')"));assert(script.includes('Separate runs · reference only'));console.log('PASS unmatched releases expose independent measurements with explicit reference-only context');
+const independentLookup=new Function(script.slice(script.indexOf('function independentBenchmark('),script.indexOf('function independentMetric('))+';return independentBenchmark;')();for(const older of ['1.4.2','1.5.0','1.5.1']){assert(independentLookup(ghostComparison,older,'startup'));assert(independentLookup(ghostComparison,'1.5.3','startup'));}assert.equal(independentLookup(ghostComparison,'0.0.0','startup'),null);assert(script.includes("if(!pair&&product.id==='ghost-signature')"));assert(script.includes('referenceOnly:true'));assert(script.includes('for reference only'));console.log('PASS unmatched releases expose independent measurements with explicit reference-only context');
 function fakeComparisonElement(tag,cls='',text=''){return {tag,cls,text,children:[],append(...items){this.children.push(...items)},setAttribute(k,v){this[k]=v}}}
 const comparisonRenderers=new Function('el','t','metricNumber',script.slice(script.indexOf('function comparisonBar('),script.indexOf('const missingFeature='))+';return {independentMetric,compareMetric,comparisonDelta};')(fakeComparisonElement,x=>x,String);
 let comparisonCases=0;
@@ -87,8 +87,13 @@ for(const older of ghostComparison.versions.map(v=>v.version).filter(v=>v!=='1.5
    const label=row.children[0].children[1];
    assert.equal(label.text,!known?'Not measured':expected===null?'Percentage unavailable':expected===0?'No measured change':Math.abs(expected)+'% '+(expected>0?'better':'worse'));
    assert.equal(label.cls,expected>0?'compareGain':expected<0?'compareLoss':'compareUnknown');
-   if(!pair)assert.equal(row.children[1].text,'Separate runs · reference only');
-   if(!pair||known){for(const [i,v,k] of [[0,from,'old'],[1,to,'new']]){const line=row.children[i+(pair?1:2)];assert.equal(line.cls,'compareBarLine '+k);assert.equal(line.children[0].text,'v'+v);assert.equal(line.children[1].cls,Number.isFinite(vals[i])?'compareBar':'compareMissing');if(Number.isFinite(vals[i]))assert.equal(line.children[1].value,vals[i]);}}
+   if(!pair)assert(label.title.includes('Separate benchmark runs'));
+   const hasBars=known||(!pair&&vals.some(v=>Number.isFinite(v)&&v>=0));
+   // Direct children must exactly match the CSS grid contract: full-width head, then two cards (or full-width unavailable).
+   assert.equal(row.children.length,hasBars?3:2);
+   assert.equal(row.children[0].cls,'compareMetricHead');
+   if(hasBars){for(const [i,v,k] of [[0,from,'old'],[1,to,'new']]){const line=row.children[i+1];assert.equal(line.cls,'compareBarLine '+k);assert.equal(line.children[0].text,'v'+v);assert.equal(line.children[1].cls,Number.isFinite(vals[i])?'compareBar':'compareMissing');if(Number.isFinite(vals[i]))assert.equal(line.children[1].value,vals[i]);}}
+   else assert.equal(row.children[1].cls,'compareMissing');
    comparisonCases++;
   }
  }
