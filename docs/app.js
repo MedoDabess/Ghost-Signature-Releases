@@ -418,11 +418,21 @@ function comparisonDeltaLabel(m){
 }
 function compareMetric(m,from,to){
  const row=el('div','compareMetric'),head=el('div','compareMetricHead');head.append(el('strong','',m.label));row.append(head);
- const known=Number.isFinite(m.before)&&Number.isFinite(m.after)&&m.before>=0&&m.after>=0;
- head.append(comparisonDeltaLabel(m));
- if(!known){const track=el('div','compareMissing');track.append(el('span','','Benchmark unavailable'));row.append(track);return row;}
- const scale=Math.max(m.before,m.after,1);
- for(const [v,n,k] of [[from,m.before,'old'],[to,m.after,'new']]){const line=el('div','compareBarLine '+k);line.append(el('span','','v'+v),comparisonBar(n,scale,m.label+' v'+v),el('strong','',metricNumber(n)+' '+m.unit));row.append(line);}
+ const delta=comparisonDeltaLabel(m);head.append(delta);
+ if(m.referenceOnly)delta.title=t('Separate benchmark runs; observed difference only, not a verified performance change.');
+ const valid=n=>Number.isFinite(n)&&n>=0;
+ if(!valid(m.before)&&!valid(m.after)||!m.referenceOnly&&(!valid(m.before)||!valid(m.after))){
+  const track=el('div','compareMissing');track.append(el('span','','Benchmark unavailable'));row.append(track);return row;
+ }
+ const scale=Math.max(1,...[m.before,m.after].filter(valid));
+ for(const [v,n,k,detail] of [[from,m.before,'old',m.beforeDetail],[to,m.after,'new',m.afterDetail]]){
+  const line=el('div','compareBarLine '+k);
+  const track=valid(n)?comparisonBar(n,scale,m.label+' v'+v+(m.referenceOnly?' · separate benchmark run':'')):el('div','compareMissing');
+  if(!valid(n))track.setAttribute('aria-label',t('Benchmark unavailable'));
+  line.append(el('span','','v'+v),track,el('strong','',valid(n)?metricNumber(n)+' '+m.unit:'Not measured'));
+  if(detail)line.title=t(detail);
+  row.append(line);
+ }
  if(m.detail)row.title=t(m.detail);return row;
 }
 // Unmatched runs: show observed numerical differences, not verified performance improvements.
@@ -436,22 +446,8 @@ function independentBenchmark(product,version,id){
  return null;
 }
 function independentMetric(def,product,from,to){
- const row=el('div','compareMetric'),head=el('div','compareMetricHead');
- const values=[independentBenchmark(product,from,def.id),independentBenchmark(product,to,def.id)];
- const delta=comparisonDeltaLabel({...def,before:values[0]?.value??null,after:values[1]?.value??null});
- delta.title=t('Separate benchmark runs; observed difference only, not a verified performance change.');
- head.append(el('strong','',def.label),delta);row.append(head);
- row.append(el('p','subtle','Separate runs · reference only'));
- const scale=Math.max(1,...values.filter(Boolean).map(m=>m.value));
- for(const [i,v,k] of [[0,from,'old'],[1,to,'new']]){
-  const measured=values[i],line=el('div','compareBarLine '+k);
-  const track=measured?comparisonBar(measured.value,scale,def.label+' v'+v+' · separate benchmark run'):el('div','compareMissing');
-  if(!measured)track.setAttribute('aria-label',t('Benchmark unavailable'));
-  line.append(el('span','','v'+v),track,el('strong','',measured?metricNumber(measured.value)+' '+def.unit:'Not measured'));
-  if(measured?.detail)line.title=t(measured.detail);
-  row.append(line);
- }
- return row;
+ const before=independentBenchmark(product,from,def.id),after=independentBenchmark(product,to,def.id);
+ return compareMetric({...def,before:before?.value??null,after:after?.value??null,beforeDetail:before?.detail,afterDetail:after?.detail,referenceOnly:true},from,to);
 }
 const missingFeature={state:'unknown',text:'Not documented for this version'};
 const featureStates={available:'Available',improved:'Available',unavailable:'Not available',unknown:'Not verified'};
