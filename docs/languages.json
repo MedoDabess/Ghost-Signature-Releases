@@ -69,7 +69,8 @@
   },
   "products": {
     "ghost-signature": {
-      "Rust": 161033
+      "NSIS": 740,
+      "Rust": 222510
     },
     "md-launcher": {
       "HTML": 42613,
