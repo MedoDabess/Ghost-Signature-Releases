@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-10T08:11:15+00:00",
+  "updatedAt": "2026-12-10T08:21:11+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -606,7 +606,8 @@
           "Navigation and workflow polish",
           "Test JPEG compression, 50% resize and 80% crop on temporary copies",
           "Optional signed updates",
-          "Desktop workspace menus"
+          "Desktop workspace menus",
+          "Workspace controls"
         ]
       },
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
