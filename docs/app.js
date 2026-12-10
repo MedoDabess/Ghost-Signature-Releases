@@ -416,6 +416,27 @@ function compareMetric(m,from,to){
  for(const [v,n,k] of [[from,m.before,'old'],[to,m.after,'new']]){const line=el('div','compareBarLine '+k);line.append(el('span','','v'+v),comparisonBar(n,scale,m.label+' v'+v),el('strong','',metricNumber(n)+' '+m.unit));row.append(line);}
  if(m.detail)row.title=t(m.detail);return row;
 }
+// Unmatched runs are descriptive only: never compute deltas or shared-scale bars.
+function independentBenchmark(product,version,id){
+ for(const pair of product.benchmarks){
+  if(pair.from!==version&&pair.to!==version)continue;
+  const metric=pair.metrics.find(m=>m.id===id);
+  const value=metric&&(pair.from===version?metric.before:metric.after);
+  if(Number.isFinite(value)&&value>=0)return {value,detail:metric.detail};
+ }
+ return null;
+}
+function independentMetric(def,product,from,to){
+ const row=el('div','compareMetric'),head=el('div','compareMetricHead');
+ head.append(el('strong','',def.label),el('span','compareUnknown','Separate runs · no percentage'));row.append(head);
+ for(const v of [from,to]){
+  const measured=independentBenchmark(product,v,def.id),line=el('div','compareMetricHead');
+  line.append(el('span','subtle','v'+v),el('strong','',measured?metricNumber(measured.value)+' '+def.unit:'Not measured'));
+  if(measured?.detail){line.title=t(measured.detail);line.append(el('span','subtle',measured.detail));}
+  row.append(line);
+ }
+ return row;
+}
 const missingFeature={state:'unknown',text:'Not documented for this version'};
 const featureStates={available:'Available',improved:'Available',unavailable:'Not available',unknown:'Not verified'};
 function featureCell(v,f){const cell=el('div','featureCell');cell.append(el('span','featureVersion','v'+v));const status=el('span','featureStatus',featureStates[f.state]||'Not verified');status.dataset.state=f.state;cell.append(status,el('p','',f.text));return cell;}
@@ -469,7 +490,12 @@ function renderComparisons(data,manifest,live){
  const versions=el('div','compareVersions');for(const [v,t,r] of [[from,'Version A',va],[to,'Version B',vb]]){const item=el('div','compareVersion');item.append(el('span','statLabel',t),el('strong','','v'+v),el('span','subtle',r?.kind||'Published · detailed data pending'));versions.append(item);}body.append(versions,languageComparisonSlot(product.id,[from,to]));
  const metrics=el('div','compareGroup');metrics.append(el('h4','','Performance & speed'),el('p','subtle',product.id==='md-launcher'?'Measured UI timings with fixed simulated Tauri operations. These are not native Windows startup, internet download, installer duration or RAM measurements.':'Measured browser-engine performance on identical workloads, not native Windows app timings. Percentages compare Version B with Version A.'));
  const pair=product.benchmarks.find(x=>x.from===from&&x.to===to||x.from===to&&x.to===from);
- for(const def of product.metricDefinitions){const value=pair?.metrics.find(x=>x.id===def.id),reverse=pair&&pair.from!==from;if(def.optional&&!value)continue;metrics.append(compareMetric({...def,before:value?(reverse?value.after:value.before):null,after:value?(reverse?value.before:value.after):null,detail:value?.detail},from,to));}body.append(metrics);
+ if(!pair&&product.id==='ghost-signature'){
+ metrics.append(el('p','subtle','No matched benchmark for these two versions yet. Available measurements from separate runs are shown for reference only; differences may reflect the test environment, so no improvement percentage or comparative bar is calculated.'));
+ for(const def of product.metricDefinitions){if(def.optional&&!independentBenchmark(product,from,def.id)&&!independentBenchmark(product,to,def.id))continue;metrics.append(independentMetric(def,product,from,to));}
+ }else{
+ for(const def of product.metricDefinitions){const value=pair?.metrics.find(x=>x.id===def.id),reverse=pair&&pair.from!==from;if(def.optional&&!value)continue;metrics.append(compareMetric({...def,before:value?(reverse?value.after:value.before):null,after:value?(reverse?value.before:value.after):null,detail:value?.detail},from,to));}
+ }body.append(metrics);
  const disclosure=el('details','featureDisclosure');disclosure.open=expanded;disclosure.addEventListener('toggle',()=>{if(!disclosure.isConnected)return;comparisonSelections.set(product.id,{...comparisonSelections.get(product.id),expanded:disclosure.open});});const summary=el('summary','featureDisclosureSummary');const label=el('span','featureDisclosureLabel');label.append(el('strong','','More details · Feature comparison'),el('span','subtle',product.featureDefinitions.length+' features — expand to compare'));summary.append(label,el('span','featureDisclosureToggle'));disclosure.append(summary);const featureGroup=el('div','compareGroup featureComparison');featureGroup.append(el('h4','','Feature comparison'),el('p','subtle','See exactly what each version offers. Not verified means evidence is missing, not that a feature is absent.'));
  for(const def of product.featureDefinitions){const fa=va?.features?.[def.id]||missingFeature,fb=vb?.features?.[def.id]||missingFeature;const row=el('div','featureCompareRow'),heading=el('div','compareMetricHead'),[kind,label]=featureResult(fa,fb,from,to);const result=el('span','featureResult',label);result.dataset.kind=kind;heading.append(el('strong','',def.label),result);const cols=el('div','compareFeatureCols');cols.append(featureCell(from,fa),featureCell(to,fb));row.append(heading,cols);featureGroup.append(row);}disclosure.append(featureGroup,el('p','compareEvidence','Feature availability does not imply a new native installer test. No arbitrary feature scores or unmeasured performance claims.'));for(const record of [va,vb])if(record?.evidence)disclosure.append(el('p','compareEvidence','v'+record.version+' evidence: '+record.evidence));if(product.source)disclosure.append(link('View published changelog',product.source,'archiveLink'));body.append(disclosure);
  }
