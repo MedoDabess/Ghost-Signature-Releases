@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-10T02:11:03+00:00",
+  "updatedAt": "2026-12-10T02:31:12+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -431,8 +431,8 @@
               {
                 "id": "workspace",
                 "title": "Native workspace and navigation",
-                "detail": "Native Iced desktop compilation passed; interactive runtime acceptance remains pending.",
-                "status": "complete",
+                "detail": "Initial Cargo and Iced source exists; build verification pending.",
+                "status": "development",
                 "creditWeight": 4
               },
               {
@@ -455,13 +455,13 @@
             "id": "engine",
             "title": "Image and signature engine",
             "detail": "Port image editing and encrypted signatures without weakening protection.",
-            "status": "testing",
+            "status": "development",
             "checks": [
               {
                 "id": "codec",
                 "title": "Image decoding and export",
-                "detail": "Native raster codec unit tests passed; cross-version watermark and image metadata compatibility remain separate.",
-                "status": "complete",
+                "detail": "Bounded native PNG, JPEG and WebP support.",
+                "status": "planned",
                 "creditWeight": 6
               },
               {
@@ -594,7 +594,10 @@
         },
         "notes": [
           "The current stable release remains available. Native application code is Rust; legacy migration references and development tooling are not part of its runtime.",
-          "Weights are planned allocations; credit is based on verified checks, not estimates of coding effort."
+          "Weights are planned allocations; credit is based on verified checks, not estimates of coding effort.",
+          "Hidden logo and signature styling",
+          "Batch sign & verify",
+          "Verification result export"
         ]
       },
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
