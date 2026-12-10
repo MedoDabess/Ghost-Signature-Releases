@@ -826,3 +826,51 @@ html.light #progress,html.light #comparisonList .compareMetric,html.light #compa
 #progress .blockerMark{color:#edb66e}
 html.light #progress .blockerMark{color:#945b12}
 #comparisonList .compareMetric .compareLoss{color:#e2a569}
+
+
+/* Desktop completion forecast — spacious center on wide screens, separate row on compact laptops. */
+@media(min-width:1000px){
+ #progressList .comparisonHead{grid-template-columns:minmax(0,1fr) minmax(340px,1.75fr) minmax(0,1fr);gap:16px 24px}
+ #progressList .completionEstimate{max-width:540px;padding:18px clamp(18px,2.5vw,32px);gap:12px}
+ #progressList .completionLabel{font-size:13px}
+ #progressList .completionDigits{max-width:460px;grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr) 12px minmax(0,1fr) 12px minmax(0,1fr);gap:8px}
+ #progressList .completionUnit{gap:7px}
+ #progressList .completionUnitLabel{font-size:12px}
+ #progressList .completionValue{font-size:clamp(34px,3.3vw,48px)}
+ #progressList .completionColon{font-size:30px;padding-bottom:4px}
+ #progressList .completionState{font-size:14px}
+}
+@media(min-width:761px) and (max-width:999px){
+ #progressList .comparisonHead{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"product refresh" "estimate estimate";gap:14px}
+ #progressList .completionEstimate{max-width:520px;padding:16px 24px;gap:10px}
+ #progressList .completionDigits{max-width:420px;grid-template-columns:minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr);gap:6px}
+ #progressList .completionLabel{font-size:12px}
+ #progressList .completionUnitLabel{font-size:11px}
+ #progressList .completionValue{font-size:36px}
+}
+/* Experimental performance dashboard — grouped metric cards; original timing bars and evidence retained. */
+#comparisonList .compareGroup:has(>.compareMetric){display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:stretch}
+#comparisonList .compareGroup:has(>.compareMetric)>h4,#comparisonList .compareGroup:has(>.compareMetric)>p{grid-column:1/-1;margin:0}
+#comparisonList .comparisonCard .compareMetric{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);align-content:start;min-width:0}
+#comparisonList .compareMetric>.compareMetricHead,#comparisonList .compareMetric>.compareMissing{grid-column:1/-1}
+#comparisonList .compareMetric>.compareMetricHead{gap:6px 12px;flex-wrap:wrap;align-items:baseline}
+#comparisonList .compareMetric>.compareMetricHead>strong{font-size:14px;line-height:1.4}
+#comparisonList .compareMetric .compareBarLine{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:7px;margin:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--readiness-inset,var(--panel2));min-width:0;align-content:start;text-align:start}
+#comparisonList .compareMetric .compareBarLine>span{grid-row:1;font-size:11px}
+#comparisonList .compareMetric .compareBarLine>strong{grid-row:2;text-align:start;font-size:clamp(16px,2vw,23px);line-height:1.25;overflow-wrap:anywhere}
+#comparisonList .compareMetric .compareBarLine>progress{grid-row:3;min-width:0;display:block;width:100%}
+#comparisonList .launcherPerfContent{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#comparisonList .launcherPerfContent>p{grid-column:1/-1;margin:0}
+#comparisonList .launcherPerfSection{margin:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0}
+#comparisonList .launcherPerfSectionTitle{font-size:13px;font-weight:650;margin-bottom:8px}
+@media(min-width:1000px){
+ #comparisonList .compareGroup:has(>.compareMetric){grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ #comparisonList .comparisonCard .compareMetric{padding:18px}
+ #comparisonList .launcherPerfContent{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #comparisonList .launcherPerfSection:first-of-type{grid-row:span 2}
+}
+@media(max-width:760px){
+ #comparisonList .comparisonCard .compareMetric{padding:11px;gap:8px}
+ #comparisonList .compareMetric .compareBarLine{padding:9px 8px;gap:5px}
+ #comparisonList .compareMetric .compareBarLine>strong{font-size:clamp(14px,4vw,18px)}
+}
