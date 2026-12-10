@@ -143,6 +143,41 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
  // Verify the actual published progress data, independently of the historical regression fixture.
  const actualManifest=JSON.parse(fs.readFileSync('docs/progress.json','utf8'));
  const actualGhost=actualManifest.products.find(p=>p.id==='ghost-signature');
+ // Regression: historical and matched comparisons must have identical two-card grid geometry.
+ for(const [engine,width] of [[webkit,320],[webkit,390],[webkit,430],[chromium,390],[chromium,1440]]){
+  const comparisonBrowser=await engine.launch({headless:true});
+  try{
+   const page=await comparisonBrowser.newPage({viewport:{width,height:844}});
+   await page.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));
+   const comparisonManifest=structuredClone(actualManifest);
+   comparisonManifest.products.find(p=>p.id==='ghost-signature').released.version='1.5.3';
+   await page.route('**/progress.json',r=>r.fulfill({json:comparisonManifest}));
+   await page.goto(url);await page.locator('#compare-product').waitFor();await page.locator('#compare-product').selectOption('ghost-signature');
+   const a=page.locator('#compare-version-a'),b=page.locator('#compare-version-b');
+   for(const light of [false,true]){
+    if(light)await page.locator('#theme').click();
+    for(const older of ['1.4.2','1.5.0','1.5.1','1.5.2']){
+     for(const [from,to] of [[older,'1.5.3'],['1.5.3',older]]){
+      await a.selectOption(from);await b.selectOption(to);
+      await page.locator('.compareMetric').first().waitFor();
+      const result=await page.locator('.compareMetric').evaluateAll(rows=>rows.map(row=>{
+       const cards=[...row.querySelectorAll(':scope > .compareBarLine')];
+       if(!cards.length)return {valid:row.children.length===2&&row.children[1].classList.contains('compareMissing')};
+       if(cards.length!==2)return {valid:false};
+       const [a,b]=cards.map(c=>c.getBoundingClientRect()),h=row.firstElementChild.getBoundingClientRect();
+       return {valid:row.children.length===3&&Math.abs(a.y-b.y)<2&&Math.abs(a.width-b.width)<2&&a.right<=b.left+1&&a.top>=h.bottom-1&&row.scrollWidth<=row.clientWidth+1,label:row.firstElementChild.textContent};
+      }));
+      assert(result.length>0);
+      assert(result.every(x=>x.valid),JSON.stringify({engine:engine.name(),width,light,from,to,result}));
+      assert.match(await page.locator('.compareMetric').first().locator('.compareMetricHead').textContent(),/% (better|worse)|No measured change/);
+     }
+    }
+   }
+   await page.close();
+  }finally{await comparisonBrowser.close();}
+  console.log('PASS matched and historical comparison side-by-side geometry '+engine.name()+' '+width+'px in both themes');
+ }
+
  if(actualGhost?.next?.version==='1.6.0'){
   const currentLanguages=JSON.parse(fs.readFileSync('docs/languages.json','utf8'));
   for(const [engine,viewport] of [[chromium,{width:1440,height:900}],[webkit,{width:390,height:844}]]){
