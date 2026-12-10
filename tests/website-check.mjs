@@ -70,11 +70,35 @@ for(const p of m.products){if(!p.next)continue;const weights=p.next.weights||(p.
 assert(script.includes("selector.id='progress-product'"));assert(script.includes("panel.hidden=panel.dataset.productId!==progressProduct"));console.log('PASS independent product weights, unpublished products and single dashboard selector');
 
 const launchComparison=comparisons.products.find(x=>x.id==='md-launcher');assert(launchComparison.versions.some(v=>v.version==='1.0.2'));assert(launchComparison.featureDefinitions.length>=7);assert(script.includes('if(choices.length===1)'));const ghostComparison=comparisons.products.find(x=>x.id==='ghost-signature');assert(ghostComparison.versions.some(v=>v.version==='1.5.3'));assert(ghostComparison.benchmarks.some(b=>b.from==='1.5.2'&&b.to==='1.5.3'&&b.metrics.length>=10));console.log('PASS first-release details and prepared candidate comparison evidence');
-const independentLookup=new Function(script.slice(script.indexOf('function independentBenchmark('),script.indexOf('function independentMetric('))+';return independentBenchmark;')();for(const older of ['1.4.2','1.5.0','1.5.1']){assert(independentLookup(ghostComparison,older,'startup'));assert(independentLookup(ghostComparison,'1.5.3','startup'));}assert.equal(independentLookup(ghostComparison,'0.0.0','startup'),null);assert(script.includes("if(!pair&&product.id==='ghost-signature')"));assert(script.includes('Separate runs · no percentage'));console.log('PASS unmatched releases expose independent measurements without fabricated deltas');
+const independentLookup=new Function(script.slice(script.indexOf('function independentBenchmark('),script.indexOf('function independentMetric('))+';return independentBenchmark;')();for(const older of ['1.4.2','1.5.0','1.5.1']){assert(independentLookup(ghostComparison,older,'startup'));assert(independentLookup(ghostComparison,'1.5.3','startup'));}assert.equal(independentLookup(ghostComparison,'0.0.0','startup'),null);assert(script.includes("if(!pair&&product.id==='ghost-signature')"));assert(script.includes('Separate runs · reference only'));console.log('PASS unmatched releases expose independent measurements with explicit reference-only context');
 function fakeComparisonElement(tag,cls='',text=''){return {tag,cls,text,children:[],append(...items){this.children.push(...items)},setAttribute(k,v){this[k]=v}}}
-const renderIndependent=new Function('el','t','metricNumber',script.slice(script.indexOf('function comparisonBar('),script.indexOf('const missingFeature='))+';return independentMetric;')(fakeComparisonElement,x=>x,String);
-for(const older of ['1.4.2','1.5.0','1.5.1']){for(const [from,to] of [[older,'1.5.3'],['1.5.3',older]]){const row=renderIndependent(ghostComparison.metricDefinitions.find(d=>d.id==='startup'),ghostComparison,from,to);assert.equal(row.children[0].children[1].text,'Separate runs · no percentage');for(const [i,v,k] of [[1,from,'old'],[2,to,'new']]){const line=row.children[i];assert.equal(line.cls,'compareBarLine '+k);assert.equal(line.children[0].text,'v'+v);assert.equal(line.children[1].tag,'progress');assert.equal(line.children[1].cls,'compareBar');assert.equal(line.children[1].value,independentLookup(ghostComparison,v,'startup').value);}}}
-const missingRow=renderIndependent(ghostComparison.metricDefinitions.find(d=>d.id==='editor-open'),ghostComparison,'1.5.0','1.5.3');assert.equal(missingRow.children[1].children[1].cls,'compareMissing');assert.equal(missingRow.children[2].children[1].cls,'compareBar');console.log('PASS historical comparison bars reuse original layout in both selection orders; unknown metrics remain blank');
+const comparisonRenderers=new Function('el','t','metricNumber',script.slice(script.indexOf('function comparisonBar('),script.indexOf('const missingFeature='))+';return {independentMetric,compareMetric,comparisonDelta};')(fakeComparisonElement,x=>x,String);
+let comparisonCases=0;
+for(const older of ghostComparison.versions.map(v=>v.version).filter(v=>v!=='1.5.3')){
+ for(const [from,to] of [[older,'1.5.3'],['1.5.3',older]]){
+  const pair=ghostComparison.benchmarks.find(b=>b.from===from&&b.to===to||b.from===to&&b.to===from);
+  for(const def of ghostComparison.metricDefinitions){
+   const metric=pair?.metrics.find(m=>m.id===def.id);
+   const vals=pair?[metric?(pair.from===from?metric.before:metric.after):null,metric?(pair.from===from?metric.after:metric.before):null]:[independentLookup(ghostComparison,from,def.id)?.value??null,independentLookup(ghostComparison,to,def.id)?.value??null];
+   const data={...def,before:vals[0],after:vals[1]};
+   const row=pair?comparisonRenderers.compareMetric(data,from,to):comparisonRenderers.independentMetric(def,ghostComparison,from,to);
+   const known=vals.every(v=>Number.isFinite(v)&&v>=0);
+   const expected=known&&vals[0]>0?(def.direction==='lower'?vals[0]-vals[1]:vals[1]-vals[0])/vals[0]*100:null;
+   const label=row.children[0].children[1];
+   assert.equal(label.text,!known?'Not measured':expected===null?'Percentage unavailable':expected===0?'No measured change':Math.abs(expected)+'% '+(expected>0?'better':'worse'));
+   assert.equal(label.cls,expected>0?'compareGain':expected<0?'compareLoss':'compareUnknown');
+   if(!pair)assert.equal(row.children[1].text,'Separate runs · reference only');
+   if(!pair||known){for(const [i,v,k] of [[0,from,'old'],[1,to,'new']]){const line=row.children[i+(pair?1:2)];assert.equal(line.cls,'compareBarLine '+k);assert.equal(line.children[0].text,'v'+v);assert.equal(line.children[1].cls,Number.isFinite(vals[i])?'compareBar':'compareMissing');if(Number.isFinite(vals[i]))assert.equal(line.children[1].value,vals[i]);}}
+   comparisonCases++;
+  }
+ }
+}
+assert.equal(comparisonRenderers.comparisonDelta({before:0,after:10,direction:'lower'}),null);
+assert.equal(comparisonRenderers.comparisonDelta({before:10,after:10,direction:'lower'}),0);
+assert.equal(comparisonRenderers.comparisonDelta({before:10,after:5,direction:'lower'}),50);
+assert.equal(comparisonRenderers.comparisonDelta({before:5,after:10,direction:'lower'}),-100);
+assert.equal(comparisonRenderers.comparisonDelta({before:5,after:10,direction:'higher'}),100);
+console.log('PASS '+comparisonCases+' historical comparison metric cases; percentages, direction, bars, missing data, zero baseline and separate-run disclosure');
 
 
 const launcherPerf=JSON.parse(fs.readFileSync('docs/launcher-performance.json','utf8'));assert.equal(launcherPerf.schemaVersion,1);assert.equal(comparisons.products.find(x=>x.id==='md-launcher').metricDefinitions.length,9);assert(script.includes('loadLauncherPerformance'));console.log('PASS Launcher baseline schema and pending/verified performance rendering');
