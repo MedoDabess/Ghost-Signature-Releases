@@ -416,7 +416,7 @@ function compareMetric(m,from,to){
  for(const [v,n,k] of [[from,m.before,'old'],[to,m.after,'new']]){const line=el('div','compareBarLine '+k);line.append(el('span','','v'+v),comparisonBar(n,scale,m.label+' v'+v),el('strong','',metricNumber(n)+' '+m.unit));row.append(line);}
  if(m.detail)row.title=t(m.detail);return row;
 }
-// Unmatched runs are descriptive only: never compute deltas or shared-scale bars.
+// Unmatched runs: show raw recorded values with the usual bars, but never compute improvement deltas.
 function independentBenchmark(product,version,id){
  for(const pair of product.benchmarks){
   if(pair.from!==version&&pair.to!==version)continue;
@@ -429,9 +429,13 @@ function independentBenchmark(product,version,id){
 function independentMetric(def,product,from,to){
  const row=el('div','compareMetric'),head=el('div','compareMetricHead');
  head.append(el('strong','',def.label),el('span','compareUnknown','Separate runs · no percentage'));row.append(head);
- for(const v of [from,to]){
-  const measured=independentBenchmark(product,v,def.id),line=el('div','compareMetricHead');
-  line.append(el('span','subtle','v'+v),el('strong','',measured?metricNumber(measured.value)+' '+def.unit:'Not measured'));
+ const values=[independentBenchmark(product,from,def.id),independentBenchmark(product,to,def.id)];
+ const scale=Math.max(1,...values.filter(Boolean).map(m=>m.value));
+ for(const [i,v,k] of [[0,from,'old'],[1,to,'new']]){
+  const measured=values[i],line=el('div','compareBarLine '+k);
+  const track=measured?comparisonBar(measured.value,scale,def.label+' v'+v+' · separate benchmark run'):el('div','compareMissing');
+  if(!measured)track.setAttribute('aria-label',t('Benchmark unavailable'));
+  line.append(el('span','','v'+v),track,el('strong','',measured?metricNumber(measured.value)+' '+def.unit:'Not measured'));
   if(measured?.detail)line.title=t(measured.detail);
   row.append(line);
  }
@@ -491,7 +495,7 @@ function renderComparisons(data,manifest,live){
  const metrics=el('div','compareGroup');metrics.append(el('h4','','Performance & speed'),el('p','subtle',product.id==='md-launcher'?'Measured UI timings with fixed simulated Tauri operations. These are not native Windows startup, internet download, installer duration or RAM measurements.':'Measured browser-engine performance on identical workloads, not native Windows app timings. Percentages compare Version B with Version A.'));
  const pair=product.benchmarks.find(x=>x.from===from&&x.to===to||x.from===to&&x.to===from);
  if(!pair&&product.id==='ghost-signature'){
- metrics.append(el('p','subtle','No matched benchmark for these two versions yet. Available measurements from separate runs are shown for reference only; differences may reflect the test environment, so no improvement percentage or comparative bar is calculated.'));
+ metrics.append(el('p','subtle','No matched benchmark for these two versions yet. Available measurements from separate runs are shown for reference only; differences may reflect the test environment, so bars show the recorded values for reference only, and no improvement percentage is calculated.'));
  for(const def of product.metricDefinitions){if(def.optional&&!independentBenchmark(product,from,def.id)&&!independentBenchmark(product,to,def.id))continue;metrics.append(independentMetric(def,product,from,to));}
  }else{
  for(const def of product.metricDefinitions){const value=pair?.metrics.find(x=>x.id===def.id),reverse=pair&&pair.from!==from;if(def.optional&&!value)continue;metrics.append(compareMetric({...def,before:value?(reverse?value.after:value.before):null,after:value?(reverse?value.before:value.after):null,detail:value?.detail},from,to));}
