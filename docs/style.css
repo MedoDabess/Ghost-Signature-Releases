@@ -875,3 +875,16 @@ html.light #progress .blockerMark{color:#945b12}
  #comparisonList .compareMetric .compareBarLine{padding:9px 8px;gap:5px}
  #comparisonList .compareMetric .compareBarLine>strong{font-size:clamp(14px,4vw,18px)}
 }
+
+
+/* Desktop ETA: borderless clock, integrated with the progress header. Mobile unchanged. */
+@media(min-width:761px){
+ #progressList .completionEstimate{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;width:100%;max-width:400px;gap:6px;justify-self:center}
+ #progressList .completionLabel{font-size:12px;letter-spacing:.02em;line-height:1.4}
+ #progressList .completionDigits{width:100%;max-width:340px;grid-template-columns:repeat(3,minmax(0,1fr) 8px) minmax(0,1fr);gap:5px}
+ #progressList .completionUnit{gap:4px;padding-bottom:0}
+ #progressList .completionUnitLabel{font-size:10px;line-height:1.25}
+ #progressList .completionValue{font-size:clamp(28px,2.6vw,36px);font-weight:650;line-height:1.1}
+ #progressList .completionColon{font-size:23px;padding-bottom:2px}
+ #progressList .completionState{font-size:12px;line-height:1.35}
+}
