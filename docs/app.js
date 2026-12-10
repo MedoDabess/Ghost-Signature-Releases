@@ -432,7 +432,7 @@ function independentMetric(def,product,from,to){
  for(const v of [from,to]){
   const measured=independentBenchmark(product,v,def.id),line=el('div','compareMetricHead');
   line.append(el('span','subtle','v'+v),el('strong','',measured?metricNumber(measured.value)+' '+def.unit:'Not measured'));
-  if(measured?.detail){line.title=t(measured.detail);line.append(el('span','subtle',measured.detail));}
+  if(measured?.detail)line.title=t(measured.detail);
   row.append(line);
  }
  return row;
