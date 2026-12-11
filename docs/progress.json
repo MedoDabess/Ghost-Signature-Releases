@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-10T11:56:08+00:00",
+  "updatedAt": "2026-12-11T07:06:13+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -497,7 +497,7 @@
                 "id": "workflows",
                 "title": "Embed and verification experience",
                 "detail": "Restore all modes, navigation, accessibility and localized text.",
-                "status": "development",
+                "status": "testing",
                 "creditWeight": 8
               }
             ]
