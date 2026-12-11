@@ -4,7 +4,7 @@ const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className
 const allowedHost='github.com',allowedPaths=['/MedoDabess/Ghost-Signature-Releases','/MedoDabess/MD-Launcher-Releases'];
 function productLogo(id){
  if(id==='ghost-signature')return 'icons/mghost-signature-v16.webp';
- if(id==='md-system-monitor')return 'icons/md-system-monitor-pending.svg';
+ if(id==='md-system-monitor')return 'icons/md-system-monitor.svg';
  return id==='md-launcher'?'icons/launcher.png':'icons/ghost-signature.png';
 }
 function safeLink(url){const u=new URL(url);if(u.protocol!=='https:'||u.hostname!==allowedHost||u.username||u.password||!allowedPaths.some(path=>u.pathname===path||u.pathname.startsWith(path+'/')))throw Error('Unexpected link');return u.href;}
