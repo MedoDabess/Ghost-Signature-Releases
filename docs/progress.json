@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-11T19:46:43+00:00",
+  "updatedAt": "2026-12-12T00:00:00Z",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -845,6 +845,238 @@
           }
         }
       ]
+    },
+    {
+      "id": "md-system-monitor",
+      "name": "MD System Monitor",
+      "description": "A lightweight, native Rust utility to monitor, clean and optimize Windows. Free, offline-first and privacy-focused.",
+      "platform": "Windows x64",
+      "released": null,
+      "next": {
+        "version": "1.0.0",
+        "title": "MD System Monitor — Initial Release",
+        "summary": "Owner-approved first release: safe cleaning, live system monitoring, process management and PC optimization. Development implementation has not yet been verified.",
+        "status": "planned",
+        "milestones": [
+          {
+            "id": "foundation",
+            "title": "Foundation & native architecture",
+            "detail": "Benchmark native UI frameworks; establish modular Windows app and shared UI shell. Integrate the exact approved logo; consistent navigation and light/dark/system themes.",
+            "status": "planned",
+            "checks": []
+          },
+          {
+            "id": "monitoring",
+            "title": "Dashboard & live monitoring",
+            "detail": "Six live cards, PC Health, resource activity, suggestions and original status strip; direct safe Boost. CPU, RAM, GPU, disk, network, temperature and battery where available. Bounded charts and low-overhead monitoring.",
+            "status": "planned",
+            "checks": []
+          },
+          {
+            "id": "cleaner",
+            "title": "Cleaning engine",
+            "detail": "Safe allowlisted temporary files, scan, preview and actual reclaimed bytes. Review app/browser cache and disposable files; protect personal data. Progress, errors, cancellation and local history.",
+            "status": "planned",
+            "checks": []
+          },
+          {
+            "id": "processes",
+            "title": "Processes & startup",
+            "detail": "Live searchable processes, Details and End per eligible row with safeguards. Reversible enable/disable and measured startup impact when available.",
+            "status": "planned",
+            "checks": []
+          },
+          {
+            "id": "optimization",
+            "title": "Smart Boost & Health Check",
+            "detail": "Separate reviewed optimization workflow with real before/after results. Explainable scan, severity, recommendations and history.",
+            "status": "planned",
+            "checks": []
+          },
+          {
+            "id": "storage",
+            "title": "Storage Analyzer",
+            "detail": "Drive usage, categories, large and duplicate files; explicit review and no auto-deletion of personal files.",
+            "status": "planned",
+            "checks": []
+          },
+          {
+            "id": "integration",
+            "title": "Settings & ecosystem integration",
+            "detail": "Theme, privacy, notifications, opt-in scheduling and tray. Verified catalog/update integration and progress synchronization.",
+            "status": "planned",
+            "checks": []
+          },
+          {
+            "id": "review",
+            "title": "Windows validation & release readiness",
+            "detail": "Windows tests, comparative benchmarks, packaging, signing when configured, and owner acceptance before stable release.",
+            "status": "planned",
+            "checks": [
+              {
+                "id": "windows-validation",
+                "title": "Windows functional and safety acceptance",
+                "detail": "Pass native Windows tests with evidence.",
+                "status": "planned",
+                "gateWeight": 3
+              },
+              {
+                "id": "benchmark",
+                "title": "Performance benchmark and packaging",
+                "detail": "Measure RAM, CPU, startup and verify build assets.",
+                "status": "planned",
+                "gateWeight": 2
+              },
+              {
+                "id": "owner-acceptance",
+                "title": "Owner acceptance & release verification",
+                "detail": "Obtain owner approval and verified release evidence.",
+                "status": "planned",
+                "gateWeight": 2
+              }
+            ]
+          }
+        ],
+        "changes": {
+          "added": [
+            {
+              "title": "Native Rust framework & architecture",
+              "detail": "Benchmark native UI frameworks; establish modular Windows app and shared UI shell.",
+              "status": "planned",
+              "milestone": "foundation",
+              "weight": 5
+            },
+            {
+              "title": "Official branding & accessibility",
+              "detail": "Integrate the exact approved logo; consistent navigation and light/dark/system themes.",
+              "status": "planned",
+              "milestone": "foundation",
+              "weight": 3
+            },
+            {
+              "title": "Dashboard & one-click Boost",
+              "detail": "Six live cards, PC Health, resource activity, suggestions and original status strip; direct safe Boost.",
+              "status": "planned",
+              "milestone": "monitoring",
+              "weight": 5
+            },
+            {
+              "title": "Live resource monitoring",
+              "detail": "CPU, RAM, GPU, disk, network, temperature and battery where available.",
+              "status": "planned",
+              "milestone": "monitoring",
+              "weight": 6
+            },
+            {
+              "title": "Resource history & adaptive sampling",
+              "detail": "Bounded charts and low-overhead monitoring.",
+              "status": "planned",
+              "milestone": "monitoring",
+              "weight": 3
+            },
+            {
+              "title": "Quick Clean",
+              "detail": "Safe allowlisted temporary files, scan, preview and actual reclaimed bytes.",
+              "status": "planned",
+              "milestone": "cleaner",
+              "weight": 4
+            },
+            {
+              "title": "Deep Clean & Cache Manager",
+              "detail": "Review app/browser cache and disposable files; protect personal data.",
+              "status": "planned",
+              "milestone": "cleaner",
+              "weight": 6
+            },
+            {
+              "title": "Cleaning history & cancellation",
+              "detail": "Progress, errors, cancellation and local history.",
+              "status": "planned",
+              "milestone": "cleaner",
+              "weight": 3
+            },
+            {
+              "title": "Process Manager & inline End",
+              "detail": "Live searchable processes, Details and End per eligible row with safeguards.",
+              "status": "planned",
+              "milestone": "processes",
+              "weight": 6
+            },
+            {
+              "title": "Startup Manager",
+              "detail": "Reversible enable/disable and measured startup impact when available.",
+              "status": "planned",
+              "milestone": "processes",
+              "weight": 4
+            },
+            {
+              "title": "Smart Boost",
+              "detail": "Separate reviewed optimization workflow with real before/after results.",
+              "status": "planned",
+              "milestone": "optimization",
+              "weight": 5
+            },
+            {
+              "title": "Health Check",
+              "detail": "Explainable scan, severity, recommendations and history.",
+              "status": "planned",
+              "milestone": "optimization",
+              "weight": 5
+            },
+            {
+              "title": "Storage analysis & file review",
+              "detail": "Drive usage, categories, large and duplicate files; explicit review and no auto-deletion of personal files.",
+              "status": "planned",
+              "milestone": "storage",
+              "weight": 6
+            },
+            {
+              "title": "Settings, alerts & automatic cleanup",
+              "detail": "Theme, privacy, notifications, opt-in scheduling and tray.",
+              "status": "planned",
+              "milestone": "integration",
+              "weight": 3
+            },
+            {
+              "title": "MD Launcher & website integration",
+              "detail": "Verified catalog/update integration and progress synchronization.",
+              "status": "planned",
+              "milestone": "integration",
+              "weight": 3
+            }
+          ],
+          "changed": [],
+          "fixed": [],
+          "removed": [],
+          "compatibility": []
+        },
+        "blockers": [
+          {
+            "id": "implementation",
+            "title": "Native implementation and verification",
+            "detail": "Complete all milestones and provide Windows build, tests, benchmarks and owner acceptance.",
+            "impact": "Required before official v1.0.0 release",
+            "status": "planned"
+          }
+        ],
+        "notes": [
+          "Planning documents and design requirements are prepared; no implementation points are awarded without evidence.",
+          "Performance targets: 10–25 MB background RAM, 30–70 MB active UI RAM, 0–0.5% idle CPU, under one second cold launch. Targets are not measured results.",
+          "Completion estimate and language statistics remain pending until verified.",
+          "No public release or installer has been verified."
+        ]
+      },
+      "history": [],
+      "weights": {
+        "foundation": 12,
+        "monitoring": 18,
+        "cleaner": 17,
+        "processes": 14,
+        "optimization": 14,
+        "storage": 10,
+        "integration": 8,
+        "review": 7
+      }
     }
   ],
   "cloudCheckedAt": "2026-12-11T19:46:47+00:00"
