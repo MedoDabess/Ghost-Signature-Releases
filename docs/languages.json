@@ -70,13 +70,13 @@
   "products": {
     "ghost-signature": {
       "NSIS": 4573,
-      "Rust": 567575
+      "Rust": 583330
     },
     "md-launcher": {
-      "HTML": 42613,
-      "JavaScript": 17925,
+      "HTML": 43248,
+      "JavaScript": 20247,
       "Python": 12328,
-      "Rust": 15854
+      "Rust": 19904
     }
   },
   "schemaVersion": 1,
