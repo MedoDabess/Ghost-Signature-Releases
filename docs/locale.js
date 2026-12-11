@@ -1,5 +1,6 @@
 'use strict';
 const ARABIC = {
+  "Reduced JPEG export time using a native Rust encoder.": "تقليل وقت تصدير JPEG باستخدام مشفّر أصلي مكتوب بلغة Rust.",
   "Updated the MGhost Signature logo in the native app and Windows packaging.": "تحديث شعار MGhost Signature في التطبيق الأصلي وحزمة التثبيت على ويندوز.",
   "MD Software Suite": "MD Software Suite",
   "MD Softwares": "MD Softwares",
