@@ -4,6 +4,7 @@ const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className
 const allowedHost='github.com',allowedPaths=['/MedoDabess/Ghost-Signature-Releases','/MedoDabess/MD-Launcher-Releases'];
 function productLogo(id){
  if(id==='ghost-signature')return 'icons/mghost-signature-v16.webp';
+ if(id==='md-system-monitor')return 'icons/md-system-monitor-pending.svg';
  return id==='md-launcher'?'icons/launcher.png':'icons/ghost-signature.png';
 }
 function safeLink(url){const u=new URL(url);if(u.protocol!=='https:'||u.hostname!==allowedHost||u.username||u.password||!allowedPaths.some(path=>u.pathname===path||u.pathname.startsWith(path+'/')))throw Error('Unexpected link');return u.href;}
@@ -467,7 +468,7 @@ function renderComparisons(data,manifest,live){
  function comparisonHeading(status){const head=el('div','comparisonHead'),heading=el('h3','comparisonProductTitle'),picker=el('span','comparisonTitleControl'),selector=el('select','comparisonTitleSelect');selector.id='compare-product';selector.setAttribute('aria-label',t('Choose product'));for(const p of manifest.products){const option=el('option','',p.name);option.value=p.id;selector.append(option);}selector.value=comparisonProduct;const arrow=el('span','comparisonTitleArrow');arrow.setAttribute('aria-hidden','true');picker.append(selector,arrow);heading.append(picker);head.append(heading,el('span','subtle',status));selector.onchange=()=>{comparisonProduct=selector.value;renderComparisons(data,manifest,live);$('compare-product')?.focus();};return head;}
  const selectedProduct=manifest.products.find(p=>p.id===comparisonProduct),product=data.products.find(p=>p.id===comparisonProduct);
  const published=selectedProduct?.released?.version;
- if(!published){const empty=el('article','comparisonCard');empty.append(comparisonHeading('Not released'),el('p','comparisonSummary','No official versions have been published yet. Published versions will appear here once released.'));host.append(empty);return;}
+ if(!published){const empty=el('article','comparisonCard');empty.append(comparisonHeading('Not released'),el('p','comparisonSummary',selectedProduct?.next?.version?'First version v'+selectedProduct.next.version+' is planned or in development. Official feature and performance comparisons will appear after verified releases.':'No official versions have been published yet. Published versions will appear here once released.'));host.append(empty);return;}
  if(!product){const empty=el('article','comparisonCard');empty.append(comparisonHeading('Published versions only'),el('p','comparisonSummary','Published version: v'+published+'. Detailed comparison data is not yet available.'));host.append(empty);return;}
  {
  const records=new Map(product.versions.map(v=>[v.version,v]));const choices=[...new Set([...(product.id==='ghost-signature'?(live||[]):[]),...product.versions.filter(x=>cmp(x.version,published)<=0).map(x=>x.version),published])].filter(v=>version.test(v)).sort(cmp);if(!choices.length)return;
