@@ -458,7 +458,7 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
    await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));
    await q.route('**/locale.js?*',r=>r.fulfill({contentType:'application/javascript',body:fs.readFileSync('docs/locale.js','utf8').replace('const ARABIC_PUBLIC_ENABLED = false;','const ARABIC_PUBLIC_ENABLED = true;')}));
    await q.goto(url);await visibleProgress(q).locator('.readinessHero').waitFor();
-   await q.locator('#language').click();await visibleProgress(q).locator('.readinessHero').waitFor();await q.locator('.comparisonCard').waitFor();
+   await q.locator('#language').click();await q.locator('html[lang="ar"]').waitFor();await visibleProgress(q).locator('.readinessHero').waitFor();await q.locator('.comparisonCard').waitFor();
    assert.equal(await q.locator('html').getAttribute('lang'),'ar');assert.equal(await q.locator('html').getAttribute('dir'),'rtl');
    assert.equal(await q.locator('.product h3').last().textContent(),'التوقيع الشبح');await selectProgress(q,'ghost-signature');
    assert.equal(await q.locator('nav a').first().textContent(),'البرامج');
@@ -470,7 +470,7 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
    await q.locator('#theme').click();await assertReadableNotes(q);
    await q.reload();await visibleProgress(q).locator('.readinessHero').waitFor();assert.equal(await q.locator('html').getAttribute('lang'),'ar');
    assert(await q.locator('html').evaluate(e=>e.classList.contains('light')));
-   await q.locator('#language').click();await visibleProgress(q).locator('.readinessHero').waitFor();assert.equal(await q.locator('html').getAttribute('lang'),'en');await q.close();
+   await q.locator('#language').click();await q.locator('html[lang="en"]').waitFor();await visibleProgress(q).locator('.readinessHero').waitFor();await q.close();
   }}finally{await arBrowser.close();}
  }
  console.log('PASS English/Arabic switch, persistence, RTL layout, dynamic data and both browser engines');
