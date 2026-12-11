@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-12T00:00:00Z",
+  "updatedAt": "2026-12-11T20:01:11+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -594,7 +594,7 @@
         },
         "notes": [
           "Reduced JPEG export time using a native Rust encoder.",
-          "Updated the MGhost Signature logo in the native app and Windows packaging.",
+          "Rounded the MGhost Signature icon in the native app, Windows packaging, launcher, and website.",
           "The current stable release remains available. Native application code is Rust; legacy migration references and development tooling are not part of its runtime.",
           "Weights are planned allocations; credit is based on verified checks, not estimates of coding effort.",
           "Hidden logo and signature styling",
