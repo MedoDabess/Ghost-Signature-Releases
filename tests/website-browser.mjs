@@ -4,7 +4,15 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const manifest=JSON.parse(fs.readFileSync('tests/fixtures/active-progress.json','utf8'));
 const comparisonCatalog=JSON.parse(fs.readFileSync('docs/comparisons.json','utf8'));
-const server=createServer((req,res)=>{const n=req.url.split('?')[0]==='/'?'index.html':req.url.split('?')[0].slice(1);if(!['index.html','app.js','locale.js','style.css','progress.json','comparisons.json','launcher-performance.json','languages.json'].includes(n)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',n.endsWith('.js')?'application/javascript':n.endsWith('.css')?'text/css':n.endsWith('.json')?'application/json':'text/html; charset=utf-8');res.end(n==='progress.json'?JSON.stringify(manifest):fs.readFileSync('docs/'+n));});
+const productIcons={'md-launcher':'icons/launcher.png','ghost-signature':'icons/mghost-signature-v16.webp'};
+const imageTypes={'.png':'image/png','.webp':'image/webp'};
+const server=createServer((req,res)=>{const n=req.url.split('?')[0]==='/'?'index.html':req.url.split('?')[0].slice(1);if(!['index.html','app.js','locale.js','style.css','progress.json','comparisons.json','launcher-performance.json','languages.json',...Object.values(productIcons)].includes(n)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',imageTypes[n.slice(n.lastIndexOf('.'))]||(n.endsWith('.js')?'application/javascript':n.endsWith('.css')?'text/css':n.endsWith('.json')?'application/json':'text/html; charset=utf-8'));res.end(n==='progress.json'?JSON.stringify(manifest):fs.readFileSync('docs/'+n));});
+
+async function assertProductLogo(logo,id){
+ assert.equal(await logo.getAttribute('src'),productIcons[id]);
+ await logo.evaluate(img=>img.decode());
+ assert(await logo.evaluate(img=>img.naturalWidth>0&&img.naturalHeight>0));
+}
 
 
 async function assertMDTheme(page,light){
@@ -263,7 +271,9 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   // Both product cards open the native dialog without hijacking download links.
   for(const id of ['md-launcher','ghost-signature']){
    const card=page.locator('.product[data-product-id="'+id+'"]'),dialog=page.locator('#product-details-dialog');
+   await assertProductLogo(card.locator('.productLogo'),id);
    await card.locator('h3').click();await dialog.waitFor({state:'visible'});
+   await assertProductLogo(dialog.locator('.productDialogLogo'),id);
    assert.equal(await dialog.locator('h2').textContent(),await card.locator('h3').textContent());
    assert.equal(await dialog.locator('.productDialogFact').count(),3);
    assert.equal(await dialog.locator('.productDialogQuickInfo > h3').textContent(),'QUICK INFO');

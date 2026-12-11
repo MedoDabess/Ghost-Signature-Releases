@@ -2,6 +2,10 @@
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=t(text);return n;};
 const allowedHost='github.com',allowedPaths=['/MedoDabess/Ghost-Signature-Releases','/MedoDabess/MD-Launcher-Releases'];
+function productLogo(id){
+ if(id==='ghost-signature')return 'icons/mghost-signature-v16.webp';
+ return id==='md-launcher'?'icons/launcher.png':'icons/ghost-signature.png';
+}
 function safeLink(url){const u=new URL(url);if(u.protocol!=='https:'||u.hostname!==allowedHost||u.username||u.password||!allowedPaths.some(path=>u.pathname===path||u.pathname.startsWith(path+'/')))throw Error('Unexpected link');return u.href;}
 function link(label,url,cls='btn'){const a=el('a',cls,label);a.href=safeLink(url);return a;}
 function theme(light){document.documentElement.classList.toggle('light',light);$('theme').setAttribute('aria-checked',String(light));try{localStorage.setItem('md-studio-theme',light?'light':'dark');}catch(_){}}
@@ -338,7 +342,7 @@ function openProductDetails(p,trigger){
  const d=getProductDialog();if(d.open)return;
  dialogProductId=p.id;dialogTrigger=trigger;
  const shell=el('div','productDialogShell'),head=el('div','productDialogHeader'),identity=el('div','productDialogIdentity'),logo=el('img','productDialogLogo');
- logo.src=p.id==='md-launcher'?'icons/launcher.png':'icons/ghost-signature.png';logo.alt='';logo.width=64;logo.height=64;
+ logo.src=productLogo(p.id);logo.alt='';logo.width=64;logo.height=64;
  const titles=el('div','productDialogTitles'),title=el('h2','',p.name);title.id='product-details-title';
  titles.append(el('span','productDialogKicker','PRODUCT OVERVIEW'),title);identity.append(logo,titles);
  const close=el('button','productDialogClose');close.type='button';close.setAttribute('aria-label',t('Close product details'));close.textContent='×';close.addEventListener('click',()=>d.close());
@@ -383,7 +387,7 @@ function attachProductDetails(card,p){
 function render(m){getProductDialog();if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');$('count').textContent=t(m.products.length+' product'+(m.products.length===1?'':'s'));$('updated').textContent=t('Reviewed '+m.updatedAt);$('methodology').textContent=t(m.methodology.description);
 completionProducts=new Map();
  const products=[...m.products].sort((a,b)=>Number(b.id==='md-launcher')-Number(a.id==='md-launcher'));progressPicker(products);
-for(const p of products){if(p.released&&!version.test(p.released.version))throw Error('Invalid release version');const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');const img=el('img','productLogo');img.src=p.id==='md-launcher'?'icons/launcher.png':'icons/ghost-signature.png';img.alt='';img.width=52;img.height=52;mark.append(img);row.append(mark,el('span','tag',p.released?'v'+p.released.version+' · Released':'Coming soon'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+(p.id==='ghost-signature'?' · Local processing':'')));const actions=el('div','actions');if(p.released)actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));else{const pending=el('button','btn','Download — coming soon');pending.disabled=true;pending.type='button';actions.append(pending);}card.append(actions);attachProductDetails(card,p);$('productList').append(card);
+for(const p of products){if(p.released&&!version.test(p.released.version))throw Error('Invalid release version');const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');const img=el('img','productLogo');img.src=productLogo(p.id);img.alt='';img.width=52;img.height=52;mark.append(img);row.append(mark,el('span','tag',p.released?'v'+p.released.version+' · Released':'Coming soon'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+(p.id==='ghost-signature'?' · Local processing':'')));const actions=el('div','actions');if(p.released)actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));else{const pending=el('button','btn','Download — coming soon');pending.disabled=true;pending.type='button';actions.append(pending);}card.append(actions);attachProductDetails(card,p);$('productList').append(card);
 const resources=[['User guide','Installation, tools and troubleshooting.',p.guide],['Changelog','Published features and improvements.',p.changelog],['All releases','Official version history and downloads.',p.releases]];for(const [title,desc,url] of resources){if(!url)continue;const a=link('',url,'resource');a.append(el('strong','',p.name+' · '+title),el('p','',desc));$('resourceList').append(a);}
 if(!p.next||isEmptyCycle(p.next)){completionProducts.set(p.id,{product:p,percent:p.released?100:0,reviewedAt:m.updatedAt});const idle=progressPanel(p,p.released?100:0);idle.append(renderReadiness(p,[],p.released?100:0,null));renderHistory(p,idle);continue;}if(p.next.version!=null&&!version.test(p.next.version))throw Error('Invalid target version');
 const raw=p.next.milestones||[],groups=featuresByMilestone(p,raw);

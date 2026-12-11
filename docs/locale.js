@@ -1,5 +1,6 @@
 'use strict';
 const ARABIC = {
+  "Updated the MGhost Signature logo in the native app and Windows packaging.": "تحديث شعار MGhost Signature في التطبيق الأصلي وحزمة التثبيت على ويندوز.",
   "MD Software Suite": "MD Software Suite",
   "MD Softwares": "MD Softwares",
   "MD Softwares — Medo Daabes": "MD Softwares — ميدو دعبس",
