@@ -908,9 +908,9 @@
             "checks": []
           },
           {
-            "id": "review",
-            "title": "Windows validation & release readiness",
-            "detail": "Windows tests, comparative benchmarks, packaging, signing when configured, and owner acceptance before stable release.",
+            "id": "windows",
+            "title": "Windows validation",
+            "detail": "Native Windows functional and safety tests on the self-hosted runner.",
             "status": "planned",
             "checks": [
               {
@@ -919,7 +919,15 @@
                 "detail": "Pass native Windows tests with evidence.",
                 "status": "planned",
                 "gateWeight": 3
-              },
+              }
+            ]
+          },
+          {
+            "id": "review",
+            "title": "Benchmarks, packaging & owner acceptance",
+            "detail": "Measure performance, verify packaging and require owner acceptance before stable publication.",
+            "status": "planned",
+            "checks": [
               {
                 "id": "benchmark",
                 "title": "Performance benchmark and packaging",
@@ -1075,7 +1083,8 @@
         "optimization": 14,
         "storage": 10,
         "integration": 8,
-        "review": 7
+        "windows": 3,
+        "review": 4
       }
     }
   ],
