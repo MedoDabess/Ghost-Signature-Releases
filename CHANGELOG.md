@@ -8,6 +8,35 @@ Versions use numeric `MAJOR.MINOR.PATCH` identifiers. This public changelog reco
 
 ## Release history
 
+## 1.6.0 — 2026-12-12
+
+**by Medo Daabes**
+
+### Added
+
+- Inbox for Ghost Signature announcements.
+
+### Changed
+
+- Rebuilt the Windows desktop application in Rust with Iced, preserving the Ghost Signature workspace and its light and dark themes.
+- The native Image Editor supports moving and resizing text, shapes and crop selections directly on the canvas.
+- Native JPEG export retains full 4:4:4 chroma sampling. In matched core tests, JPEG encoding at 92% quality was faster than 1.5.3. The first window appeared later than in 1.5.3 in the Windows startup test.
+- Rounded the MGhost Signature icon in the application, Windows packaging, MD Launcher and the MD Softwares website.
+- Windows setup can update an existing installation in place and automatically relaunch the app when requested by the 1.5.3 updater. Setup still requires MD Launcher.
+
+### Compatibility
+
+- The native engine supports the existing signature formats and verification workflows.
+- Windows update packages use authenticated signatures that bind the installer to the advertised release version.
+
+### Notes
+
+- Keep original images. Re-encoding and lossy compression can remove hidden signatures, and JPEG protection remains experimental.
+- Image processing runs locally. Reports are sent only with explicit consent.
+- Announcement delivery from the live service has not yet been verified in both the app and MD Launcher.
+
+[Download this version](https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v1.6.0)
+
 ## 1.5.3 — 2026-12-09
 
 **by Medo Daabes**
