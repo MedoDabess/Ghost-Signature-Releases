@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-12T07:02:20+00:00",
+  "updatedAt": "2026-12-12T12:31:01+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -396,225 +396,12 @@
       "description": "Protect your creative work with hidden image signatures and an offline image editor.",
       "platform": "Windows x64",
       "released": {
-        "version": "1.5.3",
-        "publishedAt": "2026-12-09T13:36:10Z",
-        "url": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v1.5.3",
-        "download": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases/download/v1.5.3/Ghost-Signature-1.5.3-x64-setup.exe"
-      },
-      "next": {
         "version": "1.6.0",
-        "title": "Full Native Rust — Performance & Architecture",
-        "summary": "Rebuild the desktop application in native Rust with Iced and GPU rendering, preserving existing workflows and signature compatibility. Development is underway; performance gains are not yet measured.",
-        "status": "development",
-        "milestones": [
-          {
-            "id": "scope",
-            "title": "Architecture & scope approval",
-            "detail": "Owner authorized native Rust, Iced and wgpu and requested immediate development after the stable release.",
-            "status": "complete",
-            "checks": [
-              {
-                "id": "architecture",
-                "title": "Native architecture approved",
-                "detail": "Owner confirmed the native Rust approach.",
-                "status": "complete",
-                "gateWeight": 5
-              }
-            ]
-          },
-          {
-            "id": "foundation",
-            "title": "Native application foundation",
-            "detail": "Establish native runtime, safe memory ownership and reproducible build.",
-            "status": "testing",
-            "checks": [
-              {
-                "id": "workspace",
-                "title": "Native workspace and navigation",
-                "detail": "Native Iced desktop compilation passed; interactive runtime acceptance remains pending.",
-                "status": "complete",
-                "creditWeight": 4
-              },
-              {
-                "id": "rgba",
-                "title": "RGBA storage and crop",
-                "detail": "Native RGBA storage and image transformation unit tests passed.",
-                "status": "complete",
-                "creditWeight": 4
-              },
-              {
-                "id": "lock",
-                "title": "Dependency lock and review",
-                "detail": "Generate and review Cargo.lock; verify clean reproducible build.",
-                "status": "development",
-                "creditWeight": 3
-              }
-            ]
-          },
-          {
-            "id": "engine",
-            "title": "Image and signature engine",
-            "detail": "Port image editing and encrypted signatures without weakening protection.",
-            "status": "testing",
-            "checks": [
-              {
-                "id": "codec",
-                "title": "Image decoding and export",
-                "detail": "Native raster codec unit tests passed; cross-version watermark and image metadata compatibility remain separate.",
-                "status": "complete",
-                "creditWeight": 6
-              },
-              {
-                "id": "crypto",
-                "title": "Cryptography and watermark port",
-                "detail": "Modern and legacy authentication, unified verification, visual mask and synthetic quality-100 JPEG roundtrip unit tests passed. Historical independent fixtures, broader JPEG compression and full security acceptance remain pending.",
-                "status": "development",
-                "creditWeight": 10
-              },
-              {
-                "id": "jobs",
-                "title": "Batch processing and cancellation",
-                "detail": "Bounded worker queue and cancellation unit tests passed; native cancellable resizing added, pending validation. UI integration and full batch acceptance remain pending.",
-                "status": "development",
-                "creditWeight": 5
-              }
-            ]
-          },
-          {
-            "id": "ui",
-            "title": "Native interface and workflows",
-            "detail": "Rebuild existing visual design and all workflows without WebView.",
-            "status": "development",
-            "checks": [
-              {
-                "id": "editor",
-                "title": "Editor and preview",
-                "detail": "Native tools, zoom, crop and preview.",
-                "status": "testing",
-                "creditWeight": 7
-              },
-              {
-                "id": "workflows",
-                "title": "Embed and verification experience",
-                "detail": "Restore all modes, navigation, accessibility and localized text.",
-                "status": "testing",
-                "creditWeight": 8
-              }
-            ]
-          },
-          {
-            "id": "performance",
-            "title": "Performance measurement and optimization",
-            "detail": "Measure actual startup, memory, image throughput and responsiveness against the stable release.",
-            "status": "development",
-            "checks": [
-              {
-                "id": "baseline",
-                "title": "Matched baseline",
-                "detail": "Collect reproducible stable and candidate benchmark results.",
-                "status": "testing",
-                "creditWeight": 4
-              },
-              {
-                "id": "acceleration",
-                "title": "CPU and GPU optimization",
-                "detail": "Profile first; optimize rendering and measured bottlenecks.",
-                "status": "testing",
-                "creditWeight": 6
-              },
-              {
-                "id": "acceptance",
-                "title": "Performance acceptance",
-                "detail": "Review median and p95 timings and regressions.",
-                "status": "testing",
-                "creditWeight": 3
-              }
-            ]
-          },
-          {
-            "id": "compatibility",
-            "title": "Compatibility and security",
-            "detail": "Validate older signatures, Arabic, tampering, reporting and launcher/update integration.",
-            "status": "planned",
-            "checks": [
-              {
-                "id": "fixtures",
-                "title": "Cross-version signature fixtures",
-                "detail": "Verify both old and new formats with synthetic fixtures.",
-                "status": "planned",
-                "creditWeight": 4
-              },
-              {
-                "id": "integration",
-                "title": "Security and integration",
-                "detail": "Verify wrong passwords, tamper rejection, updates and launcher interoperability.",
-                "status": "planned",
-                "creditWeight": 4
-              }
-            ]
-          },
-          {
-            "id": "windows",
-            "title": "Windows build and runtime acceptance",
-            "detail": "Native Windows build, launch and runtime verification pending.",
-            "status": "testing"
-          },
-          {
-            "id": "packaging",
-            "title": "Signed installer and release acceptance",
-            "detail": "Reviewed release evidence, signed installer and owner acceptance required.",
-            "status": "testing"
-          }
-        ],
-        "changes": {
-          "added": [],
-          "changed": [],
-          "fixed": [],
-          "removed": [],
-          "compatibility": []
-        },
-        "blockers": [
-          {
-            "id": "native-validation",
-            "title": "Native runtime and compatibility validation pending",
-            "detail": "Native compilation or unit-test evidence is available; installed runtime, compatibility and performance acceptance are still pending.",
-            "status": "testing",
-            "impact": "Required before claiming tested implementation or performance gains"
-          }
-        ],
-        "weights": {
-          "scope": 5,
-          "foundation": 15,
-          "engine": 25,
-          "ui": 20,
-          "performance": 15,
-          "compatibility": 10,
-          "windows": 5,
-          "packaging": 5
-        },
-        "notes": [
-          "Reduced JPEG export time using a native Rust encoder.",
-          "Rounded the MGhost Signature icon in the native app, Windows packaging, launcher, and website.",
-          "The current stable release remains available. Native application code is Rust; legacy migration references and development tooling are not part of its runtime.",
-          "Weights are planned allocations; credit is based on verified checks, not estimates of coding effort.",
-          "Hidden logo and signature styling",
-          "Batch sign & verify",
-          "Verification result export",
-          "Local signature profiles",
-          "Visual signature reveal",
-          "Recent files",
-          "Crop, trim, resize & transform",
-          "Filled shapes",
-          "Navigation and workflow polish",
-          "Test JPEG compression, 50% resize and 80% crop on temporary copies",
-          "Optional signed updates",
-          "Desktop workspace menus",
-          "Workspace controls",
-          "Signed software updates",
-          "Report a problem",
-          "Multiple editable text objects"
-        ]
+        "publishedAt": "2026-12-12T12:29:17Z",
+        "url": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases/tag/v1.6.0",
+        "download": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases/download/v1.6.0/Ghost-Signature-1.6.0-x64-setup.exe"
       },
+      "next": null,
       "guide": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
       "changelog": "https://github.com/MedoDabess/Ghost-Signature-Releases/blob/main/CHANGELOG.md",
       "releases": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases",
@@ -842,6 +629,17 @@
                 ]
               }
             ]
+          }
+        },
+        {
+          "version": "1.6.0",
+          "title": "Full Native Rust — Performance & Architecture",
+          "changes": {
+            "added": [],
+            "changed": [],
+            "fixed": [],
+            "removed": [],
+            "compatibility": []
           }
         }
       ]
