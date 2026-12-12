@@ -1,5 +1,21 @@
 [
   {
+    "tag_name": "v1.6.0",
+    "published_at": "2026-12-12T12:29:17Z",
+    "body": "# Ghost Signature 1.6.0\r\n\r\n**by Medo Daabes**\r\n\r\n## Added\r\n\r\n- Inbox for Ghost Signature announcements.\r\n\r\n## Changed\r\n\r\n- Rebuilt the Windows desktop application in Rust with Iced, preserving the Ghost Signature workspace and its light and dark themes.\r\n- The native Image Editor supports moving and resizing text, shapes and crop selections directly on the canvas.\r\n- Native JPEG export retains full 4:4:4 chroma sampling. In matched core tests, JPEG encoding at 92% quality was faster than 1.5.3. The first window appeared later than in 1.5.3 in the Windows startup test.\r\n- Rounded the MGhost Signature icon in the application, Windows packaging, MD Launcher and the MD Softwares website.\r\n- Windows setup can update an existing installation in place and automatically relaunch the app when requested by the 1.5.3 updater. Setup still requires MD Launcher.\r\n\r\n## Compatibility\r\n\r\n- The native engine supports the existing signature formats and verification workflows.\r\n- Windows update packages use authenticated signatures that bind the installer to the advertised release version.\r\n\r\n## Notes\r\n\r\n- Keep original images. Re-encoding and lossy compression can remove hidden signatures, and JPEG protection remains experimental.\r\n- Image processing runs locally. Reports are sent only with explicit consent.\r\n- Announcement delivery from the live service has not yet been verified in both the app and MD Launcher.\r\n",
+    "prerelease": false,
+    "draft": false,
+    "assets": [
+      {
+        "id": 869434068,
+        "name": "Ghost-Signature-1.6.0-x64-setup.exe",
+        "browser_download_url": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases/download/v1.6.0/Ghost-Signature-1.6.0-x64-setup.exe",
+        "digest": "sha256:37c8fbdaa5c6dc98c1023cd61e7aac9e627408829db09ed2d6794546bd99ed31",
+        "size": 8409317
+      }
+    ]
+  },
+  {
     "tag_name": "v1.5.3",
     "published_at": "2026-12-09T13:36:10Z",
     "body": "# Ghost Signature 1.5.3\r\n\r\n**by Medo Daabes**\r\n\r\n## Added\r\n- Image Format Changer for PNG, JPG and WebP.\r\n- Image Compressor with a numeric target file size and KB, MB or GB units; keeps the source format and reduces dimensions when needed.\r\n- Image editor export dimension presets, font search and favorites, actual-pixel view and color sampling.\r\n- Non-blocking update notices and deferred reminders.\r\n- Single-image drag and drop from Home and the image editor, using the existing local import and unsaved-edit safeguards.\r\n\r\n## Changed\r\n- Reduced redundant rendering and temporary image allocations; optimized signature and batch operations.\r\n- Updated in-app branding using the approved artwork.\r\n- Settings, Report a problem and Batch Signatures support outside-click dismissal. Active batch processing continues safely.\r\n- Windows installation requires MD Launcher. If it is missing, setup offers to download and install the verified official Launcher automatically before continuing. An internet connection is required for first-time bootstrap; failure or cancellation stops setup.\r\n\r\n## Compatibility\r\n- Existing signature formats and verification workflows are retained.\r\n\r\n## Known limitations\r\n- Compression is a maximum size target, not a guarantee of an exact byte count. Very small targets may be impossible; image quality or dimensions may decrease. Supported input formats for compression are PNG, JPG and WebP.\r\n- Re-encoding may damage hidden signatures; keep originals. Animated inputs become still images when re-encoded.\r\n- Reports are sent only with explicit consent; no automatic image or password uploads. Report contents are retained for 90 days and abuse-prevention receipts for 48 hours.\r\n- JPEG protection remains experimental. Keep original images.",
