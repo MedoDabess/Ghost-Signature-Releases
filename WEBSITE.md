@@ -87,3 +87,5 @@ Reduced resource card/row spacing, category height and visual action button dime
 
 ### Publication gate
 Preview 8 static checks passed; legacy browser fixture failed because registered palette tokens serialize equivalent colors as RGB instead of HEX. Restrict interpolated palette overrides to actual multipage routes; leave legacy fixture's original tokens intact. Preserve latest production progress snapshot when merging. Do not remove preview hosting until public deployment is independently verified.
+
+Historical Preview 5 browser failure also exposed a stale Arabic-only test expecting the last card to be Ghost Signature after additional products were added. Target the actual product ID and map its current approved brand name. Arabic remains disabled publicly.

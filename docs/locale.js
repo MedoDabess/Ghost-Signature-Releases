@@ -325,6 +325,7 @@ const ARABIC = {
   "© Medo Daabes · Software Studio": "© ميدو دعبس · استوديو البرمجيات",
   "Official releases only · Privacy-first software": "إصدارات رسمية فقط · الخصوصية أولًا",
   "Ghost Signature": "التوقيع الشبح",
+  "MGhost Signature": "التوقيع الشبح",
   "Windows x64": "ويندوز 64 بت",
   "Local processing": "معالجة محلية",
   "Complete": "مكتمل",

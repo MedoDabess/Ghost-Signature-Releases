@@ -515,7 +515,7 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
    await q.goto(url);await visibleProgress(q).locator('.readinessHero').waitFor();
    await q.locator('#language').click();await q.locator('html[lang="ar"]').waitFor();await visibleProgress(q).locator('.readinessHero').waitFor();await q.locator('.comparisonCard').waitFor();
    assert.equal(await q.locator('html').getAttribute('lang'),'ar');assert.equal(await q.locator('html').getAttribute('dir'),'rtl');
-   assert.equal(await q.locator('.product h3').last().textContent(),'التوقيع الشبح');await selectProgress(q,'ghost-signature');
+   assert.equal(await q.locator('.product[data-product-id=ghost-signature] h3').textContent(),'التوقيع الشبح');await selectProgress(q,'ghost-signature');
    assert.equal(await q.locator('nav a').first().textContent(),'البرامج');
    await openAllNotes(q);await q.locator('.featureDisclosure > summary').click();
    assert(await q.locator('.featureCell').count()>0);
