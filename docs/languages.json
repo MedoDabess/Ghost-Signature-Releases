@@ -53,6 +53,14 @@
           "Rust": 33945
         },
         "scope": "signed-preparation"
+      },
+      "1.6.0": {
+        "scope": "native-runtime-tree",
+        "languages": {
+          "Rust": 604714
+        },
+        "path": "native-v16/src",
+        "method": "GitHub tree blob byte sizes, first-party desktop runtime source only; excludes installer, fixtures and build files."
       }
     },
     "md-launcher": {
