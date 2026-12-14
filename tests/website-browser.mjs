@@ -555,7 +555,7 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   }}finally{await routeBrowser.close();}
  }
 
-// Ecosystem-only preview: validate selected palette, original content, and orbit controls.
+// Ecosystem-only preview: Orbit center, moving planets, palette, and floating return.
 {
  const q=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',hasTouch:true});
  const errors=[];q.on('pageerror',e=>errors.push(e.message));
@@ -563,18 +563,23 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
  await q.goto(url+'/site/');await q.locator('#productList .product').first().waitFor();
  assert.equal(await q.locator('.mdEcoPlanet').count(),15);
  assert.equal(await q.locator('.mdEcoPlanet[data-eco-product=md-launcher]').count(),0);
+ assert.equal(await q.locator('[data-eco-center=md-launcher] img').getAttribute('src'),'/site/icons/final-md-orbit-256.webp');
  assert.equal(await q.locator('#md-mission,#md-experience,#md-performance-lab').count(),0);
  assert.equal(await q.locator('.mdEcoRing').count(),3);
+ assert.equal(await q.locator('.mdEcoCarrier').count(),2);
  assert(await q.locator('.mdEcoMotion').isHidden());
- const readBrand=()=>q.evaluate(()=>({header:getComputedStyle(document.querySelector('header .mdBlueStart')).stopColor,center:getComputedStyle(document.querySelector('.mdEcoBrandSvg .mdBlueStart')).stopColor,body:getComputedStyle(document.body).backgroundColor,theme:document.documentElement.dataset.mdProductTheme}));
- const initial=await readBrand();assert.equal(initial.header,initial.center);
+ const readBrand=()=>q.evaluate(()=>({header:getComputedStyle(document.querySelector('header .mdBlueStart')).stopColor,body:getComputedStyle(document.body).backgroundColor,theme:document.documentElement.dataset.mdProductTheme}));
+ const initial=await readBrand();
  await q.locator('[data-eco-product="ghost-signature"]').click();
- const purple=await readBrand();assert.equal(purple.theme,'ghost-signature');assert.notEqual(purple.body,initial.body);assert.equal(purple.center,purple.header);
+ const purple=await readBrand();assert.equal(purple.theme,'ghost-signature');assert.notEqual(purple.body,initial.body);assert.notEqual(purple.header,initial.header);
  assert.equal(await q.locator('#productList [data-eco-selected=true]').getAttribute('data-product-id'),'ghost-signature');
- await q.locator('#theme').click();const light=await readBrand();assert.notEqual(light.body,purple.body);assert.equal(light.center,light.header);
+ await q.locator('.mdEcoQuickReturn').waitFor({state:'visible'});await q.locator('.mdEcoQuickReturn').click();assert(await q.locator('.mdEcoQuickReturn').isHidden());
+ await q.locator('[data-eco-center=md-launcher]').click();assert.equal((await readBrand()).theme,'md-launcher');
+ await q.locator('.mdEcoQuickReturn').waitFor({state:'visible'});await q.locator('.mdEcoQuickReturn').click();
+ await q.locator('#theme').click();const light=await readBrand();assert.notEqual(light.body,purple.body);
  await q.locator('.mdEcoReset').click();assert.equal((await readBrand()).theme,undefined);
  assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
- assert.deepEqual(errors,[]);await q.close();console.log('PASS ecosystem palettes, center brand, reduced motion and product navigation');
+ assert.deepEqual(errors,[]);await q.close();console.log('PASS Orbit center, ecosystem palette, reduced motion and quick return');
 }
 // Independent responsive smoke matrix: real engines, mocked external services.
 for(const engine of [chromium,webkit,firefox]){

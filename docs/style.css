@@ -1364,3 +1364,28 @@ body[data-site-page] .headerControls .switch[aria-checked=false] .themeSun,body[
 @media(prefers-reduced-motion:reduce){
  .mdEcoRing{animation:none!important}.mdEcoPlanet img,.mdEcoCore .mdInk,.mdEcoCore .mdBlueStart,.mdEcoCore .mdBlueEnd,.mdBrandMark .mdBlueStart,.mdBrandMark .mdBlueEnd,body[data-site-page] #products .ecosystemGrid>[data-brand],body[data-site-page] #products .ecosystemGrid>[data-brand] .productLogo{transition:none!important;transform:none!important}
 }
+
+/* Approved Orbit center and moving product carriers. Counter-rotation keeps every logo upright. */
+html[data-md-product-theme="md-launcher"]{--eco-h:238;--eco-s:78%}
+.mdEcoCoreButton{z-index:3;padding:8px 5px;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--line));color:var(--text);background:color-mix(in srgb,var(--accent) 9%,var(--panel2));cursor:pointer;transition:box-shadow .2s,border-color .2s}
+.mdEcoCoreButton .mdEcoOrbitMark{width:74%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:12%;filter:none;transition:transform .2s}
+.mdEcoCoreButton span{font-size:clamp(8px,1vw,11px);color:var(--accent);font-weight:750}
+.mdEcoCoreButton:hover,.mdEcoCoreButton[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--studio-soft),0 0 26px var(--studio-glow)}
+.mdEcoCoreButton:hover img,.mdEcoCoreButton:active img{transform:translateY(-2px)}
+.mdEcoCarrier{position:absolute;inset:0;pointer-events:none;animation:mdEcoOrbitSpin var(--eco-orbit-duration) linear infinite;animation-play-state:paused}
+.mdEcoCarrier-inner{--eco-orbit-duration:12s;z-index:2}
+.mdEcoCarrier-outer{--eco-orbit-duration:40s;z-index:1}
+.mdEcoPlanetSlot{position:absolute;width:0;height:0;display:grid;place-items:center;pointer-events:none}
+.mdEcoUpright{position:absolute;width:0;height:0;display:grid;place-items:center;animation:mdEcoCounterSpin var(--eco-orbit-duration) linear infinite;animation-play-state:paused}
+.mdEcoCarrier .mdEcoPlanet{pointer-events:auto;position:absolute;left:0;top:0}
+@keyframes mdEcoCounterSpin{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+.mdEcoOrbit[data-motion=running] :is(.mdEcoCarrier,.mdEcoUpright){animation-play-state:running}
+.mdEcoOrbit:has(:focus-visible) :is(.mdEcoCarrier,.mdEcoUpright,.mdEcoRing){animation-play-state:paused}
+@media(hover:hover) and (pointer:fine){.mdEcoOrbit:hover :is(.mdEcoCarrier,.mdEcoUpright,.mdEcoRing){animation-play-state:paused}}
+.mdEcoQuickReturn{position:fixed;z-index:60;bottom:max(20px,env(safe-area-inset-bottom));inset-inline-end:max(20px,env(safe-area-inset-right));display:flex;align-items:center;gap:8px;min-height:48px;padding:9px 15px;border:1px solid color-mix(in srgb,var(--accent) 70%,var(--line));border-radius:26px;background:var(--accent);color:var(--onaccent);font-size:13px;font-weight:750;box-shadow:0 6px 24px #0004;animation:mdEcoReturnIn .2s ease-out}
+.mdEcoQuickReturn svg{width:32px;height:24px;flex:none}
+.mdEcoQuickReturn[hidden],body:has(dialog[open]) .mdEcoQuickReturn{display:none}
+@keyframes mdEcoReturnIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.mdEcoQuickReturn{inset-inline-end:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));padding:9px 12px;min-height:48px}.mdEcoCoreButton{padding:5px 3px}}
+@media(max-width:360px){.mdEcoQuickReturn span{display:none}.mdEcoQuickReturn{width:52px;justify-content:center;padding:8px}.mdEcoCoreButton span{font-size:7px}.mdEcoPlanetSlot .mdEcoPlanet{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){.mdEcoCarrier,.mdEcoUpright,.mdEcoQuickReturn{animation:none!important}.mdEcoCoreButton,.mdEcoCoreButton img{transition:none!important;transform:none!important}.mdEcoCoreButton{transform:translate(-50%,-50%)!important}}

@@ -1136,47 +1136,55 @@ try{const r=await fetch('https://md-report-intake.mohammeddabess359.workers.dev/
 if(sitePage==='legacy')return;
 const root=document.documentElement;
 const ids=ecosystemFamilies.flatMap(f=>f.ids).filter(id=>id!=='md-launcher');
-const allowed=new Set(ids),key='md-ecosystem-product-theme';
-let selected=null,pending=null,buttons=new Map(),status,reset;
+const allowed=new Set([...ids,'md-launcher']),key='md-ecosystem-product-theme';
+let selected=null,pending=null,buttons=new Map(),status,reset,returnButton,returnArmed=false;
 try{const saved=sessionStorage.getItem(key);if(allowed.has(saved))selected=saved;}catch(_){}
-function name(id){return productBrands[id]?.name||sitePublicProducts?.find(p=>p.id===id)?.name||id;}
+function name(id){if(id==='md-launcher')return 'MD Orbit';return productBrands[id]?.name||sitePublicProducts?.find(p=>p.id===id)?.name||id;}
 function updateSelection(){
  if(selected)root.dataset.mdProductTheme=selected;else delete root.dataset.mdProductTheme;
  for(const [id,b] of buttons)b.setAttribute('aria-pressed',String(selected===id));
  if(status)status.textContent=selected?name(selected)+' · Site theme active':'Explore the ecosystem · Choose a product';
- if(reset)reset.disabled=!selected;
+ if(reset)reset.disabled=!selected;if(returnButton)syncReturn();
  document.querySelectorAll('#productList [data-eco-selected]').forEach(c=>c.removeAttribute('data-eco-selected'));
  if(selected){const c=findCard(selected);if(c)c.dataset.ecoSelected='true';}
 }
 function setTheme(id){selected=allowed.has(id)?id:null;try{if(selected)sessionStorage.setItem(key,selected);else sessionStorage.removeItem(key);}catch(_){}updateSelection();}
 function findCard(id){return [...document.querySelectorAll('#productList [data-product-id],#productList [data-planned-id]')].find(c=>c.dataset.productId===id||c.dataset.plannedId===id);}
-function go(id){const c=findCard(id);if(!c){pending=id;if(status)status.textContent='Loading '+name(id)+'…';return;}pending=null;c.tabIndex=-1;c.dataset.ecoSelected='true';c.focus({preventScroll:true});c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
+function go(id){returnArmed=true;const c=findCard(id);if(!c){pending=id;if(status)status.textContent='Loading '+name(id)+'…';return;}pending=null;c.tabIndex=-1;c.dataset.ecoSelected='true';c.focus({preventScroll:true});c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
 updateSelection();
 if(sitePage!=='home')return;
 const hero=document.querySelector('.hero'),products=$('products');if(!hero||!products)return;
 const n=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=t(text);return e;};
 const makeButton=(cls,label)=>{const b=n('button',cls,label);b.type='button';return b;};
 const panel=n('section','mdEcoPanel');panel.id='md-ecosystem';panel.setAttribute('aria-labelledby','md-eco-title');
-const header=n('div','mdEcoHeader'),heading=n('div','');const title=n('h2','','MD Ecosystem');title.id='md-eco-title';heading.append(n('div','eyebrow','EXPLORE THE ECOSYSTEM'),title);reset=makeButton('mdEcoReset','Reset theme');reset.onclick=()=>{pending=null;setTheme(null);};header.append(heading,reset);panel.append(header);
+const header=n('div','mdEcoHeader'),heading=n('div','');const title=n('h2','','MD Ecosystem');title.id='md-eco-title';heading.append(n('div','eyebrow','EXPLORE THE ECOSYSTEM'),title);reset=makeButton('mdEcoReset','Reset theme');reset.onclick=()=>{pending=null;returnArmed=false;setTheme(null);};header.append(heading,reset);panel.append(header);
 const orbit=n('div','mdEcoOrbit');orbit.setAttribute('role','group');orbit.setAttribute('aria-label','Choose a product to change the site theme and jump to its card');
 const ring=n('div','mdEcoRings');ring.setAttribute('aria-hidden','true');
 for(const size of ['inner','middle','outer']){const track=n('div','mdEcoRing mdEcoRing-'+size);track.append(n('span','mdEcoRingSignal'),n('span','mdEcoRingSignal mdEcoRingSignalSecond'));ring.append(track);}orbit.append(ring);
-const core=n('div','mdEcoCore');const headerMark=document.querySelector('header .mdBrandMark svg');
-if(headerMark){const mark=headerMark.cloneNode(true);mark.classList.add('mdEcoBrandSvg');mark.removeAttribute('aria-hidden');mark.setAttribute('role','img');mark.setAttribute('aria-label','MD Softwares');const gradient=mark.querySelector('linearGradient');if(gradient){const previous=gradient.id;gradient.id='mdEcoBrandGradient';for(const path of mark.querySelectorAll('path'))if(path.getAttribute('fill')==='url(#'+previous+')')path.setAttribute('fill','url(#mdEcoBrandGradient)');}core.append(mark);}else{const mark=n('img','');mark.src=siteUrl('md-brand.svg');mark.alt='MD Softwares';mark.width=80;mark.height=48;core.append(mark);}
-core.append(n('span','','MD SOFTWARES'));orbit.append(core);
-const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');let paused=motionPreference.matches,visible=true;
+const core=makeButton('mdEcoCore mdEcoCoreButton');core.setAttribute('aria-label','MD Orbit — launcher');core.title='MD Orbit — launcher';core.dataset.ecoCenter='md-launcher';core.dataset.brand='md-launcher';const mark=n('img','mdEcoOrbitMark');mark.src=siteUrl('icons/final-md-orbit-256.webp');mark.alt='';mark.width=72;mark.height=72;core.append(mark,n('span','','MD ORBIT'));core.onclick=()=>{setTheme('md-launcher');go('md-launcher');};buttons.set('md-launcher',core);orbit.append(core);
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');let paused=motionPreference.matches,visible=true,interacting=false;
 const motionButton=makeButton('mdEcoMotion','Ⅱ');motionButton.setAttribute('aria-label','Pause orbital motion');
 const actions=n('div','mdEcoControls');reset.replaceWith(actions);actions.append(reset,motionButton);
-function syncMotion(){orbit.dataset.motion=paused||!visible||document.hidden?'paused':'running';motionButton.textContent=paused?'▷':'Ⅱ';motionButton.title=paused?'Resume orbital motion':'Pause orbital motion';motionButton.setAttribute('aria-label',motionButton.title);motionButton.setAttribute('aria-pressed',String(paused));motionButton.hidden=motionPreference.matches;}
+function syncMotion(){orbit.dataset.motion=paused||interacting||!visible||document.hidden?'paused':'running';motionButton.textContent=paused?'▷':'Ⅱ';motionButton.title=paused?'Resume orbital motion':'Pause orbital motion';motionButton.setAttribute('aria-label',motionButton.title);motionButton.setAttribute('aria-pressed',String(paused));motionButton.hidden=motionPreference.matches;}
 motionButton.onclick=()=>{paused=!paused;syncMotion();};
 motionPreference.addEventListener?.('change',e=>{paused=e.matches;syncMotion();});
 document.addEventListener('visibilitychange',syncMotion);
 if(typeof IntersectionObserver==='function'){const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;syncMotion();},{threshold:.01});observer.observe(orbit);}
 syncMotion();
-ids.forEach((id,index)=>{const b=makeButton('mdEcoPlanet mdEcoSlot'+index);b.dataset.brand=id;b.dataset.ecoProduct=id;b.setAttribute('aria-label',name(id));b.setAttribute('aria-pressed','false');b.title=name(id);const img=n('img','');img.src=productLogo(id);img.alt='';img.width=48;img.height=48;img.decoding='async';b.append(img);b.onclick=()=>{setTheme(id);go(id);};buttons.set(id,b);orbit.append(b);});
+const carriers=['inner','outer'].map(size=>{const carrier=n('div','mdEcoCarrier mdEcoCarrier-'+size);orbit.append(carrier);return carrier;});
+ids.forEach((id,index)=>{const slot=n('div','mdEcoPlanetSlot mdEcoSlot'+index),upright=n('div','mdEcoUpright');const b=makeButton('mdEcoPlanet');b.dataset.brand=id;b.dataset.ecoProduct=id;b.setAttribute('aria-label',name(id));b.setAttribute('aria-pressed','false');b.title=name(id);const img=n('img','');img.src=productLogo(id);img.alt='';img.width=48;img.height=48;img.decoding='async';b.append(img);b.onclick=()=>{setTheme(id);go(id);};buttons.set(id,b);upright.append(b);slot.append(upright);carriers[index<5?0:1].append(slot);});
+orbit.addEventListener('pointerdown',e=>{if(e.target.closest('button')){interacting=true;syncMotion();}});
+const releasePointer=()=>{interacting=false;syncMotion();};window.addEventListener('pointerup',releasePointer);window.addEventListener('pointercancel',releasePointer);
+
 panel.append(orbit);
 const footer=n('div','mdEcoFooter');status=n('span','mdEcoStatus');status.setAttribute('aria-live','polite');footer.append(status,n('small','','Select an app to personalize the website and explore its details below.'));panel.append(footer);hero.after(panel);updateSelection();
 document.addEventListener('md:ecosystem-render',()=>{updateSelection();if(pending)go(pending);});
-/* A return link stays with the selected card without altering the original card actions. */
-const back=n('a','mdEcoReturn','Back to ecosystem ↑');back.href='#md-ecosystem';products.querySelector('.heading')?.append(back);
+/* Return to constellation only after a user chooses a product and scrolls beyond it. */
+returnButton=makeButton('mdEcoQuickReturn');returnButton.hidden=true;returnButton.setAttribute('aria-label','Return to MD Ecosystem');returnButton.title='Return to MD Ecosystem';
+const returnSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');returnSvg.setAttribute('viewBox','0 0 32 24');returnSvg.setAttribute('aria-hidden','true');returnSvg.setAttribute('fill','none');returnSvg.setAttribute('stroke','currentColor');returnSvg.setAttribute('stroke-width','1.7');returnSvg.innerHTML='<ellipse cx="10" cy="12" rx="9" ry="6" transform="rotate(-38 10 12)"/><circle cx="10" cy="12" r="2"/><path d="M25 19V5m-5 5 5-5 5 5" stroke-linecap="round" stroke-linejoin="round"/>';returnButton.append(returnSvg,n('span','','Ecosystem'));document.body.append(returnButton);
+function syncReturn(){if(!returnButton)return;const bottom=panel.getBoundingClientRect().bottom;returnButton.hidden=!returnArmed||!selected||bottom>0;}
+let returnFrame=0;function scheduleReturn(){if(returnFrame)return;returnFrame=requestAnimationFrame(()=>{returnFrame=0;syncReturn();});}
+window.addEventListener('scroll',scheduleReturn,{passive:true});window.addEventListener('resize',scheduleReturn,{passive:true});
+returnButton.onclick=()=>{returnArmed=false;returnButton.hidden=true;title.tabIndex=-1;title.focus({preventScroll:true});panel.scrollIntoView({block:'start',behavior:motionPreference.matches?'instant':'smooth'});};
+syncReturn();
 })();
