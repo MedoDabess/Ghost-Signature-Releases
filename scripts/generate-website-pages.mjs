@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 const template=fs.readFileSync('tests/fixtures/website-shell.html','utf8');
 const sections={};
-for(const id of ['products','progress','comparison','resources','about']){
+for(const id of ['products','progress','comparison','resources','pulse','about']){
  const start=template.indexOf('<section id="'+id+'">'),end=template.indexOf('</section>',start);
  if(start<0||end<0)throw Error('Missing section '+id);
  sections[id]=template.slice(start,end+10);
@@ -16,6 +16,7 @@ const pages=[
  ['development','Development','progress','Follow verified development progress and upcoming features.','M3 12h4l3-7 4 14 3-7h4'],
  ['comparison','Comparison','comparison','Compare published versions and verified performance.','M4 20V10h4v10m3 0V4h4v16m3 0v-7h3v7'],
  ['resources','Resources','resources','Official user guides, releases and support resources.','M12 7C9 4 5 4 2 5v15c4-1 7 0 10 2 3-2 6-3 10-2V5c-3-1-7-1-10 2Zm0 0v15'],
+ ['pulse','MD Pulse','pulse','Ideas, official announcements and the future of MD Softwares.','M2 12h4l3-6 5 12 3-6h5'],
  ['about','About','about','Explore MD Connect, the MD Standard and engineering commitments.','M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 9v6m0-10v.1']
 ];
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
@@ -26,8 +27,9 @@ for(const [key,label,section,description] of pages){
  header=header.replace('</title>','</title><link rel="canonical" href="https://medodabess.github.io/Ghost-Signature-Releases/'+(key==='home'?'':key+'/')+'">');
  header=header.replace(/(href|src)="(md-brand\.svg|style\.css\?[^"]+|locale\.js\?[^"]+|app\.js\?[^"]+)"/g,(_,a,b)=>a+'="'+prefix+b+'"');
  header=header.replace('class="brand" href="#home"','class="brand" href="'+route('home')+'"');
- header=header.replace(/<nav aria-label="Main navigation">[\s\S]*?<\/nav>/,'<nav aria-label="Main navigation">'+pages.map(([k,n,,,d])=>'<a href="'+route(k)+'"'+(k===key?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="'+d+'"/></svg><span>'+n+'</span></a>').join('')+'</nav>');
+ header=header.replace(/<nav aria-label="Main navigation">[\s\S]*?<\/nav>/,'<nav aria-label="Main navigation">'+pages.filter(([k])=>k!=='comparison').map(([k,n,,,d])=>'<a href="'+route(k)+'"'+(k===key||(key==='comparison'&&k==='development')?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="'+d+'"/></svg><span>'+n+'</span></a>').join('')+'</nav>');
  let body=(key==='home'?hero.replace('href="#progress"','href="'+route('development')+'"'):'')+sections[section];
+ if(key==='development'||key==='comparison')body="<nav class=\"sectionNav\" aria-label=\"Development sections\"><a href=\"../development/\" data-dev-tab=\"development\">Live development</a><a href=\"../comparison/\" data-dev-tab=\"comparison\">Version comparison</a><a href=\"../comparison/#performanceCenter\" data-dev-tab=\"performance\">Performance Center</a></nav>" .replace('data-dev-tab="'+key+'"','data-dev-tab="'+key+'" aria-current="location"')+body;
  if(key==='about')body+=report;
  const footer=after.replace('<footer>','<footer><a class="footerReport" href="'+route('about')+'#reportSystem">Report a problem</a>');
  const result=header+'<main id="home">'+body+footer;
