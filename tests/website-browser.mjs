@@ -555,6 +555,45 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   }}finally{await routeBrowser.close();}
  }
 
+// MD Next Evolution: exercise real published routes and local-only verification.
+for(const engine of [chromium,webkit,firefox]){
+ const candidate=await engine.launch({headless:true});
+ try{
+  const q=await candidate.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+  const errors=[];q.on('pageerror',e=>errors.push(e.message));
+  await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Offline fixture'}));
+  const base=url+'/site/';
+  await q.goto(base);await q.locator('#productList .product').first().waitFor();
+  assert.equal(await q.locator('#md-ecosystem .mdxPlanet').count(),16);
+  await q.locator('[data-mdx-product="ghost-signature"]').click();
+  assert.equal(await q.locator('[data-mdx-product="ghost-signature"]').getAttribute('aria-pressed'),'true');
+  assert.match(await q.locator('.mdxOrbitDetail').textContent(),/MGhost Signature/);
+  await q.locator('.mdxOrbitDetail button').click();assert(await q.locator('#product-details-dialog').isVisible());
+  await q.locator('#product-details-dialog .productDialogClose').click();
+  await q.locator('#md-experience .mdxPrimary').click();await q.locator('#md-experience .mdxPrimary').click();await q.locator('#md-experience .mdxPrimary').click();
+  assert.match(await q.locator('.mdxDemoResult').textContent(),/No real encryption/);
+  assert(await q.locator('#md-experience .mdxPrimary').isDisabled());
+  await q.locator('#md-experience .mdxActions button').first().click();assert.equal(await q.locator('.mdxDemoStep[data-step=done]').count(),0);
+  await q.keyboard.press('Control+k');await q.locator('#site-search-input').fill('Performance Lab');assert.match(await q.locator('.siteSearchResults').textContent(),/MD Performance Lab/);await q.keyboard.press('Escape');
+  await q.goto(base+'development/');await q.locator('#md-mission .mdxMiniCard').first().waitFor();
+  assert.equal(await q.locator('#md-mission .mdxMiniCard').count(),manifest.products.length);
+  assert.equal(await q.locator('#md-mission a').getAttribute('href'),'#progress');
+  await q.locator('#md-mission .mdxMiniCard button').first().click();assert(await q.locator('#progress-product').isVisible());
+  await q.goto(base+'comparison/');await q.locator('#md-evolution .mdxVersion').first().waitFor();
+  assert(await q.locator('#md-performance-lab .mdxMiniCard').count()>0);
+  await q.locator('#md-evolution .mdxVersion').first().click();assert(await q.locator('#md-evolution .mdxVersion[aria-pressed=true]').count()===1);
+  await q.locator('#md-performance-lab select').first().selectOption('md-launcher');assert.match(await q.locator('#md-performance-lab').textContent(),/Simulated Launcher UI baseline|Matched pair/);
+  await q.goto(base+'about/');await q.locator('#md-trust input[type=file]').setInputFiles({name:'sample.txt',mimeType:'text/plain',buffer:Buffer.from('abc')});
+  await q.locator('#md-trust input[type=text]').fill('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+  await q.getByRole('button',{name:'Compute SHA-256'}).click();
+  await q.waitForFunction(()=>document.querySelector('.mdxHashResult').textContent.includes('Checksum matches.'));
+  await q.locator('#md-trust input[type=text]').fill('0'.repeat(64));assert.match(await q.locator('.mdxHashResult').textContent(),/Checksum mismatch/);
+  await q.goto(base+'resources/');assert(await q.locator('#md-developer').isVisible());
+  assert.deepEqual(errors,[]);await q.close();
+  console.log('PASS MD Next Evolution interactive routes '+engine.name());
+ }finally{await candidate.close();}
+}
+
 // Independent responsive smoke matrix: real engines, mocked external services.
 for(const engine of [chromium,webkit,firefox]){
  const b=await engine.launch({headless:true});

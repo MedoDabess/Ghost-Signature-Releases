@@ -1283,3 +1283,21 @@ body[data-site-page] #products .ecosystemGrid>[data-brand]:hover,body[data-site-
 .mdxSlot13{left:7.438%;top:56.120%}
 .mdxSlot14{left:10.886%;top:32.137%}
 .mdxSlot15{left:26.752%;top:13.826%}
+
+/* Pointer-responsive, low-cost illumination; no canvas or persistent animation loop. */
+.mdxEvolution .hero::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--product-color,var(--accent)) 8%,transparent),transparent 65%);opacity:.7}
+.mdxEvolution .hero{isolation:isolate}
+.mdxEvolution .hero[data-mdx-glow=left]::before{background-position:-12vw 0}
+.mdxEvolution .hero[data-mdx-glow=right]::before{background-position:12vw 0}
+.mdxEvolution .hero[data-mdx-glow=center]::before{background-position:0 0}
+.mdxPlanet[aria-pressed=true] .mdxLogo{animation:mdxMarkReveal .24s ease-out}
+@keyframes mdxMarkReveal{from{opacity:.55;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+.mdxEvolution .siteLoadStatus:not([hidden])::before{content:"";display:inline-block;vertical-align:middle;width:24px;height:18px;margin-inline-end:8px;background:url('md-brand.svg') center/contain no-repeat;animation:mdxLoadPulse 1.8s ease-in-out infinite}
+@keyframes mdxLoadPulse{50%{opacity:.45}}
+.mdxDemoWorkspace{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:12px;padding:16px 0 0}
+.mdxSampleImage,.mdxSampleApp,.mdxInspector{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px;display:grid;align-content:center;gap:6px;min-width:0;min-height:85px}
+.mdxSampleImage{background:radial-gradient(ellipse at 35% 25%,#6076d2,#17223f 70%);color:#fff;text-align:center;min-height:120px}.mdxSampleImage span{font-size:35px;font-weight:800;letter-spacing:-.1em}.mdxSampleImage small{font-size:10px;letter-spacing:.1em}
+.mdxSampleApp small,.mdxInspector span{color:var(--muted);font-size:12px}
+@media(max-width:1270px){.mdxKey{display:none}.mdxEvolution .siteSearchButton:has(.mdxKey){width:44px;display:grid;padding:0}}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}}
+@media(prefers-reduced-motion:reduce){.mdxEvolution .siteLoadStatus::before,.mdxPlanet[aria-pressed=true] .mdxLogo{animation:none!important}}
