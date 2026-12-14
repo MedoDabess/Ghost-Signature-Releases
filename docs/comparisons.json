@@ -749,47 +749,51 @@
               "text": "In-place updates and relaunch from 1.5.3 updater; MD Launcher is still required."
             },
             "logo": {
-              "state": "unknown",
-              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+              "state": "available",
+              "text": "Native signature customization, hidden-logo handling and glyph/visual-mask source; individual installed acceptance not separately verified."
             },
             "profiles": {
-              "state": "unknown",
-              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+              "state": "available",
+              "text": "Native signature profile controls and local profile storage implementation."
             },
             "batch": {
-              "state": "unknown",
-              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+              "state": "available",
+              "text": "Native batch sign and verify implementation and workspace."
             },
             "lab": {
-              "state": "unknown",
-              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+              "state": "available",
+              "text": "Native compression laboratory panel and processing implementation."
             },
             "menus": {
-              "state": "unknown",
-              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+              "state": "available",
+              "text": "Native desktop workspace navigation and shell controls."
             },
             "recent": {
-              "state": "unknown",
-              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+              "state": "available",
+              "text": "Native recent-file list and local preferences controls."
             },
             "brush": {
-              "state": "unknown",
-              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+              "state": "available",
+              "text": "Native editor brush/eraser and drawing controls."
             },
             "adjustments": {
-              "state": "unknown",
-              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+              "state": "available",
+              "text": "Native editor adjustment controls and advanced edit module."
             },
             "format-changer": {
-              "state": "unknown",
-              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+              "state": "available",
+              "text": "Native Image Format Changer uses the native codec."
             },
             "image-compressor": {
-              "state": "unknown",
-              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+              "state": "available",
+              "text": "Native Image Compressor uses the native codec."
+            },
+            "reporting": {
+              "state": "available",
+              "text": "Native report panel and explicit-consent reporting implementation. Live service delivery requires separate verification."
             }
           },
-          "evidence": "Official 1.6.0 changelog, published 2026-12-12, and native-v16 source inspection. Source inspection does not establish individual installed runtime acceptance. Live announcement delivery is unverified.",
+          "evidence": "Official 1.6.0 release changelog (2026-12-12); official preparation workflow run 48955535001 passed native release regression, build, signing and signed installer upgrade steps. Feature availability is based on the native source and published notes; individual interactive acceptance and live announcement delivery are separate.",
           "performanceNotes": [
             "Matched core JPEG encoding at 92% quality was faster than 1.5.3, with full 4:4:4 chroma.",
             "First visible Windows window appeared later than in 1.5.3. Exact numerical benchmark results are not yet linked to this website record."
@@ -920,6 +924,10 @@
         {
           "id": "installation",
           "label": "In-place installation / relaunch"
+        },
+        {
+          "id": "reporting",
+          "label": "Report a problem"
         }
       ],
       "metricDefinitions": [
