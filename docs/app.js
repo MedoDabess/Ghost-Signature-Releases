@@ -606,7 +606,7 @@ function languageComparisonSlot(productId,versions){
 }
 function languageEntries(product,v){
  const record=languageSnapshot?.archive?.[product]?.[v];
- const scopes=['signed-preparation','publish-build','source-tag'];
+ const scopes=['signed-preparation','publish-build','source-tag','native-runtime-tree'];
  if(!record||!scopes.includes(record.scope))return null;
  const entries=Object.entries(record.languages||{}).filter(([name,bytes])=>name.length>0&&name.length<=80&&Number.isSafeInteger(bytes)&&bytes>0).sort((a,b)=>b[1]-a[1]);
  const total=entries.reduce((sum,[,bytes])=>sum+bytes,0);
@@ -615,9 +615,9 @@ function languageEntries(product,v){
 function renderLanguageSection(section){
  const expanded=section.querySelector('.languageAdvantages')?.open||false;
  const versions=section.dataset.versions.split(','),product=section.dataset.productId,sets=versions.map(v=>languageEntries(product,v));
- section.replaceChildren(el('h4','','Languages Used'),el('p','subtle','Source composition by version · measured by GitHub Linguist using code bytes, not runtime performance.'));
+ section.replaceChildren(el('h4','','Languages Used'),el('p','subtle','Source composition by version · code bytes from verified release source, not runtime performance. Native runtime and historical whole-source scopes may differ.'));
  const cols=el('div','languageCompareColumns');cols.dataset.count=String(versions.length);
- const scopes={'signed-preparation':'Signed release preparation source','publish-build':'Published build source','source-tag':'Version-tagged source'};
+ const scopes={'signed-preparation':'Signed release preparation source','publish-build':'Published build source','source-tag':'Version-tagged source','native-runtime-tree':'Official preparation source · native-v16/src (runtime Rust only)'};
  versions.forEach((v,i)=>{
   const card=el('div','languageStats'),data=sets[i];card.dataset.version=v;card.append(el('h5','','v'+v));
   if(!data){if(section.dataset.productId==='ghost-signature'&&v==='1.6.0'){card.append(el('strong','','Rust · Iced'),el('p','subtle','All first-party desktop runtime code is Rust. Packaging and operating-system dependencies are outside that scope. Exact GitHub Linguist code-byte statistics for the signed release are pending.'));}else card.append(el('p','subtle','Verified historical language statistics are not available yet.'));cols.append(card);return;}
@@ -628,11 +628,11 @@ function renderLanguageSection(section){
    const row=el('li','languageStatsItem'),dot=el('span','languageStatsDot'),language=el('span','languageStatsName'),value=el('span','subtle');
    dot.style.backgroundColor=color;dot.setAttribute('aria-hidden','true');language.textContent=name;value.textContent=label;row.append(dot,language,value);legend.append(row);
   }
-  card.append(bar,legend,el('p','subtle languageStatsSource',scopes[data.scope]+' · GitHub Linguist'));cols.append(card);
+  card.append(bar,legend,el('p','subtle languageStatsSource',scopes[data.scope]+(data.scope==='native-runtime-tree'?' · GitHub tree bytes':' · GitHub Linguist')));cols.append(card);
  });section.append(cols);
  const names=[...new Set(sets.flatMap(x=>x?x.entries.map(([n])=>n):[]))];
  if(!names.length)return;
- if(sets.length===2&&sets.every(Boolean)){
+ if(sets.length===2&&sets.every(Boolean)&&!sets.some(x=>x.scope==='native-runtime-tree')){
   const [before,after]=sets.map(x=>new Map(x.entries)),added=names.filter(n=>!before.has(n)&&after.has(n)),removed=names.filter(n=>before.has(n)&&!after.has(n));
   const changes=el('div','languageChanges');
   changes.append(el('p','',added.length?'Added in v'+versions[1]+': '+added.join(', '):'No newly introduced languages.'),el('p','',removed.length?'Absent from v'+versions[1]+': '+removed.join(', '):'No languages removed.'));
