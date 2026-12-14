@@ -12,6 +12,15 @@ function safeLink(url){const u=new URL(url);if(u.protocol!=='https:'||u.hostname
 function link(label,url,cls='btn'){const a=el('a',cls,label);a.href=safeLink(url);return a;}
 function theme(light){document.documentElement.classList.toggle('light',light);$('theme').setAttribute('aria-checked',String(light));try{localStorage.setItem('md-studio-theme',light?'light':'dark');}catch(_){}}
 localizeStatic();
+// Keep anchored navigation below the full responsive sticky header.
+const stickyHeader=document.querySelector('body > header.top');
+function syncHeaderOffset(){
+ if(stickyHeader)document.documentElement.style.setProperty('--sticky-header-height',Math.ceil(stickyHeader.getBoundingClientRect().height)+'px');
+}
+syncHeaderOffset();
+if(stickyHeader&&typeof ResizeObserver==='function')new ResizeObserver(syncHeaderOffset).observe(stickyHeader);
+window.addEventListener('resize',syncHeaderOffset,{passive:true});
+window.addEventListener('load',syncHeaderOffset,{once:true});
 let light=false;try{light=localStorage.getItem('md-studio-theme')==='light';}catch(_){}theme(light);$('theme').onclick=()=>theme(!document.documentElement.classList.contains('light'));
 const states={complete:'Complete',testing:'Testing',development:'In Development',planned:'Not Started',ready:'Ready',released:'Released'};
 const developmentFeatureStates={...states,testing:'Done – Testing'};
@@ -424,7 +433,7 @@ function comparisonDeltaLabel(m){
 }
 function compareMetric(m,from,to){
  const row=el('div','compareMetric'),head=el('div','compareMetricHead');head.append(el('strong','',m.label));row.append(head);
- const delta=comparisonDeltaLabel(m);head.append(delta);
+ const delta=m.nativeReference?el('span','compareUnknown','No matched benchmark'):comparisonDeltaLabel(m);head.append(delta);
  if(m.referenceOnly)delta.title=t('Separate benchmark runs; observed difference only, not a verified performance change.');
  const valid=n=>Number.isFinite(n)&&n>=0;
  if(!valid(m.before)&&!valid(m.after)||!m.referenceOnly&&(!valid(m.before)||!valid(m.after))){
@@ -451,9 +460,9 @@ function independentBenchmark(product,version,id){
  }
  return null;
 }
-function independentMetric(def,product,from,to){
+function independentMetric(def,product,from,to,nativeReference=false){
  const before=independentBenchmark(product,from,def.id),after=independentBenchmark(product,to,def.id);
- return compareMetric({...def,before:before?.value??null,after:after?.value??null,beforeDetail:before?.detail,afterDetail:after?.detail,referenceOnly:true},from,to);
+ return compareMetric({...def,before:before?.value??null,after:after?.value??null,beforeDetail:before?.detail,afterDetail:after?.detail,referenceOnly:true,nativeReference},from,to);
 }
 const missingFeature={state:'unknown',text:'Not documented for this version'};
 const featureStates={available:'Available',improved:'Available',unavailable:'Not available',unknown:'Not verified'};
@@ -511,8 +520,19 @@ function renderComparisons(data,manifest,live){
  const pair=product.benchmarks.find(x=>x.from===from&&x.to===to||x.from===to&&x.to===from);
  if(pair?.detail)metrics.append(el('p','subtle',pair.detail));
  if(!pair&&product.id==='ghost-signature'){
- metrics.append(el('p','subtle','No matched benchmark for these two versions yet. Bars and Better/Worse percentages show observed differences between separate benchmark runs, for reference only. Test environment differences may affect these numbers; they are not verified version-to-version performance improvements.'));
- for(const def of product.metricDefinitions){if(def.optional&&!independentBenchmark(product,from,def.id)&&!independentBenchmark(product,to,def.id))continue;metrics.append(independentMetric(def,product,from,to));}
+ const nativeReference=from==='1.6.0'||to==='1.6.0';
+ metrics.append(el('p','subtle',nativeReference?'No matched benchmark for these two versions yet. Verified measurements for each selected release are shown side by side where available. The native 1.6.0 benchmark uses different workloads or runtime measurements from older browser benchmarks; missing values are not zero, and no Better/Worse percentage is calculated.':'No matched benchmark for these two versions yet. Bars and Better/Worse percentages show observed differences between separate benchmark runs, for reference only. Test environment differences may affect these numbers; they are not verified version-to-version performance improvements.'));
+ const referenceGroups=new Map();
+ for(const def of product.metricDefinitions){
+  const before=independentBenchmark(product,from,def.id),after=independentBenchmark(product,to,def.id);
+  if((nativeReference||def.optional)&&!before&&!after)continue;
+  if(nativeReference&&def.group&&!referenceGroups.has(def.group)){
+   const group=el('details','featureDisclosure measurementGroup'),summary=el('summary','featureDisclosureSummary');
+   summary.append(el('strong','',def.group),el('span','featureDisclosureToggle'));group.append(summary);metrics.append(group);referenceGroups.set(def.group,group);
+  }
+  const target=referenceGroups.get(def.group)||metrics;
+  target.append(independentMetric(def,product,from,to,nativeReference));
+ }
  }else{
  const disclosures=new Map();
  for(const def of product.metricDefinitions){

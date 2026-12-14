@@ -1,5 +1,8 @@
 'use strict';
 const ARABIC = {
+  "No matched benchmark": "لا يوجد اختبار أداء متكافئ",
+  "No matched benchmark for these two versions yet. Verified measurements for each selected release are shown side by side where available. The native 1.6.0 benchmark uses different workloads or runtime measurements from older browser benchmarks; missing values are not zero, and no Better/Worse percentage is calculated.": "لا يوجد اختبار أداء متكافئ لهذين الإصدارين حتى الآن. تُعرض القياسات الموثقة لكل إصدار بجانب الآخر عند توفرها. تختلف اختبارات الإصدار الأصلي 1.6.0 عن اختبارات المتصفح القديمة في أحمال العمل أو قياسات التشغيل؛ القيم المفقودة ليست صفراً، ولا تُحسب نسبة تحسن أو تراجع.",
+
   "Reduced JPEG export time using a native Rust encoder.": "تقليل وقت تصدير JPEG باستخدام مشفّر أصلي مكتوب بلغة Rust.",
   "Updated the MGhost Signature logo in the native app and Windows packaging.": "تحديث شعار MGhost Signature في التطبيق الأصلي وحزمة التثبيت على ويندوز.",
   "Rounded the MGhost Signature icon in the native app, Windows packaging, launcher, and website.": "تدوير زوايا أيقونة MGhost Signature في التطبيق الأصلي وحزمة تثبيت ويندوز واللانشر والموقع.",
