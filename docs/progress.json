@@ -696,28 +696,28 @@
       "next": {
         "version": "1.0.0",
         "title": "MD System Monitor — Initial Release",
-        "summary": "Owner-approved first release: safe cleaning, live system monitoring, process management and PC optimization. Development implementation has not yet been verified.",
-        "status": "planned",
+        "summary": "The native Windows rebuild is in development. Overview, one-click temporary-file cleanup, and initial Health Check and Smart Boost settings are available in the development build. Final visual and release approval are pending.",
+        "status": "development",
         "milestones": [
           {
             "id": "foundation",
             "title": "Foundation & native architecture",
             "detail": "Benchmark native UI frameworks; establish modular Windows app and shared UI shell. Integrate the exact approved logo; consistent navigation and light/dark/system themes.",
-            "status": "planned",
+            "status": "development",
             "checks": []
           },
           {
             "id": "monitoring",
             "title": "Dashboard & live monitoring",
             "detail": "Six live cards, PC Health, resource activity, suggestions and original status strip; direct safe Boost. CPU, RAM, GPU, disk, network, temperature and battery where available. Bounded charts and low-overhead monitoring.",
-            "status": "planned",
+            "status": "development",
             "checks": []
           },
           {
             "id": "cleaner",
             "title": "Cleaning engine",
             "detail": "Safe allowlisted temporary files, scan, preview and actual reclaimed bytes. Review app/browser cache and disposable files; protect personal data. Progress, errors, cancellation and local history.",
-            "status": "planned",
+            "status": "development",
             "checks": []
           },
           {
@@ -730,8 +730,8 @@
           {
             "id": "optimization",
             "title": "Smart Boost & Health Check",
-            "detail": "Separate reviewed optimization workflow with real before/after results. Explainable scan, severity, recommendations and history.",
-            "status": "planned",
+            "detail": "Opt-in automatic optimization with a shared cleanup lock, cooldown and actual results. Explainable scan, severity, recommendations and history.",
+            "status": "development",
             "checks": []
           },
           {
@@ -745,20 +745,20 @@
             "id": "integration",
             "title": "Settings & ecosystem integration",
             "detail": "Theme, privacy, notifications, opt-in scheduling and tray. Verified catalog/update integration and progress synchronization.",
-            "status": "planned",
+            "status": "development",
             "checks": []
           },
           {
             "id": "windows",
             "title": "Windows validation",
             "detail": "Native Windows functional and safety tests on the self-hosted runner.",
-            "status": "planned",
+            "status": "testing",
             "checks": [
               {
                 "id": "windows-validation",
                 "title": "Windows functional and safety acceptance",
                 "detail": "Pass native Windows tests with evidence.",
-                "status": "planned",
+                "status": "testing",
                 "gateWeight": 3
               }
             ]
@@ -791,42 +791,42 @@
             {
               "title": "Native Rust framework & architecture",
               "detail": "Benchmark native UI frameworks; establish modular Windows app and shared UI shell.",
-              "status": "planned",
+              "status": "development",
               "milestone": "foundation",
               "weight": 5
             },
             {
               "title": "Official branding & accessibility",
               "detail": "Integrate the exact approved logo; consistent navigation and light/dark/system themes.",
-              "status": "planned",
+              "status": "development",
               "milestone": "foundation",
               "weight": 3
             },
             {
               "title": "Dashboard & one-click Boost",
               "detail": "Six live cards, PC Health, resource activity, suggestions and original status strip; direct safe Boost.",
-              "status": "planned",
+              "status": "development",
               "milestone": "monitoring",
               "weight": 5
             },
             {
               "title": "Live resource monitoring",
               "detail": "CPU, RAM, GPU, disk, network, temperature and battery where available.",
-              "status": "planned",
+              "status": "development",
               "milestone": "monitoring",
               "weight": 6
             },
             {
               "title": "Resource history & adaptive sampling",
               "detail": "Bounded charts and low-overhead monitoring.",
-              "status": "planned",
+              "status": "development",
               "milestone": "monitoring",
               "weight": 3
             },
             {
               "title": "Quick Clean",
               "detail": "Safe allowlisted temporary files, scan, preview and actual reclaimed bytes.",
-              "status": "planned",
+              "status": "development",
               "milestone": "cleaner",
               "weight": 4
             },
@@ -840,7 +840,7 @@
             {
               "title": "Cleaning history & cancellation",
               "detail": "Progress, errors, cancellation and local history.",
-              "status": "planned",
+              "status": "development",
               "milestone": "cleaner",
               "weight": 3
             },
@@ -860,15 +860,15 @@
             },
             {
               "title": "Smart Boost",
-              "detail": "Separate reviewed optimization workflow with real before/after results.",
-              "status": "planned",
+              "detail": "Opt-in automatic optimization with a shared cleanup lock, cooldown and actual results.",
+              "status": "development",
               "milestone": "optimization",
               "weight": 5
             },
             {
               "title": "Health Check",
               "detail": "Explainable scan, severity, recommendations and history.",
-              "status": "planned",
+              "status": "development",
               "milestone": "optimization",
               "weight": 5
             },
@@ -882,7 +882,7 @@
             {
               "title": "Settings, alerts & automatic cleanup",
               "detail": "Theme, privacy, notifications, opt-in scheduling and tray.",
-              "status": "planned",
+              "status": "development",
               "milestone": "integration",
               "weight": 3
             },
@@ -905,11 +905,11 @@
             "title": "Native implementation and verification",
             "detail": "Complete all milestones and provide Windows build, tests, benchmarks and owner acceptance.",
             "impact": "Required before official v1.0.0 release",
-            "status": "planned"
+            "status": "development"
           }
         ],
         "notes": [
-          "Planning documents and design requirements are prepared; no implementation points are awarded without evidence.",
+          "The clean reconstruction has individually captured Windows previews and isolated temporary-file safety tests. The development build does not mark unfinished milestones complete.",
           "Performance targets: 10–25 MB background RAM, 30–70 MB active UI RAM, 0–0.5% idle CPU, under one second cold launch. Targets are not measured results.",
           "Completion estimate and language statistics remain pending until verified.",
           "No public release or installer has been verified."
