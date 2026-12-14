@@ -1475,3 +1475,21 @@ html:root[data-md-product-theme] :is(#progress,#comparisonList .compareMetric,#c
 body[data-site-page],body[data-site-page] header.top{transition:background-color .34s ease,color .34s ease,border-color .34s ease}
 body[data-site-page] :is(.btn,.themeTrack,.mdEcoQuickReturn,.mdEcoReset,.mdEcoMotion){transition:background-color .34s ease,color .34s ease,border-color .34s ease,box-shadow .34s ease}
 @media(prefers-reduced-motion:reduce){html:root,body[data-site-page],body[data-site-page] header.top,body[data-site-page] :is(.btn,.themeTrack,.mdEcoQuickReturn,.mdEcoReset,.mdEcoMotion){transition:none!important}#md-ecosystem .mdEcoTooltip{animation:none}}
+
+/* Compact shared footer — original copyright, trust statement and support link retained. */
+body[data-site-page] footer{display:block;width:100%;padding-top:0;padding-bottom:max(24px,env(safe-area-inset-bottom));box-sizing:border-box}
+body[data-site-page] .mdFooterShell{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:18px 0 0;border-top:1px solid var(--line)}
+.mdFooterIdentity{display:grid;gap:4px;min-width:0}
+.mdFooterCopyright{font-size:13px;font-weight:650;color:var(--text);line-height:1.45}
+.mdFooterTrust{font-size:12px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+.mdFooterActions{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+body[data-site-page] footer .mdFooterActions .footerReport{order:0;display:inline-flex;align-items:center;min-height:44px;line-height:1.4;font-size:12px;white-space:nowrap}
+body[data-site-page] footer .siteBackTop{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--accent);transition:background-color .2s,border-color .2s,color .2s}
+.siteBackTop svg{display:block;width:21px;height:21px;pointer-events:none}
+body[data-site-page] footer .siteBackTop:hover{border-color:var(--accent);background:var(--panel)}
+@media(max-width:600px){
+ body[data-site-page] .mdFooterShell{grid-template-columns:minmax(0,1fr);gap:10px;padding-top:16px}
+ .mdFooterIdentity{gap:5px}
+ .mdFooterActions{justify-content:space-between;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){body[data-site-page] footer .siteBackTop{transition:none}}

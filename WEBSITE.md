@@ -78,3 +78,6 @@ Rotated carrier boxes can overflow their containing layout even when the actual 
 
 ### Tooltip and palette refinement (preview 6)
 Product names and live release/development/planned status appear on desktop hover and keyboard focus; tooltip is non-interactive, hidden on touch/scroll/click/Escape. Typed color tokens interpolate over 340 ms, no page overlay or layout change; reduced motion disables transitions. Existing progress gradients, app and family artwork and touch handlers are preserved.
+
+### Shared footer polish (preview 7)
+Preserved copyright, official releases/privacy-first statement and original Report a problem link. Grouped identity and support actions responsively; icon-only back-to-top has an accessible label and retains reduced-motion-aware scrolling. No product artwork, ecosystem, report form or release data changes.

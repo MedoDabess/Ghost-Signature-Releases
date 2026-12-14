@@ -581,6 +581,22 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
  assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  assert.deepEqual(errors,[]);await q.close();console.log('PASS Orbit center, ecosystem palette, reduced motion and quick return');
 }
+// Shared footer: support link stays intact, accessible arrow, mobile layout.
+{
+ const q=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',hasTouch:true});
+ await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Offline fixture'}));
+ for(const route of ['','development/','about/']){
+  await q.goto(url+'/site/'+route);const foot=q.locator('footer .mdFooterShell');await foot.waitFor();
+  assert.equal(await foot.locator('.footerReport').count(),1);
+  assert.match(await foot.locator('.footerReport').getAttribute('href'),/#reportSystem$/);
+  assert.equal(await foot.locator('.siteBackTop').getAttribute('aria-label'),'Back to top');
+  assert.equal(await foot.locator('.siteBackTop').textContent(),'');
+  assert.equal(await foot.locator('.siteBackTop svg').count(),1);
+  await foot.scrollIntoViewIfNeeded();await foot.locator('.siteBackTop').click();
+  await q.waitForFunction(()=>scrollY<=1);
+  assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ }await q.close();console.log('PASS organized shared footer and accessible back-to-top arrow');
+}
 // Tooltip and palette transition: hover/focus only; no interception of product taps.
 {
  const q=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
