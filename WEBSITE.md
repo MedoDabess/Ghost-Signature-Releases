@@ -63,3 +63,11 @@ At the owner's request, Arabic is hidden from the public website until further d
 
 ## Refresh navigation
 An actual browser reload selects `#progress` (What's next) and positions the page after the initial asynchronous product render. Explicit links on a first visit are preserved. Manual navigation cancels the pending initial scroll; periodic live-data refreshes do not change the selected section. Chromium and WebKit browser tests cover reload navigation and manual section selection.
+
+## MD Next Evolution (preview branch)
+
+The new visual experience reuses the existing release, progress, comparison, reporting, and localization engines. New public experiences: product constellation, Mission Control, Evolution, Performance Lab, Command Center navigation, Trust Center local SHA-256, browser-only workflow previews, and knowledge/developer resource navigation. No private runner log, native device telemetry, payments, authentication, membership enrollment or unsupported integration is exposed.
+
+Commercial foundations remain disabled. Future MD ID, memberships, licenses, payments and optional cloud sync must be enabled only by server-side authorization and centralized, default-off feature flags, with staged rollout, a kill switch, and offline/free functionality preserved. Do not ship fake account UI or client-side entitlement enforcement. Current MD Pulse and Insider retain their existing behavior.
+
+All original product marks, weighted readiness colors, data sources and reporting endpoints remain unchanged. Benchmark values are drawn from the published comparison catalog; the experience previews are explicitly simulated. The Trust Center computes hashes locally and does not upload files or certify signatures. New sections are currently English until reviewed Arabic strings are approved. Do not merge until cross-browser checks pass.
