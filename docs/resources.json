@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-14",
+  "products": {
+    "md-launcher": {
+      "guide": {
+        "url": "https://github.com/MedoDabess/MD-Launcher-Releases#readme",
+        "version": "1.0.2"
+      },
+      "releases": "https://github.com/MedoDabess/MD-Launcher-Releases/releases",
+      "topics": [
+        {
+          "category": "setup",
+          "title": "Installation & system requirements",
+          "version": "1.0.2",
+          "text": "The published installer targets Windows x64. Download the official setup executable, run it, follow the prompts and open MD Launcher from the Start menu. Detailed CPU, RAM and storage minimums have not been published in this catalog.",
+          "source": "https://github.com/MedoDabess/MD-Launcher-Releases#1-download-and-install"
+        },
+        {
+          "category": "help",
+          "title": "Installing and updating applications",
+          "version": "1.0.2",
+          "text": "The published guide describes Apps, Refresh, Install, Choose version, Open, Update and Uninstall. The .sig and latest.json files are used by the in-app updater, not as first-time installers.",
+          "source": "https://github.com/MedoDabess/MD-Launcher-Releases#3-install-update-open-and-uninstall-ghost-signature"
+        }
+      ]
+    },
+    "ghost-signature": {
+      "guide": {
+        "url": "https://github.com/MedoDabess/Ghost-Signature-Releases#readme",
+        "version": "1.5.1"
+      },
+      "changelog": "https://github.com/MedoDabess/Ghost-Signature-Releases/blob/main/CHANGELOG.md",
+      "releases": "https://github.com/MedoDabess/Ghost-Signature-Releases/releases",
+      "topics": [
+        {
+          "category": "setup",
+          "title": "Installation & system requirements",
+          "version": "1.6.0",
+          "text": "The released native Rust desktop build targets Windows x64. Setup requires MD Launcher and supports updating an existing installation. Exact minimum CPU, RAM and storage requirements for 1.6.0 are not published in this catalog.",
+          "source": "https://github.com/MedoDabess/Ghost-Signature-Releases/blob/main/CHANGELOG.md#160--2026-12-12"
+        },
+        {
+          "category": "help",
+          "title": "Protecting original images",
+          "version": "1.6.0",
+          "text": "Keep original images. Re-encoding and lossy compression may remove hidden signatures; JPEG protection remains experimental. Image processing runs locally. Reports require explicit consent.",
+          "source": "https://github.com/MedoDabess/Ghost-Signature-Releases/blob/main/CHANGELOG.md#160--2026-12-12"
+        },
+        {
+          "category": "compatibility",
+          "title": "Signature compatibility",
+          "version": "1.6.0",
+          "text": "The published changelog states that the native engine supports existing signature formats and verification workflows. No universal format or round-trip compatibility certification is claimed.",
+          "source": "https://github.com/MedoDabess/Ghost-Signature-Releases/blob/main/CHANGELOG.md#160--2026-12-12"
+        }
+      ]
+    }
+  }
+}
