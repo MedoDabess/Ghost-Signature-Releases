@@ -84,3 +84,6 @@ Preserved copyright, official releases/privacy-first statement and original Repo
 
 ### Compact resources (preview 8)
 Reduced resource card/row spacing, category height and visual action button dimensions. Source/Open/Download links and historical version labels remain intact; mobile link hit targets remain at least 44px high. Details now sit under their title, not on a separate full-width row. Removed duplicate Performance Center panel, navigation tab and search index entry, leaving the existing comparison measurements and release evidence unchanged.
+
+### Publication gate
+Preview 8 static checks passed; legacy browser fixture failed because registered palette tokens serialize equivalent colors as RGB instead of HEX. Restrict interpolated palette overrides to actual multipage routes; leave legacy fixture's original tokens intact. Preserve latest production progress snapshot when merging. Do not remove preview hosting until public deployment is independently verified.
