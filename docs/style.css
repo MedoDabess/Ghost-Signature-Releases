@@ -969,3 +969,10 @@ body > header.top{position:sticky;top:0;z-index:20;background:var(--bg)}
 @media(max-width:860px){.top nav{grid-template-columns:repeat(5,minmax(0,1fr))}.top nav a{overflow-wrap:anywhere}}
 @media(max-width:380px){.top nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.aboutCard{transition:none}}
+
+/* Keep both selectors on the same desktop row without shrinking the forecast. */
+@media(min-width:1000px){
+ #progressList .comparisonHead{grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr) auto;gap:14px 18px}
+ #progressList .progressSelectors{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px}
+ #progressList .progressSelectorField .comparisonTitleSelect{font-size:clamp(14px,1.4vw,17px)}
+}
