@@ -143,3 +143,22 @@ new Function(communityClient);assert(script.includes('function initPulse()')&&sc
 assert(fs.readFileSync('docs/insider/index.html','utf8').includes('Enrollment not open yet'));assert(!fs.readFileSync('docs/insider/index.html','utf8').includes('id="communityBoard"'));assert.equal((pulseCommunity.match(/id="communityBoard"/g)||[]).length,1);assert(script.includes('function initMobileMenu()'));console.log('PASS dedicated Insider, single voting board, mobile disclosure');
 
 assert(pulseCommunity.includes('data-pulse-view="ideas"')&&pulseCommunity.includes('data-pulse-view="journal"')&&pulseCommunity.includes('communityFilter'));assert(communityClient.includes('votes never change a development state'));console.log('PASS organized Pulse journal and voting roadmap');
+
+// Owner-approved names remain separate from synced product IDs.
+assert(script.includes('function brandedProducts('));
+assert(script.includes("Pixel Loom"));
+assert(script.includes("Reel Motion"));
+assert(script.includes("Curve Forge"));
+assert(script.includes("Papryx"));
+assert(script.includes("Snap Frame"));
+assert(script.includes("Quillane"));
+assert(script.includes("Grid Logic"));
+assert(script.includes("Slidra"));
+assert(script.includes("Mind Pages"));
+assert(script.includes("Vital Core"));
+assert(script.includes("Fynex"));
+assert(script.includes("Monetra"));
+assert(script.includes("Cipher Lock"));
+assert(script.includes("Flux Engine"));
+for(const id of ["md-photo-studio","md-video-studio","md-vector-studio","md-pdf-studio","md-capture","md-writer","md-sheets","md-slides","md-notes","md-system-monitor","md-fynex","md-finance","md-vault","md-flow"]){assert(fs.existsSync('docs/icons/brand-'+id+'.svg'));assert(sharedBrandCss.includes('[data-brand="'+id+'"]'));}
+console.log('PASS approved branding assets and scoped color rules');
