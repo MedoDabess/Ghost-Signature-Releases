@@ -1,5 +1,13 @@
 'use strict';
 const ARABIC = {
+  "apps": "برامج",
+  "tracked apps": "برامج قيد المتابعة",
+  "planned concepts": "أفكار مخططة",
+  "Planned concept": "فكرة مخططة",
+  "DEVELOPMENT STATUS": "حالة التطوير",
+  "PLANNED FEATURES": "الخصائص المخططة",
+  "Not released. Features are proposed and subject to validation; no release date is announced.": "لم يصدر بعد. الخصائص مقترحة وتخضع للاختبار؛ لم يُعلن موعد الإصدار.",
+  "Designed for future MD Connect integration. Availability depends on implementation and testing.": "مصمم للتكامل مستقبلاً مع MD Connect. التوفر يعتمد على التنفيذ والاختبارات.",
   "One Ecosystem.": "منظومة واحدة.",
   "Endless Possibilities.": "إمكانيات بلا حدود.",
   "Discover MD Creative, MD Office and MD Originals. Independent applications, designed to work together through MD Connect as it is developed. Download official releases and follow verified development milestones.": "اكتشف MD Creative وMD Office وMD Originals. تطبيقات مستقلة صُممت للعمل معاً من خلال MD Connect قيد التطوير. حمّل الإصدارات الرسمية وتابع مراحل التطوير الموثقة.",

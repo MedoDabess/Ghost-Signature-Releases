@@ -344,7 +344,7 @@ function getProductDialog(){
  d.addEventListener('close',()=>{
   document.documentElement.classList.remove('productDialogOpen');
   if(dialogTrigger?.isConnected)dialogTrigger.focus({preventScroll:true});
-  else document.querySelector('.product[data-product-id="'+dialogProductId+'"] .productDetailsButton')?.focus({preventScroll:true});
+  else document.querySelector('.product[data-product-id="'+dialogProductId+'"] .productDetailsButton,.ecosystemPlaceholder[data-planned-id="'+dialogProductId+'"] .productDetailsButton')?.focus({preventScroll:true});
   dialogTrigger=null;dialogProductId=null;
  });
  document.body.append(d);productDialog=d;return d;
@@ -407,18 +407,42 @@ function ecosystemIcon(kind){
  const paths={launcher:['M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z'],pen:['m12 19 7-7-3-3-7 7-2 5 5-2Z','m14 11 3 3','M5 19 3 21'],briefcase:['M3 7h18v13H3z','M8 7V4h8v3','M3 12h18','M10 12v2h4v-2'],fingerprint:['M4 12a8 8 0 0 1 16 0','M7 13a5 5 0 0 1 10 0c0 3-.5 6-2 8','M10 13a2 2 0 0 1 4 0c0 4-1 6-2 9','M7 16c0 2-1 3-2 4','M20 15v3','M4 15v1']};
  for(const d of paths[kind]||paths.launcher){const p=document.createElementNS(ns,'path');p.setAttribute('d',d);svg.append(p);}return svg;
 }
+
+const ecosystemPlannedFeatures={"md-pdf-studio":["Edit, merge, split, organize and convert PDF documents.","Smart Submission: prepare files for size and submission requirements.","Target-size compression with quality preview.","OCR, annotations, forms and document integrity checks.","Two-way Acrobat compatibility is a P0 target within the tested scope."],"md-photo-studio":["Non-destructive image editing with layers, masks and adjustments.","Batch processing and reusable export presets.","Local processing and color management.","PSD/PSB editable structure and round-trip fidelity are P0 targets."],"md-vector-studio":["Precision paths, shapes, strokes and gradients.","Artboards, typography and reusable assets.","SVG and vector export with editable structure.","Illustrator format interoperability is a P0 research and testing target."],"md-capture":["Screenshots, region capture and screen recording.","Annotation and fast export.","Direct handoff to other MD applications through MD Connect.","Standard image and video format support."],"md-video-studio":["Responsive timeline editing and proxy workflows.","Clip, audio, transition and export controls.","Hardware-aware processing and reliable output.","Premiere interoperability and licensed codec support require validation."],"md-writer":["Documents, styles, tables, images and page layout.","Academic formatting, references and Arabic/English support.","DOCX import, edit, export and reopen in Word.","MD Connect workflows and reliable PDF export."],"md-sheets":["Formulas, tables, charts and data analysis.","Scalable calculation and large workbook handling.","XLSX round-trip fidelity with Excel.","Linked chart and table handoff to MD Writer and MD Slides."],"md-slides":["Slide layouts, themes, masters and media.","Responsive design tools, transitions and animations.","PPTX round-trip fidelity with PowerPoint.","Linked project assets and presentation export."],"md-notes":["Organize notes, sections, attachments and project references.","Local search and linked knowledge.","OneNote interoperability research and safe export.","MD Connect handoff to other productivity tools."],"md-finance":["Private budgets, expenses and financial summaries.","Local data storage and user-controlled imports.","Reports and optional spreadsheet export.","Financial data sharing must require explicit consent."],"md-vault":["Local encrypted storage and file protection.","Explicit access controls and recovery planning.","Safe file handoff with MD Connect.","Security review before any encryption or recovery claims."],"md-flow":["Reusable cross-app workflow recipes.","Preview, progress, cancellation and recovery.","Capability negotiation and explicit permissions.","Initially integrated with MD Launcher; standalone product is not committed."]};
+function openPlannedDetails(f,id,name,desc,trigger){
+ const d=getProductDialog();if(d.open)return;
+ dialogProductId=id;dialogTrigger=trigger;
+ const shell=el('div','productDialogShell'),head=el('div','productDialogHeader'),identity=el('div','productDialogIdentity'),icon=el('span','ecosystemIcon plannedDialogIcon ecosystem-'+f.id);
+ icon.append(ecosystemIcon(f.icon));const titles=el('div','productDialogTitles'),title=el('h2','',name);title.id='product-details-title';titles.append(el('span','productDialogKicker',f.title+' · Planned'),title);identity.append(icon,titles);
+ const close=el('button','productDialogClose','×');close.type='button';close.setAttribute('aria-label',t('Close product details'));close.onclick=()=>d.close();head.append(identity,close);
+ const description=el('p','productDialogDescription',desc);description.id='product-details-description';
+ const status=el('div','productDialogNext');status.append(el('span','productDialogKicker','DEVELOPMENT STATUS'),el('h3','','Planned concept'),el('p','','Not released. Features are proposed and subject to validation; no release date is announced.'));
+ const features=el('div','plannedDialogFeatures');features.append(el('h3','productDialogKicker','PLANNED FEATURES'));const list=el('ul','');for(const feature of ecosystemPlannedFeatures[id]||[])list.append(el('li','',feature));features.append(list);
+ const connect=el('div','productDialogNext');connect.append(el('span','productDialogKicker','MD Connect'),el('p','','Designed for future MD Connect integration. Availability depends on implementation and testing.'));
+ shell.append(head,description,status,features,connect);d.replaceChildren(shell);d.showModal();document.documentElement.classList.add('productDialogOpen');close.focus({preventScroll:true});
+}
+
 function renderEcosystemGroups(products){
  const root=$('productList'),groups=new Map(),present=new Set(products.map(p=>p.id));root.replaceChildren();
+ let plannedCount=0;
  for(const f of ecosystemFamilies){
-  const group=el('section','ecosystemGroup ecosystem-'+f.id),head=el('div','ecosystemGroupHead'),icon=el('span','ecosystemIcon'),label=el('div','ecosystemGroupLabel'),grid=el('div','products ecosystemGrid');
-  icon.append(ecosystemIcon(f.icon));label.append(el('h3','',f.title),el('p','subtle',f.tag));head.append(icon,label);group.append(head,grid);
-  const future=el('div','ecosystemFuture'),futureGrid=el('div','ecosystemPlaceholderGrid');
-  for(const [id,name,desc] of f.planned){if(present.has(id))continue;const card=el('article','ecosystemPlaceholder');card.append(el('span','ecosystemPlanned','Planned'),el('h4','',name),el('p','subtle',desc));futureGrid.append(card);}
-  if(futureGrid.childElementCount){future.append(el('h4','ecosystemFutureTitle','Coming soon · planned concepts'),futureGrid);group.append(future);}
-  if(!f.ids.some(id=>present.has(id)))grid.hidden=true;
-  root.append(group);for(const id of f.ids)groups.set(id,grid);
+  const group=el('div','ecosystemGroup ecosystem-'+f.id),head=el('div','ecosystemGroupHead'),icon=el('span','ecosystemIcon'),label=el('div','ecosystemGroupLabel'),grid=el('div','products ecosystemGrid');
+  group.setAttribute('role','group');group.setAttribute('aria-label',t(f.title));
+  icon.append(ecosystemIcon(f.icon));label.append(el('h3','',f.title),el('p','subtle',f.tag));head.append(icon,label);
+  const total=f.ids.filter(id=>present.has(id)).length+f.planned.filter(([id])=>!present.has(id)).length;
+  if(f.id!=='hub')head.append(el('span','ecosystemFamilyCount',total+' '+t('apps')));
+  group.append(head,grid);root.append(group);for(const id of f.ids)groups.set(id,grid);
+  for(const [id,name,desc] of f.planned){
+   if(present.has(id))continue;plannedCount++;
+   const card=el('article','ecosystemPlaceholder'),top=el('div','ecosystemPlannedTop'),mark=el('span','ecosystemAppMark');mark.append(ecosystemIcon(f.icon));top.append(mark,el('span','ecosystemPlanned','Planned'));
+   const details=el('button','productDetailsButton','View details');details.type='button';details.setAttribute('aria-haspopup','dialog');details.setAttribute('aria-controls','product-details-dialog');const arrow=el('span','productDetailsArrow','↗');arrow.setAttribute('aria-hidden','true');details.append(arrow);
+   card.dataset.plannedId=id;card.append(top,el('h4','',name),el('p','',desc),details);
+   details.onclick=()=>openPlannedDetails(f,id,name,desc,details);card.addEventListener('click',e=>{if(!e.target.closest('button,a')&&!window.getSelection()?.toString().trim())openPlannedDetails(f,id,name,desc,details);});
+   grid.append(card);
+  }
  }
- return {append(p,card){const grid=groups.get(p.id);if(grid){grid.hidden=false;grid.append(card);}else{let other=root.querySelector('.ecosystemOther');if(!other){other=el('section','ecosystemGroup ecosystemOther');other.append(el('h3','','Other MD software'),el('div','products ecosystemGrid'));root.append(other);}other.querySelector('.ecosystemGrid').append(card);}}};
+ $('count').textContent=products.length+' '+t('tracked apps')+' · '+plannedCount+' '+t('planned concepts');
+ return {append(p,card){const grid=groups.get(p.id);if(grid){const firstPlanned=grid.querySelector('.ecosystemPlaceholder');grid.insertBefore(card,firstPlanned);}else{let other=root.querySelector('.ecosystemOther');if(!other){other=el('div','ecosystemGroup ecosystemOther');other.append(el('h3','','Other MD software'),el('div','products ecosystemGrid'));root.append(other);}other.querySelector('.ecosystemGrid').append(card);}}};
 }
 
 function render(m){getProductDialog();if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');$('count').textContent=t(m.products.length+' product'+(m.products.length===1?'':'s'));$('updated').textContent=t('Reviewed '+m.updatedAt);$('methodology').textContent=t(m.methodology.description);

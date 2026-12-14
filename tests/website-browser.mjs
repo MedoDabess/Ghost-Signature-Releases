@@ -44,7 +44,10 @@ async function assertMDTheme(page,light){
  assert.equal(await page.locator('.ecosystem-hub .product').count(),1,'Launcher stays outside the three suites');
  assert(await page.locator('.ecosystem-creative .ecosystemPlaceholder').count()>0,'Creative planned concepts are visible');
  assert(await page.locator('.ecosystem-office .ecosystemPlaceholder').count()>0,'Office planned concepts are visible');
- assert.equal(await page.locator('.ecosystemPlaceholder button,.ecosystemPlaceholder a').count(),0,'Planned concepts must not expose download actions');assert.deepEqual(result.violations,[],'Brand text contrast >= 4.5:1');assert(result.fits,'No horizontal overflow with brand');
+ assert.equal(await page.locator('.ecosystemPlaceholder a,.ecosystemPlaceholder .actions').count(),0,'Planned concepts must not expose download actions');
+ assert.equal(await page.locator('.ecosystemPlaceholder .productDetailsButton').count(),await page.locator('.ecosystemPlaceholder').count());
+ const planned=page.locator('.ecosystem-creative .ecosystemPlaceholder').first();await planned.locator('.productDetailsButton').click();const pd=page.locator('#product-details-dialog');assert(await pd.isVisible());assert.match(await pd.locator('.plannedDialogFeatures').textContent(),/Smart Submission/);assert.equal(await pd.locator('a,.productDialogProgress').count(),0);await pd.locator('.productDialogClose').click();assert(!(await pd.isVisible()));
+ const boxes=await page.locator('.ecosystemGroup').evaluateAll(groups=>groups.map(g=>{const r=g.getBoundingClientRect();return [...g.querySelectorAll('.ecosystemGrid>article')].every(c=>{const b=c.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1;});}));assert(boxes.every(Boolean),'Ecosystem cards remain inside their groups');assert.deepEqual(result.violations,[],'Brand text contrast >= 4.5:1');assert(result.fits,'No horizontal overflow with brand');
 }
 
 async function assertResponsiveWorkspace(page){

@@ -894,22 +894,44 @@ html{scroll-padding-top:var(--sticky-header-height,100px)}
 body > header.top{position:sticky;top:0;z-index:20;background:var(--bg)}
 #comparisonList .compareMetric .compareBarLine>.compareMissing{grid-row:3;margin:0;min-height:12px}
 
-/* MD ecosystem product families; intentionally isolated from all progress/comparison styles. */
-.ecosystemIntro{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;padding:14px 0 20px;font-size:.94rem}
-.ecosystemIntro strong{color:#7895ff}.light .ecosystemIntro strong{color:#3857b5}
-.ecosystemIntro span{opacity:.82}
-.ecosystemProducts{display:flex;flex-direction:column;gap:25px}
-.ecosystemGroup{--suite-color:#7895ff;padding:20px;border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:18px;min-width:0}
+
+/* Product ecosystem V2 — isolated from progress/comparison. */
+#products .heading{margin-bottom:12px;align-items:center}
+#products #count{font-size:12px;white-space:normal;text-align:end;line-height:1.4}
+.ecosystemIntro{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:0 0 28px;padding:12px 16px;background:var(--studio-soft);border:1px solid var(--line);border-radius:12px;font-size:13px;color:var(--muted)}
+.ecosystemIntro strong{color:var(--accent);font-size:14px}
+.ecosystemProducts{display:flex;flex-direction:column;gap:32px}
+.ecosystemGroup{--suite-color:var(--accent);min-width:0}
 .ecosystem-creative{--suite-color:#f59a49}.ecosystem-office{--suite-color:#6da2ff}.ecosystem-originals{--suite-color:#b59af9}
 .light .ecosystem-creative{--suite-color:#b64b0b}.light .ecosystem-office{--suite-color:#2358b7}.light .ecosystem-originals{--suite-color:#7545c5}
-.ecosystemGroupHead{display:flex;align-items:center;gap:14px;margin-bottom:16px}
-.ecosystemIcon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:12px;color:var(--suite-color);background:color-mix(in srgb,var(--suite-color) 13%,transparent)}
-.ecosystemIcon svg{width:26px;height:26px}
-.ecosystemGroupLabel h3{margin:0;font-size:1.2rem;color:var(--suite-color)}.ecosystemGroupLabel p{margin:4px 0 0;font-size:.87rem}
-.ecosystemGrid[hidden]{display:none}.ecosystemGrid{margin:0}
-.ecosystemFuture{margin-top:14px}.ecosystemFutureTitle{margin:0 0 9px;font-size:.88rem;font-weight:600;opacity:.78}
-.ecosystemPlaceholderGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px}
-.ecosystemPlaceholder{padding:14px;border:1px dashed color-mix(in srgb,currentColor 20%,transparent);border-radius:12px;min-width:0}
-.ecosystemPlaceholder h4{margin:8px 0 4px;font-size:.97rem}.ecosystemPlaceholder p{margin:0;line-height:1.5;font-size:.82rem}
-.ecosystemPlanned{font-size:.72rem;font-weight:600;opacity:.76}
-@media(max-width:520px){.ecosystemGroup{padding:14px}.ecosystemProducts{gap:16px}.ecosystemGroupHead{gap:10px}.ecosystemPlaceholderGrid{grid-template-columns:1fr}}
+.ecosystemGroupHead{display:flex;align-items:center;gap:12px;margin-bottom:15px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.ecosystemIcon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:12px;color:var(--suite-color,var(--accent));background:color-mix(in srgb,var(--suite-color,var(--accent)) 13%,transparent)}
+.ecosystemIcon svg{width:25px;height:25px}
+.ecosystemGroupLabel{min-width:0;flex:1}.ecosystemGroupLabel h3{margin:0;font-size:20px;line-height:1.25;color:var(--suite-color)}.ecosystemGroupLabel p{margin:4px 0 0;font-size:13px;line-height:1.4}
+.ecosystemFamilyCount{font-size:12px;color:var(--muted);white-space:nowrap}
+#products .ecosystemGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch;margin:0}
+#products .ecosystemGrid>.product,#products .ecosystemPlaceholder{display:flex;flex-direction:column;min-width:0;min-height:220px;padding:18px;border:1px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:none;position:relative;transition:border-color .15s,background .15s}
+#products .ecosystemGrid>.product:hover,#products .ecosystemPlaceholder:hover{transform:none;border-color:var(--suite-color);box-shadow:none;background:var(--panel2)}
+#products .ecosystemPlaceholder{cursor:pointer}
+#products .ecosystemGrid>.product .row,.ecosystemPlannedTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#products .ecosystemGrid>.product .productIcon,.ecosystemAppMark{width:42px;height:42px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--studio-soft);color:var(--suite-color)}
+#products .ecosystemGrid>.product .productLogo{width:38px;height:38px;object-fit:contain}
+.ecosystemAppMark svg{width:23px;height:23px}
+#products .ecosystemGrid>.product h3,#products .ecosystemPlaceholder h4{font-size:18px;letter-spacing:-.02em;line-height:1.3;margin:15px 0 7px;overflow-wrap:anywhere;color:var(--text)}
+#products .ecosystemGrid>.product p,#products .ecosystemPlaceholder p{color:var(--muted);font-size:13px;line-height:1.55;flex:1;margin:0 0 12px}
+#products .ecosystemGrid>.product .tag,.ecosystemPlanned{font-size:11px;padding:4px 8px;border-radius:99px;white-space:nowrap;border:1px solid var(--line);background:var(--studio-soft);color:var(--muted);font-weight:600}
+#products .ecosystemGrid>.product .tag{color:var(--good)}
+#products .ecosystemGrid>.product .actions{margin-top:12px;gap:6px;display:flex;flex-wrap:wrap}
+#products .ecosystemGrid>.product .actions .btn{padding:7px 10px;font-size:11px;flex:0 1 auto}
+#products .ecosystemGrid .productDetailsButton{margin:10px 0 0;padding:9px 0 0;min-height:34px;color:var(--suite-color);font-size:12px}
+#products .ecosystemPlaceholder .productDetailsButton{margin-top:auto}
+#products .ecosystem-hub .ecosystemGrid{grid-template-columns:minmax(0,1fr)}
+#products .ecosystem-hub .ecosystemGrid>.product{display:grid;grid-template-columns:1fr auto;column-gap:22px;min-height:0;padding:18px 20px}
+#products .ecosystem-hub .product>.row{grid-column:1/-1;justify-content:space-between}
+#products .ecosystem-hub .product>h3,#products .ecosystem-hub .product>p,#products .ecosystem-hub .product>span.subtle{grid-column:1}
+#products .ecosystem-hub .product>.actions{grid-column:2;grid-row:2/5;align-self:center;justify-content:flex-end;margin:0}
+#products .ecosystem-hub .product>.productDetailsButton{grid-column:1/-1}
+.plannedDialogFeatures{margin:0 0 18px}.plannedDialogFeatures ul{margin:9px 0 0;padding-inline-start:21px;color:var(--text);font-size:14px;line-height:1.6}.plannedDialogFeatures li{margin:7px 0}.plannedDialogIcon{width:56px;height:56px;flex-basis:56px}
+@media(max-width:850px){#products .ecosystemGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ecosystemProducts{gap:26px}}
+@media(max-width:540px){#products .heading{align-items:flex-start;flex-direction:column;gap:5px}#products #count{text-align:start}#products .ecosystemGrid{grid-template-columns:minmax(0,1fr);gap:10px}#products .ecosystemGrid>.product,#products .ecosystemPlaceholder{min-height:0;padding:15px}#products .ecosystemGrid>.product h3,#products .ecosystemPlaceholder h4{margin-top:10px}#products .ecosystem-hub .ecosystemGrid>.product{display:flex;padding:15px}#products .ecosystem-hub .product>.actions{align-self:stretch;justify-content:flex-start;margin-top:12px}.ecosystemGroupLabel h3{font-size:18px}.ecosystemGroupLabel p{font-size:12px}.ecosystemFamilyCount{font-size:11px}.ecosystemIntro{margin-bottom:20px}.ecosystemProducts{gap:24px}}
+@media(prefers-reduced-motion:reduce){#products .ecosystemGrid>.product,#products .ecosystemPlaceholder{transition:none}}
