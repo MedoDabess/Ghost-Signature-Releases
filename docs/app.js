@@ -576,9 +576,9 @@ function renderResourceCenter(products){
    if(p.platform)content.append(el('p','subtle',p.platform));
    if(!matches.length)content.append(el('p','resourceUnavailable',p.released?'No published resources in this category yet.':p.concept?'Documentation will be published when this concept becomes an active product.':'Public documentation and installers are not available yet.'));
    for(const e of matches){
-    const item=el('div','resourceEntry'),label=el('div','resourceEntryLabel');label.append(el('strong','',e.title),el('p','subtle',e.desc));
+    const item=el('div','resourceEntry resourceCompactEntry'),label=el('div','resourceEntryLabel'),mark=el('span','resourceEntryIcon');mark.append(resourceIcon(resourceCategories.find(c=>c[0]===e.category)?.[2]||resourceCategories[1][2]));label.append(el('strong','',e.title));
     if(e.version){const outdated=p.released&&e.version!==p.released.version;label.append(el('span','resourceVersion',outdated?'v'+e.version+' · '+t('Historical reference — not current'): 'v'+e.version));}
-    const a=link(e.topic?'Source':e.category==='downloads'?'Download':'Open',e.url,'resource resourceEntryLink');item.append(label,a);content.append(item);
+    const a=link(e.topic?'Source':e.category==='downloads'?'Download':'Open',e.url,'resource resourceEntryLink');const info=el('details','resourceEntryInfo'),infoSummary=el('summary','','Details');info.append(infoSummary,el('p','subtle',e.desc));item.append(mark,label,a,info);content.append(item);
    }
    if(!p.concept&&!p.released){const a=el('a','btn','View development status');a.href=siteUrl('development/?product='+encodeURIComponent(p.id));content.append(a);}
    if(p.released&&resourceState.category==='all'&&!p.entries.some(e=>e.category==='compatibility'))content.append(el('p','subtle','Format compatibility profile not published.'));
@@ -638,7 +638,7 @@ function openSiteSearch(){
    if(!matches.length&&!siteSearchBusy)results.append(el('p','subtle','No matching results. Try a different search.'));
   }
   input.oninput=draw;input.addEventListener('keydown',e=>{if(e.key==='Enter'){const a=results.querySelector('a');if(a){e.preventDefault();a.click();}}});shell.append(head,field,status,results);d.append(shell);document.body.append(d);
-  d.addEventListener('close',()=>siteSearchTrigger?.focus({preventScroll:true}));d.addEventListener('click',e=>{if(e.target===d)d.close();});siteSearchDialog=d;d.draw=draw;
+  d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();d.close();}});d.addEventListener('close',()=>siteSearchTrigger?.focus({preventScroll:true}));d.addEventListener('click',e=>{if(e.target===d)d.close();});siteSearchDialog=d;d.draw=draw;
  }
  if(siteSearchDialog.open)return;siteSearchDialog.showModal();$('site-search-input').focus();siteSearchDialog.draw();const generation=++siteSearchGeneration;const pending=loadSiteSearch();siteSearchDialog.draw();pending.then(()=>{if(generation===siteSearchGeneration&&siteSearchDialog.open)siteSearchDialog.draw();});
 }

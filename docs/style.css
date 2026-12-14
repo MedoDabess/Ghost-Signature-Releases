@@ -1089,3 +1089,19 @@ body[data-site-page=resources] #resourceList{display:flex;flex-direction:column;
 @media(max-width:860px){body[data-site-page] .siteSearchButton{width:44px;height:44px;min-width:44px}body[data-site-page] .headerControls{gap:5px}}
 @media(max-width:380px){body[data-site-page] .mdBrandName{font-size:14px}body[data-site-page] .mdBrandName small{font-size:10px}body[data-site-page] .top nav a{min-height:44px}.siteSearchShell{padding:12px}.siteSearchHeader h2{font-size:17px}.publicReleaseRow{align-items:flex-start;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.siteSearchDialog,.siteSearchResult,.siteBackTop{transition:none;animation:none}}
+
+/* Compact resources — preserve all source links and version labels. */
+.resourceProductSummary{min-height:56px;padding:10px 14px;gap:10px}
+.resourceProductIcon{width:36px;height:36px}.resourceProductIcon img{width:32px;height:32px}
+.resourceProductContent{padding:4px 14px 10px}
+.resourceProductContent>p{margin:6px 0;font-size:12px}
+.resourceCompactEntry{display:grid;grid-template-columns:24px minmax(0,1fr) auto;column-gap:9px;row-gap:2px;padding:5px 0;align-items:center}
+.resourceEntryIcon{display:grid;place-items:center;color:var(--suite-color)}.resourceEntryIcon svg{width:17px;height:17px}
+.resourceCompactEntry .resourceEntryLabel{display:grid;gap:1px}.resourceCompactEntry .resourceEntryLabel strong{font-size:13px;line-height:1.35}
+.resourceCompactEntry .resourceVersion{font-size:11px;line-height:1.35}
+.resourceCompactEntry .resourceEntryLink.resource{min-height:44px;padding:5px 10px;border-radius:8px;font-size:12px}
+.resourceEntryInfo{grid-column:2/-1;margin-top:-4px;min-width:0}
+.resourceEntryInfo summary{cursor:pointer;color:var(--muted);font-size:11px;line-height:1.4;width:max-content;max-width:100%;padding:4px 0}
+.resourceEntryInfo[open] summary{color:var(--accent)}
+.resourceEntryInfo p{margin:4px 0 8px;font-size:12px;line-height:1.6}
+@media(max-width:480px){.resourceProductSummary{padding:9px 11px}.resourceProductContent{padding:3px 11px 9px}.resourceCompactEntry{grid-template-columns:19px minmax(0,1fr) auto;column-gap:7px}.resourceCompactEntry .resourceEntryLink.resource{padding:5px 8px}.resourceCompactEntry .resourceVersion{overflow-wrap:anywhere}}

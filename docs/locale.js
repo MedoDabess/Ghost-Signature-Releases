@@ -1,5 +1,6 @@
 'use strict';
 const ARABIC = {
+  "Details": "التفاصيل",
   "Skip to main content": "انتقل إلى المحتوى الرئيسي",
   "Search website": "ابحث في الموقع",
   "Search MD Softwares": "ابحث في MD Softwares",
