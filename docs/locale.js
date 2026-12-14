@@ -1,5 +1,13 @@
 'use strict';
 const ARABIC = {
+  "MD Center — Launcher workspace": "MD Center — مساحة عمل المشغل",
+  "Explore the proposed local interoperability experience. This website preview cannot detect or operate installed applications.": "استكشف تجربة التكامل المحلي المقترحة. لا يمكن لمعاينة الموقع اكتشاف التطبيقات المثبتة أو تشغيلها.",
+  "Workflow preview · Planned": "معاينة سير العمل · مخطط",
+  "Choose a workflow preview": "اختر معاينة سير العمل",
+  "Protect an image": "حماية صورة",
+  "Capture to document": "لقطة إلى مستند",
+  "Data to presentation": "بيانات إلى عرض تقديمي",
+  "Concept only. No files are sent, no commands are executed, and no integration is certified.": "تصور فقط. لا تُرسل ملفات ولا تُنفذ أوامر ولم يُعتمد أي تكامل.",
   "Details": "التفاصيل",
   "Skip to main content": "انتقل إلى المحتوى الرئيسي",
   "Search website": "ابحث في الموقع",

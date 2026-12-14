@@ -493,6 +493,35 @@ function renderEcosystemInsights(){
  const foot=el('div','trustFoot'),comparison=el('a','btn','View version comparison'),report=el('a','btn','Report a problem');comparison.href=sitePage==='legacy'?'#comparison':siteUrl('comparison/');report.href='#reportSystem';foot.append(comparison,report);trust.append(foot);root.append(trust);
 }
 
+
+/* Public concept preview only. No local app discovery, execution, or claimed connections. */
+const centerScenarios=[
+ {id:'signature',title:'Protect an image',desc:'Open a file, apply a hidden signature and organize the result.',steps:[['MD Fynex','Select an image'],['MGhost Signature','Preview signing and confirm'],['MD Fynex','Save a new copy']]},
+ {id:'capture',title:'Capture to document',desc:'Turn a screenshot into a protected document.',steps:[['MD Capture','Capture an image'],['MGhost Signature','Add an ownership signature'],['MD PDF Studio','Create a PDF']]},
+ {id:'office',title:'Data to presentation',desc:'Use spreadsheet data in a presentation with a reviewed handoff.',steps:[['MD Sheets','Select chart'],['MD Slides','Review imported asset'],['MD Slides','Save presentation']]}
+];
+function renderCenterPreview(){
+ if(sitePage!=='about'||$('mdCenterPreview'))return;
+ const anchor=document.querySelector('.connectMapPanel');if(!anchor)return;
+ const root=el('div','insightPanel centerPreview');root.id='mdCenterPreview';
+ const head=el('div','insightHeading');head.append(el('h3','','MD Center — Launcher workspace'),el('p','subtle','Explore the proposed local interoperability experience. This website preview cannot detect or operate installed applications.'));root.append(head);
+ const roles=el('div','centerRoleGrid');
+ for(const [name,description,kind] of [['MD Launcher','Install, update, repair and discover applications.','launcher'],['MD Connect','Versioned local protocol, permissions and verified handoffs.','connect'],['MD Center','Connections, workflow previews, activity and preferences inside Launcher.','briefcase']]){
+  const role=el('div','centerRole'),icon=el('span','ecosystemIcon');icon.append(ecosystemIcon(kind));const body=el('div','');body.append(el('strong','',name),el('p','subtle',description));role.append(icon,body);roles.append(role);
+ }root.append(roles);
+ const kicker=el('p','centerPreviewLabel','Workflow preview · Planned');root.append(kicker);
+ const tabs=el('div','centerScenarioTabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label',t('Choose a workflow preview'));
+ const detail=el('div','centerScenarioDetail');detail.setAttribute('aria-live','polite');
+ const choices=[];
+ for(const scenario of centerScenarios){const b=el('button','centerScenarioButton',scenario.title);b.type='button';b.dataset.scenario=scenario.id;b.onclick=()=>select(scenario);tabs.append(b);choices.push(b);}
+ function select(scenario){
+  for(const b of choices)b.setAttribute('aria-pressed',String(b.dataset.scenario===scenario.id));
+  detail.replaceChildren(el('p','subtle',scenario.desc));const steps=el('ol','centerSteps');
+  for(const [app,action] of scenario.steps){const li=el('li','centerStep'),body=el('div','');body.append(el('strong','',app),el('span','subtle',action));li.append(body);steps.append(li);}detail.append(steps,el('p','centerPreviewNotice','Concept only. No files are sent, no commands are executed, and no integration is certified.'));
+ }
+ root.append(tabs,detail);select(centerScenarios[0]);anchor.after(root);
+}
+
 function renderAbout(){
  const top=$('connectAbout');if(top)bindAbout(top,'connect');
  const root=$('aboutCards');if(!root||root.childElementCount)return;
@@ -600,7 +629,7 @@ function renderResourceCenter(products){
 
 /* Independent site-wide navigation and public information, no account or tracking. */
 let sitePublicProducts=null,siteSearchCatalog=null,siteSearchDialog=null,siteSearchTrigger=null,siteSearchLoaded=false,siteSearchBusy=false,siteSearchUnavailable=false,siteSearchGeneration=0;
-const siteSections=[['Home','Products, official applications, ecosystem',''],['Development','Live progress, milestones, roadmap and upcoming versions','development/'],['Comparison','Published versions, performance, languages and benchmarks','comparison/'],['Resources','Documentation, downloads, user guides and help','resources/'],['About','MD Connect, MD Standard, privacy and trust','about/'],['Report a problem','Support and feedback for Ghost Signature v1.5.3','about/#reportSystem']];
+const siteSections=[['Home','Products, official applications, ecosystem',''],['Development','Live progress, milestones, roadmap and upcoming versions','development/'],['Comparison','Published versions, performance, languages and benchmarks','comparison/'],['Resources','Documentation, downloads, user guides and help','resources/'],['About','MD Connect, MD Center, MD Standard, privacy and trust','about/'],['Report a problem','Support and feedback for Ghost Signature v1.5.3','about/#reportSystem']];
 function searchGlyph(){return resourceIcon('M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm6 14 5 5');}
 function searchIndex(){
  const items=siteSections.map(([title,desc,url])=>({title,desc,url:siteUrl(url||'./'),kind:'Page'}));
@@ -1055,7 +1084,7 @@ async function refreshLiveProgress(manual=false){
   return false;
  }finally{finishReloadNavigation();refreshing=false;}
 }
-initSiteQuality();if(sitePage==='about'){getProductDialog();renderAbout();renderEcosystemInsights();}else{refreshDashboard();
+initSiteQuality();if(sitePage==='about'){getProductDialog();renderAbout();renderEcosystemInsights();renderCenterPreview();}else{refreshDashboard();
 if($('progressList'))setInterval(()=>{if(!document.hidden)renderCompletion();},1000);
 setInterval(()=>{if(!document.hidden)refreshDashboard();},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderCompletion();refreshDashboard();}});}
