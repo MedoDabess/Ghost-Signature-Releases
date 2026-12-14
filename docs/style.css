@@ -893,3 +893,23 @@ html.light #progress .blockerMark{color:#945b12}
 html{scroll-padding-top:var(--sticky-header-height,100px)}
 body > header.top{position:sticky;top:0;z-index:20;background:var(--bg)}
 #comparisonList .compareMetric .compareBarLine>.compareMissing{grid-row:3;margin:0;min-height:12px}
+
+/* MD ecosystem product families; intentionally isolated from all progress/comparison styles. */
+.ecosystemIntro{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;padding:14px 0 20px;font-size:.94rem}
+.ecosystemIntro strong{color:#7895ff}.light .ecosystemIntro strong{color:#3857b5}
+.ecosystemIntro span{opacity:.82}
+.ecosystemProducts{display:flex;flex-direction:column;gap:25px}
+.ecosystemGroup{--suite-color:#7895ff;padding:20px;border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:18px;min-width:0}
+.ecosystem-creative{--suite-color:#f59a49}.ecosystem-office{--suite-color:#6da2ff}.ecosystem-originals{--suite-color:#b59af9}
+.light .ecosystem-creative{--suite-color:#b64b0b}.light .ecosystem-office{--suite-color:#2358b7}.light .ecosystem-originals{--suite-color:#7545c5}
+.ecosystemGroupHead{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.ecosystemIcon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:12px;color:var(--suite-color);background:color-mix(in srgb,var(--suite-color) 13%,transparent)}
+.ecosystemIcon svg{width:26px;height:26px}
+.ecosystemGroupLabel h3{margin:0;font-size:1.2rem;color:var(--suite-color)}.ecosystemGroupLabel p{margin:4px 0 0;font-size:.87rem}
+.ecosystemGrid[hidden]{display:none}.ecosystemGrid{margin:0}
+.ecosystemFuture{margin-top:14px}.ecosystemFutureTitle{margin:0 0 9px;font-size:.88rem;font-weight:600;opacity:.78}
+.ecosystemPlaceholderGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px}
+.ecosystemPlaceholder{padding:14px;border:1px dashed color-mix(in srgb,currentColor 20%,transparent);border-radius:12px;min-width:0}
+.ecosystemPlaceholder h4{margin:8px 0 4px;font-size:.97rem}.ecosystemPlaceholder p{margin:0;line-height:1.5;font-size:.82rem}
+.ecosystemPlanned{font-size:.72rem;font-weight:600;opacity:.76}
+@media(max-width:520px){.ecosystemGroup{padding:14px}.ecosystemProducts{gap:16px}.ecosystemGroupHead{gap:10px}.ecosystemPlaceholderGrid{grid-template-columns:1fr}}

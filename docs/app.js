@@ -395,10 +395,36 @@ function attachProductDetails(card,p){
   openProductDetails(p,details);
  });
 }
+
+const ecosystemFamilies=[
+ {id:'hub',title:'MD Launcher',tag:'Discover · Install · Update',icon:'launcher',ids:['md-launcher'],planned:[]},
+ {id:'creative',title:'MD Creative',tag:'Create · Professional document and creative tools',icon:'pen',ids:['md-pdf-studio','md-photo-studio','md-vector-studio','md-capture','md-video-studio'],planned:[['md-pdf-studio','MD PDF Studio','Document editing, conversion and smart submission.'],['md-photo-studio','MD Photo Studio','Image editing, layers and batch workflows.'],['md-vector-studio','MD Vector Studio','Vector design and precision graphics.'],['md-capture','MD Capture','Screen capture, recording and connected editing.'],['md-video-studio','MD Video Studio','Video editing and export.']]},
+ {id:'office',title:'MD Office',tag:'Work · Everyday productivity',icon:'briefcase',ids:['md-writer','md-sheets','md-slides','md-notes'],planned:[['md-writer','MD Writer','Documents, reports and formatting.'],['md-sheets','MD Sheets','Spreadsheets, formulas and analysis.'],['md-slides','MD Slides','Presentations and visual storytelling.'],['md-notes','MD Notes','Notes and connected project knowledge.']]},
+ {id:'originals',title:'MD Originals',tag:'Innovate · Specialized software by MD',icon:'fingerprint',ids:['ghost-signature','md-system-monitor','md-fynex','md-finance','md-vault','md-flow'],planned:[['md-finance','MD Finance','Private financial management · working title.'],['md-vault','MD Vault','Private encrypted storage and file protection.'],['md-flow','MD Flow','Cross-app workflow automation · planned capability.']]}
+];
+function ecosystemIcon(kind){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');
+ const paths={launcher:['M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z'],pen:['m12 19 7-7-3-3-7 7-2 5 5-2Z','m14 11 3 3','M5 19 3 21'],briefcase:['M3 7h18v13H3z','M8 7V4h8v3','M3 12h18','M10 12v2h4v-2'],fingerprint:['M4 12a8 8 0 0 1 16 0','M7 13a5 5 0 0 1 10 0c0 3-.5 6-2 8','M10 13a2 2 0 0 1 4 0c0 4-1 6-2 9','M7 16c0 2-1 3-2 4','M20 15v3','M4 15v1']};
+ for(const d of paths[kind]||paths.launcher){const p=document.createElementNS(ns,'path');p.setAttribute('d',d);svg.append(p);}return svg;
+}
+function renderEcosystemGroups(products){
+ const root=$('productList'),groups=new Map(),present=new Set(products.map(p=>p.id));root.replaceChildren();
+ for(const f of ecosystemFamilies){
+  const group=el('section','ecosystemGroup ecosystem-'+f.id),head=el('div','ecosystemGroupHead'),icon=el('span','ecosystemIcon'),label=el('div','ecosystemGroupLabel'),grid=el('div','products ecosystemGrid');
+  icon.append(ecosystemIcon(f.icon));label.append(el('h3','',f.title),el('p','subtle',f.tag));head.append(icon,label);group.append(head,grid);
+  const future=el('div','ecosystemFuture'),futureGrid=el('div','ecosystemPlaceholderGrid');
+  for(const [id,name,desc] of f.planned){if(present.has(id))continue;const card=el('article','ecosystemPlaceholder');card.append(el('span','ecosystemPlanned','Planned'),el('h4','',name),el('p','subtle',desc));futureGrid.append(card);}
+  if(futureGrid.childElementCount){future.append(el('h4','ecosystemFutureTitle','Coming soon · planned concepts'),futureGrid);group.append(future);}
+  if(!f.ids.some(id=>present.has(id)))grid.hidden=true;
+  root.append(group);for(const id of f.ids)groups.set(id,grid);
+ }
+ return {append(p,card){const grid=groups.get(p.id);if(grid){grid.hidden=false;grid.append(card);}else{let other=root.querySelector('.ecosystemOther');if(!other){other=el('section','ecosystemGroup ecosystemOther');other.append(el('h3','','Other MD software'),el('div','products ecosystemGrid'));root.append(other);}other.querySelector('.ecosystemGrid').append(card);}}};
+}
+
 function render(m){getProductDialog();if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');$('count').textContent=t(m.products.length+' product'+(m.products.length===1?'':'s'));$('updated').textContent=t('Reviewed '+m.updatedAt);$('methodology').textContent=t(m.methodology.description);
 completionProducts=new Map();
- const products=[...m.products].sort((a,b)=>Number(b.id==='md-launcher')-Number(a.id==='md-launcher'));progressPicker(products);
-for(const p of products){if(p.released&&!version.test(p.released.version))throw Error('Invalid release version');const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');const img=el('img','productLogo');img.src=productLogo(p.id);img.alt='';img.width=52;img.height=52;mark.append(img);row.append(mark,el('span','tag',p.released?'v'+p.released.version+' · Released':'Coming soon'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+(p.id==='ghost-signature'?' · Local processing':'')));const actions=el('div','actions');if(p.released)actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));else{const pending=el('button','btn','Download — coming soon');pending.disabled=true;pending.type='button';actions.append(pending);}card.append(actions);attachProductDetails(card,p);$('productList').append(card);
+ const products=[...m.products].sort((a,b)=>Number(b.id==='md-launcher')-Number(a.id==='md-launcher'));progressPicker(products);const ecosystem=renderEcosystemGroups(products);
+for(const p of products){if(p.released&&!version.test(p.released.version))throw Error('Invalid release version');const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');const img=el('img','productLogo');img.src=productLogo(p.id);img.alt='';img.width=52;img.height=52;mark.append(img);row.append(mark,el('span','tag',p.released?'v'+p.released.version+' · Released':'Coming soon'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+(p.id==='ghost-signature'?' · Local processing':'')));const actions=el('div','actions');if(p.released)actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));else{const pending=el('button','btn','Download — coming soon');pending.disabled=true;pending.type='button';actions.append(pending);}card.append(actions);attachProductDetails(card,p);ecosystem.append(p,card);
 const resources=[['User guide','Installation, tools and troubleshooting.',p.guide],['Changelog','Published features and improvements.',p.changelog],['All releases','Official version history and downloads.',p.releases]];for(const [title,desc,url] of resources){if(!url)continue;const a=link('',url,'resource');a.append(el('strong','',p.name+' · '+title),el('p','',desc));$('resourceList').append(a);}
 if(!p.next||isEmptyCycle(p.next)){completionProducts.set(p.id,{product:p,percent:p.released?100:0,reviewedAt:m.updatedAt});const idle=progressPanel(p,p.released?100:0);idle.append(renderReadiness(p,[],p.released?100:0,null));renderHistory(p,idle);continue;}if(p.next.version!=null&&!version.test(p.next.version))throw Error('Invalid target version');
 const raw=p.next.milestones||[],groups=featuresByMilestone(p,raw);
