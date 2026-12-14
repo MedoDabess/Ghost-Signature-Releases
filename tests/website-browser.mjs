@@ -39,7 +39,12 @@ async function assertMDTheme(page,light){
  assert.equal(result.progressGradient,'linear-gradient(108deg,#08b9aa 4%,#169fd1 36%,#527ff4 70%,#8359f7 100%)');
  assert(result.percentGradient?.includes('rgb(8, 185, 170)')&&result.percentGradient?.includes('rgb(131, 89, 247)'),'Progress percentage retains original gradient');
  assert.deepEqual([result.progressTrack,result.progressNode,result.progressActive,result.progressBar,result.progressPanel],light?['#e1e7f2','#f2f5fb','#3469cd','#dfe5f0','#fff']:['#242b3b','#222b3b','#70a8ff','#273044','#171c26']);
- assert.equal(result.suite,'MD Software Suite');assert.deepEqual(result.violations,[],'Brand text contrast >= 4.5:1');assert(result.fits,'No horizontal overflow with brand');
+ assert.equal(result.suite,'MD Softwares Ecosystem');
+ assert.deepEqual(await page.locator('.ecosystemGroupLabel h3').allTextContents(),['MD Launcher','MD Creative','MD Office','MD Originals']);
+ assert.equal(await page.locator('.ecosystem-hub .product').count(),1,'Launcher stays outside the three suites');
+ assert(await page.locator('.ecosystem-creative .ecosystemPlaceholder').count()>0,'Creative planned concepts are visible');
+ assert(await page.locator('.ecosystem-office .ecosystemPlaceholder').count()>0,'Office planned concepts are visible');
+ assert.equal(await page.locator('.ecosystemPlaceholder button,.ecosystemPlaceholder a').count(),0,'Planned concepts must not expose download actions');assert.deepEqual(result.violations,[],'Brand text contrast >= 4.5:1');assert(result.fits,'No horizontal overflow with brand');
 }
 
 async function assertResponsiveWorkspace(page){
