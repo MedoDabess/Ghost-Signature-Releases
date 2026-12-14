@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-12T12:31:01+00:00",
+  "updatedAt": "2026-12-14T09:32:07.709Z",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -635,11 +635,54 @@
           "version": "1.6.0",
           "title": "Full Native Rust — Performance & Architecture",
           "changes": {
-            "added": [],
-            "changed": [],
+            "added": [
+              {
+                "title": "Announcements Inbox",
+                "detail": "Inbox for Ghost Signature announcements; live delivery in both the application and MD Launcher remains unverified.",
+                "status": "complete"
+              }
+            ],
+            "changed": [
+              {
+                "title": "Native Rust desktop rewrite",
+                "detail": "Rebuilt with Rust and Iced; retains the workspace and light/dark themes.",
+                "status": "complete"
+              },
+              {
+                "title": "Direct canvas manipulation",
+                "detail": "Move and resize text, shapes and crop selections directly on the native canvas.",
+                "status": "complete"
+              },
+              {
+                "title": "Native JPEG export",
+                "detail": "Full 4:4:4 chroma sampling; matched core tests at 92% JPEG quality were faster than 1.5.3. Windows first-window startup was slower.",
+                "status": "complete"
+              },
+              {
+                "title": "Rounded MGhost branding",
+                "detail": "Rounded icon in the app, Windows packaging, Launcher and website.",
+                "status": "complete"
+              },
+              {
+                "title": "In-place Windows updates",
+                "detail": "Setup updates an existing installation and supports relaunch when requested by the 1.5.3 updater; MD Launcher is required.",
+                "status": "complete"
+              }
+            ],
             "fixed": [],
             "removed": [],
-            "compatibility": []
+            "compatibility": [
+              {
+                "title": "Existing signature formats",
+                "detail": "Native engine supports existing signature formats and verification workflows.",
+                "status": "complete"
+              },
+              {
+                "title": "Authenticated updates",
+                "detail": "Installer signature binds the advertised version.",
+                "status": "complete"
+              }
+            ]
           }
         }
       ]
@@ -884,6 +927,86 @@
         "windows": 3,
         "review": 4
       }
+    },
+    {
+      "id": "md-fynex",
+      "name": "MD Fynex",
+      "description": "Independent, performance-first native Windows file manager by MD Softwares. Original Rust implementation, offline core and keyboard-friendly workflow.",
+      "platform": "Windows x64 (planned)",
+      "released": null,
+      "next": {
+        "version": "1.0.0",
+        "title": "MD Fynex — Initial Release",
+        "summary": "Pre-development research and architecture documentation are underway. The initial scope is proposed; runnable implementation and benchmarks are not yet verified.",
+        "status": "development",
+        "milestones": [
+          {
+            "id": "research",
+            "title": "Research & baseline",
+            "detail": "Competitor research, license policy, benchmark fixtures and native UI spike.",
+            "status": "development",
+            "checks": []
+          },
+          {
+            "id": "core",
+            "title": "Native file management",
+            "detail": "Original Rust architecture, folder enumeration, navigation, tabs, list/grid views, basic file operations, cancellation and Windows integration.",
+            "status": "planned",
+            "checks": []
+          },
+          {
+            "id": "productivity",
+            "title": "Productivity tools",
+            "detail": "Evaluate indexed search, dual pane, previews, batch rename and transfer queue.",
+            "status": "planned",
+            "checks": []
+          },
+          {
+            "id": "performance",
+            "title": "Performance & safety",
+            "detail": "Profile startup, virtualize large directories, bound caches, test filesystem edge cases and recovery.",
+            "status": "planned",
+            "checks": []
+          },
+          {
+            "id": "integration",
+            "title": "Ecosystem integration",
+            "detail": "Proposed MD Launcher packaging, signed updates, website progress and reporting after approval.",
+            "status": "planned",
+            "checks": []
+          },
+          {
+            "id": "review",
+            "title": "Release verification",
+            "detail": "Reproducible Windows build, functional and safety tests, measured benchmark report, license inventory and owner acceptance.",
+            "status": "planned",
+            "checks": []
+          }
+        ],
+        "changes": {
+          "added": [],
+          "changed": [],
+          "fixed": [],
+          "removed": [],
+          "compatibility": []
+        },
+        "blockers": [
+          {
+            "id": "scope",
+            "title": "Roadmap approval and implementation",
+            "detail": "Confirm scope and weights, then verify the native implementation, benchmarks and Windows release.",
+            "impact": "Required before first stable release",
+            "status": "planned"
+          }
+        ],
+        "notes": [
+          "Initial research documentation exists in GitHub. All proposed implementation phases remain unverified.",
+          "RustyFiles is a research and benchmark reference, not a fork or source base.",
+          "No measured performance or language percentage is available. No public installer exists.",
+          "Milestone weights are not yet approved; no implementation credit is claimed."
+        ]
+      },
+      "history": []
     }
   ],
   "cloudCheckedAt": "2026-12-14T09:31:00+00:00"
