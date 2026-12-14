@@ -455,6 +455,23 @@ function renderPortfolioStats(products){
  const rows=[[ecosystemFamilies.filter(f=>f.id!=='hub').length,'Product families'],[products.filter(p=>Boolean(p.released)).length,'Released apps'],[products.length,'Tracked apps'],[planned.size,'Planned concepts']];
  root.replaceChildren();for(const [value,label] of rows){const card=el('div','portfolioStat');card.append(el('strong','',String(value)),el('span','',label));root.append(card);}
 }
+
+// MD Standard: original line icons, decorative because each card has a text heading.
+const mdStandardIconSpecs=[
+ ['performance',['m13 2-9 12h7l-1 8 10-12h-7l1-8Z']],
+ ['innovation',['M9 18h6M10 22h4M12 2a7 7 0 0 0-4.2 12.6c.8.6 1.2 1.5 1.2 2.4h6c0-.9.4-1.8 1.2-2.4A7 7 0 0 0 12 2Z']],
+ ['privacy',['M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z','m9 12 2 2 4-4']],
+ ['compatibility',['M20 7v5h-5M4 17v-5h5','M5.6 9a7 7 0 0 1 11.8-3L20 9M4 15l2.6 3A7 7 0 0 0 18.4 15']],
+ ['reliability',['M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z','m8 12 3 3 5-6']],
+ ['integration',['M12 7v4M5 17v-6h14v6','M9 2h6v5H9z M2 17h6v5H2z M16 17h6v5h-6z']]
+];
+function mdStandardIcon(index){
+ const [kind,paths]=mdStandardIconSpecs[index],mark=el('span','standardIcon standardIcon-'+kind);
+ mark.setAttribute('aria-hidden','true');
+ const svg=svgEl('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round',focusable:'false','aria-hidden':'true'});
+ for(const d of paths)svg.append(svgEl('path',{d}));mark.append(svg);return mark;
+}
+
 function renderEcosystemInsights(){
  const root=$('ecosystemInsights');if(!root||root.childElementCount)return;
  const map=el('div','insightPanel connectMapPanel'),mapHead=el('div','insightHeading');mapHead.append(el('h3','','MD Connect — Ecosystem Map'),el('p','subtle','Explore the planned relationship between the platform and product families.'));map.append(mapHead);
@@ -466,7 +483,7 @@ function renderEcosystemInsights(){
  for(const id of ['hub','creative','connect','office','originals']){const item=ecosystemAbout[id],button=el('button','connectNode connectNode-'+id+' ecosystem-'+item.family),icon=el('span','ecosystemIcon');button.type='button';button.dataset.connectNode=id;button.setAttribute('aria-pressed','false');icon.append(ecosystemIcon(item.icon));button.append(icon,el('span','',item.title));button.onclick=()=>select(id);buttons.set(id,button);diagram.append(button);}
  map.append(diagram,detail);select('connect');root.append(map);
  const standards=el('div','insightPanel standardPanel'),standardHead=el('div','insightHeading');standardHead.append(el('h3','','The MD Standard'),el('p','subtle','Our engineering commitments — measured before claims are made.'));standards.append(standardHead);
- const grid=el('div','standardGrid');for(const [name,description] of mdStandards){const item=el('div','standardItem'),index=el('span','standardIndex',String(grid.childElementCount+1).padStart(2,'0'));item.append(index,el('strong','',name),el('p','',description));grid.append(item);}standards.append(grid,el('p','standardMotto','Built for Performance. Designed for People.'));root.append(standards);
+ const grid=el('div','standardGrid');for(const [name,description] of mdStandards){const item=el('div','standardItem'),icon=mdStandardIcon(grid.childElementCount);item.append(icon,el('strong','',name),el('p','',description));grid.append(item);}standards.append(grid,el('p','standardMotto','Built for Performance. Designed for People.'));root.append(standards);
  const trust=el('div','insightPanel trustPanel'),trustHead=el('div','insightHeading');trustHead.append(el('h3','','Trust & Security'),el('p','subtle','What is established today, and what remains an engineering commitment.'));trust.append(trustHead);
  for(const [label,description] of mdTrustTopics){const topic=el('details','trustTopic'),summary=el('summary','',label);topic.append(summary,el('p','',description));trust.append(topic);}
  const foot=el('div','trustFoot'),comparison=el('a','btn','View version comparison'),report=el('a','btn','Report a problem');comparison.href='#comparison';report.href='#reportSystem';foot.append(comparison,report);trust.append(foot);root.append(trust);
