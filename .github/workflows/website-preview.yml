@@ -1,7 +1,7 @@
 name: Website preview checks
 on:
   push:
-    branches: ['website/v0.1']
+    branches: ['website/v0.1', 'website/ecosystem-preview']
     paths: ['docs/**','tests/website-check.mjs','tests/website-browser.mjs','.github/workflows/website-preview.yml']
 permissions:
   contents: read

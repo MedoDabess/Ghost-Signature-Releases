@@ -63,3 +63,6 @@ At the owner's request, Arabic is hidden from the public website until further d
 
 ## Refresh navigation
 An actual browser reload selects `#progress` (What's next) and positions the page after the initial asynchronous product render. Explicit links on a first visit are preserved. Manual navigation cancels the pending initial scroll; periodic live-data refreshes do not change the selected section. Chromium and WebKit browser tests cover reload navigation and manual section selection.
+
+## Ecosystem-only preview (2026-12-15)
+Owner selected only the product constellation from Next Evolution. Original website layout, routes, product cards, reports, existing tools and data remain. Launcher is omitted only from the constellation. Selecting a product applies a site-wide dark/light palette for the current tab session and scrolls to its existing card; Reset theme restores original blue. Semantic status colors and existing progress gradients are retained. No additional Next Evolution sections are included. Preview only, not approved for production.

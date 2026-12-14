@@ -1082,6 +1082,7 @@ async function refreshLiveProgress(manual=false){
    const previousGhost=previousProducts.find(p=>p.id==='ghost-signature');
    for(const id of ['productList','progressList','resourceList'])if(!(id==='resourceList'&&sitePage==='resources'))$(id)?.replaceChildren();
    render(m);
+   document.dispatchEvent(new Event('md:ecosystem-render'));
    renderLanguages();
    restoreProgressDetails(savedDetails);
    finishReloadNavigation();
@@ -1128,3 +1129,42 @@ const REPORT_PRODUCTION_PUBLIC_ENABLED = true;
 const message=v=>status.textContent=t(v);
 form.onsubmit=async e=>{e.preventDefault();if(submitting||!form.reportValidity())return;const title=$('websiteReportTitle').value.trim(),description=$('websiteReportDescription').value.trim();if(title.length<3||description.length<10){message('Enter a title and description.');return;}const data={product:'Ghost Signature',version:'1.5.3',source:'website',category:$('websiteReportCategory').value,title,description,consent:$('websiteReportConsent').checked},key=JSON.stringify(data);if(payloadKey!==key){payloadKey=key;requestId=crypto.randomUUID();}submitting=true;for(const el of form.elements)el.disabled=true;message('Sending report…');
 try{const r=await fetch('https://md-report-intake.mohammeddabess359.workers.dev/api/v1/reports',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000),body:JSON.stringify({...data,requestId})});if(r.status===429){message('Report limit reached. Try again later.');return;}if(!r.ok)throw Error('Rejected');const receipt=await r.json();if(receipt.id!==requestId||receipt.environment!=='production'||receipt.status!=='new')throw Error('Invalid receipt');form.reset();payloadKey='';requestId='';message('Report received.');status.append(document.createTextNode(' '+receipt.id));}catch{message('Report not confirmed. Check your connection and retry.');}finally{submitting=false;for(const el of form.elements)el.disabled=false;}};})();
+
+/* Product constellation only. The production layout, data engine and features remain intact. */
+(()=>{
+'use strict';
+if(sitePage==='legacy')return;
+const root=document.documentElement;
+const ids=ecosystemFamilies.flatMap(f=>f.ids).filter(id=>id!=='md-launcher');
+const allowed=new Set(ids),key='md-ecosystem-product-theme';
+let selected=null,pending=null,buttons=new Map(),status,reset;
+try{const saved=sessionStorage.getItem(key);if(allowed.has(saved))selected=saved;}catch(_){}
+function name(id){return productBrands[id]?.name||sitePublicProducts?.find(p=>p.id===id)?.name||id;}
+function updateSelection(){
+ if(selected)root.dataset.mdProductTheme=selected;else delete root.dataset.mdProductTheme;
+ for(const [id,b] of buttons)b.setAttribute('aria-pressed',String(selected===id));
+ if(status)status.textContent=selected?name(selected)+' · Site theme active':'Explore the ecosystem · Choose a product';
+ if(reset)reset.disabled=!selected;
+ document.querySelectorAll('#productList [data-eco-selected]').forEach(c=>c.removeAttribute('data-eco-selected'));
+ if(selected){const c=findCard(selected);if(c)c.dataset.ecoSelected='true';}
+}
+function setTheme(id){selected=allowed.has(id)?id:null;try{if(selected)sessionStorage.setItem(key,selected);else sessionStorage.removeItem(key);}catch(_){}updateSelection();}
+function findCard(id){return [...document.querySelectorAll('#productList [data-product-id],#productList [data-planned-id]')].find(c=>c.dataset.productId===id||c.dataset.plannedId===id);}
+function go(id){const c=findCard(id);if(!c){pending=id;if(status)status.textContent='Loading '+name(id)+'…';return;}pending=null;c.tabIndex=-1;c.dataset.ecoSelected='true';c.focus({preventScroll:true});c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
+updateSelection();
+if(sitePage!=='home')return;
+const hero=document.querySelector('.hero'),products=$('products');if(!hero||!products)return;
+const n=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=t(text);return e;};
+const makeButton=(cls,label)=>{const b=n('button',cls,label);b.type='button';return b;};
+const panel=n('section','mdEcoPanel');panel.id='md-ecosystem';panel.setAttribute('aria-labelledby','md-eco-title');
+const header=n('div','mdEcoHeader'),heading=n('div','');const title=n('h2','','MD Ecosystem');title.id='md-eco-title';heading.append(n('div','eyebrow','EXPLORE THE ECOSYSTEM'),title);reset=makeButton('mdEcoReset','Reset theme');reset.onclick=()=>{pending=null;setTheme(null);};header.append(heading,reset);panel.append(header);
+const orbit=n('div','mdEcoOrbit');orbit.setAttribute('role','group');orbit.setAttribute('aria-label','Choose a product to change the site theme and jump to its card');
+const ring=n('div','mdEcoRings');ring.setAttribute('aria-hidden','true');orbit.append(ring);
+const core=n('div','mdEcoCore');const mark=n('img','');mark.src=siteUrl('md-brand.svg');mark.alt='MD Softwares';mark.width=80;mark.height=48;core.append(mark,n('span','','MD SOFTWARES'));orbit.append(core);
+ids.forEach((id,index)=>{const b=makeButton('mdEcoPlanet mdEcoSlot'+index);b.dataset.brand=id;b.dataset.ecoProduct=id;b.setAttribute('aria-label',name(id));b.setAttribute('aria-pressed','false');b.title=name(id);const img=n('img','');img.src=productLogo(id);img.alt='';img.width=48;img.height=48;img.decoding='async';b.append(img);b.onclick=()=>{setTheme(id);go(id);};buttons.set(id,b);orbit.append(b);});
+panel.append(orbit);
+const footer=n('div','mdEcoFooter');status=n('span','mdEcoStatus');status.setAttribute('aria-live','polite');footer.append(status,n('small','','Select an app to personalize the website and explore its details below.'));panel.append(footer);hero.after(panel);updateSelection();
+document.addEventListener('md:ecosystem-render',()=>{updateSelection();if(pending)go(pending);});
+/* A return link stays with the selected card without altering the original card actions. */
+const back=n('a','mdEcoReturn','Back to ecosystem ↑');back.href='#md-ecosystem';products.querySelector('.heading')?.append(back);
+})();
