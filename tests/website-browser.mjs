@@ -43,6 +43,12 @@ async function assertMDTheme(page,light){
  assert.deepEqual(await page.locator('.ecosystemGroupLabel h3').allTextContents(),['MD Launcher','MD Creative','MD Office','MD Originals']);
  assert.equal(await page.locator('.ecosystem-hub .product').count(),1,'Launcher stays outside the three suites');
  assert.equal(await page.locator('#aboutCards .aboutCard').count(),5);
+ assert.equal(await page.locator('#portfolioStats .portfolioStat').count(),4);
+ const stats=await page.locator('#portfolioStats .portfolioStat strong').allTextContents();assert.equal(Number(stats[0]),3);assert.equal(Number(stats[1]),await page.locator('#productList .product .actions a.primary').count());assert.equal(Number(stats[2]),await page.locator('#productList .product').count());assert.equal(Number(stats[3]),await page.locator('#productList .ecosystemPlaceholder').count());
+ assert.equal(await page.locator('.standardItem').count(),6);assert.equal(await page.locator('.trustTopic').count(),4);
+ const map=page.locator('.connectMapPanel');for(const id of ['hub','creative','office','originals','connect']){await map.locator('[data-connect-node="'+id+'"]').click();assert.equal(await map.locator('[aria-pressed=true]').count(),1);assert.equal(await map.locator('[data-connect-node="'+id+'"]').getAttribute('aria-pressed'),'true');assert((await map.locator('.connectMapDetail p').textContent()).length>30);}
+ await map.locator('.connectMapLearn').click();assert(await page.locator('#product-details-dialog').isVisible());await page.locator('#product-details-dialog .productDialogClose').click();
+ const topic=page.locator('.trustTopic').first();await topic.locator('summary').click();assert(await topic.evaluate(e=>e.open));await topic.locator('summary').click();
  assert(await page.locator('#about').evaluate(e=>Boolean(e.compareDocumentPosition(document.getElementById('reportSystem'))&Node.DOCUMENT_POSITION_FOLLOWING)),'Report system follows About');
  const layout=await page.locator('#progressList .comparisonHead').evaluate(head=>{const h=head.getBoundingClientRect(),clock=head.querySelector('#completion-estimate').getBoundingClientRect();return {centerError:Math.abs((h.left+h.right-clock.left-clock.right)/2),selectors:[...head.querySelectorAll('.progressSelectorField')].map(field=>{const s=field.querySelector('select'),measure=field.querySelector('.progressSelectMeasure'),arrow=field.querySelector('.comparisonTitleArrow'),r=s.getBoundingClientRect(),m=measure.getBoundingClientRect(),a=arrow.getBoundingClientRect();return {selectWidth:r.width,measureWidth:m.width,arrowInside:a.left>=r.left-1&&a.right<=r.right+1};})};});assert(layout.centerError<=2,'Completion clock centered within the entire progress header');assert(layout.selectors.every(s=>Math.abs(s.selectWidth-s.measureWidth)<=2&&s.arrowInside),'Dropdown controls follow selected text width');const about=page.locator('#product-details-dialog');
  for(const id of ['connect','hub','creative','office','originals']){await page.locator('#aboutCards [data-about-id="'+id+'"]').click();assert(await about.isVisible());const contents=await about.locator('.aboutDialog').textContent();assert(contents.length>150);await about.locator('.productDialogClose').click();const top=page.locator(id==='connect'?'#connectAbout':'.ecosystemGroupTrigger[data-about-id="'+id+'"]');await top.click();assert.equal(await about.locator('.aboutDialog').textContent(),contents,'Both entry points must open identical information');await about.locator('.productDialogClose').click();}
@@ -383,13 +389,13 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
     await q.locator('nav a[href="#'+target+'"]').click();
     await q.waitForFunction(t=>location.hash==='#'+t,target);
     await q.reload();await visibleProgress(q).locator('.readinessHero').waitFor();
-    await q.waitForFunction(()=>location.hash==='#progress'&&Math.abs(document.querySelector('#progress').getBoundingClientRect().top)<=25);
+    await q.waitForFunction(()=>location.hash==='#progress'&&Math.abs(document.querySelector('#progress').getBoundingClientRect().top-(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0)-(parseFloat(getComputedStyle(document.querySelector('#progress')).scrollMarginTop)||0))<=25);
    }
    await q.locator('nav a[href="#products"]').click();
-   await q.waitForFunction(()=>location.hash==='#products'&&Math.abs(document.querySelector('#products').getBoundingClientRect().top)<=25);
+   await q.waitForFunction(()=>location.hash==='#products'&&Math.abs(document.querySelector('#products').getBoundingClientRect().top-(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0)-(parseFloat(getComputedStyle(document.querySelector('#products')).scrollMarginTop)||0))<=25);
    await q.evaluate(()=>refreshLiveProgress());
    assert.equal(new URL(q.url()).hash,'#products','Background refresh must not change navigation');
-   await q.waitForFunction(()=>Math.abs(document.querySelector('#products').getBoundingClientRect().top)<=25);
+   await q.waitForFunction(()=>Math.abs(document.querySelector('#products').getBoundingClientRect().top-(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0)-(parseFloat(getComputedStyle(document.querySelector('#products')).scrollMarginTop)||0))<=25);
    await q.close();
   }finally{await navBrowser.close();}
  }

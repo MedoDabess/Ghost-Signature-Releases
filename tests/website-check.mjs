@@ -121,3 +121,5 @@ assert.equal(calculate(closedFixture,w),25);
 console.log('PASS development closure indicator remains separate from verified acceptance');
 
 assert(site.includes('id="websiteReportOpen"'));assert(script.includes('const REPORT_PRODUCTION_PUBLIC_ENABLED = true;'));assert(script.includes("receipt.environment!=='production'"));assert(!site.includes('md-report-intake-staging')&&!script.includes('md-report-intake-staging'));assert(!site.includes('md-control-center.')&&!script.includes('md-control-center.'));console.log('PASS production report wiring and no public admin URL');
+
+assert(site.includes('id="portfolioStats"')&&site.includes('id="ecosystemInsights"'));assert(script.includes('function renderPortfolioStats(products)')&&script.includes('products.filter(p=>Boolean(p.released))'));assert(script.includes('function renderEcosystemInsights()'));console.log('PASS data-driven portfolio statistics, planned ecosystem map and evidence-based trust content');
