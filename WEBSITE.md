@@ -66,3 +66,6 @@ An actual browser reload selects `#progress` (What's next) and positions the pag
 
 ## Ecosystem-only preview (2026-12-15)
 Owner selected only the product constellation from Next Evolution. Original website layout, routes, product cards, reports, existing tools and data remain. Launcher is omitted only from the constellation. Selecting a product applies a site-wide dark/light palette for the current tab session and scrolls to its existing card; Reset theme restores original blue. Semantic status colors and existing progress gradients are retained. No additional Next Evolution sections are included. Preview only, not approved for production.
+
+### Ecosystem refinements
+Consistent hover/focus/tap logo lift across released and planned cards, matching central SVG brand gradient, three decorative orbit rings (12/24/40 seconds) with pause and reduced-motion support, and responsive dual-icon theme switch. App targets remain stationary. The previous back-to-ecosystem link is unchanged; no new return control is implemented pending owner decision.

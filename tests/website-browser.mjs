@@ -555,6 +555,27 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   }}finally{await routeBrowser.close();}
  }
 
+// Ecosystem-only preview: validate selected palette, original content, and orbit controls.
+{
+ const q=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',hasTouch:true});
+ const errors=[];q.on('pageerror',e=>errors.push(e.message));
+ await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Offline fixture'}));
+ await q.goto(url+'/site/');await q.locator('#productList .product').first().waitFor();
+ assert.equal(await q.locator('.mdEcoPlanet').count(),15);
+ assert.equal(await q.locator('.mdEcoPlanet[data-eco-product=md-launcher]').count(),0);
+ assert.equal(await q.locator('#md-mission,#md-experience,#md-performance-lab').count(),0);
+ assert.equal(await q.locator('.mdEcoRing').count(),3);
+ assert(await q.locator('.mdEcoMotion').isHidden());
+ const readBrand=()=>q.evaluate(()=>({header:getComputedStyle(document.querySelector('header .mdBlueStart')).stopColor,center:getComputedStyle(document.querySelector('.mdEcoBrandSvg .mdBlueStart')).stopColor,body:getComputedStyle(document.body).backgroundColor,theme:document.documentElement.dataset.mdProductTheme}));
+ const initial=await readBrand();assert.equal(initial.header,initial.center);
+ await q.locator('[data-eco-product="ghost-signature"]').click();
+ const purple=await readBrand();assert.equal(purple.theme,'ghost-signature');assert.notEqual(purple.body,initial.body);assert.equal(purple.center,purple.header);
+ assert.equal(await q.locator('#productList [data-eco-selected=true]').getAttribute('data-product-id'),'ghost-signature');
+ await q.locator('#theme').click();const light=await readBrand();assert.notEqual(light.body,purple.body);assert.equal(light.center,light.header);
+ await q.locator('.mdEcoReset').click();assert.equal((await readBrand()).theme,undefined);
+ assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ assert.deepEqual(errors,[]);await q.close();console.log('PASS ecosystem palettes, center brand, reduced motion and product navigation');
+}
 // Independent responsive smoke matrix: real engines, mocked external services.
 for(const engine of [chromium,webkit,firefox]){
  const b=await engine.launch({headless:true});

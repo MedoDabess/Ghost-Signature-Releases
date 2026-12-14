@@ -1159,8 +1159,20 @@ const makeButton=(cls,label)=>{const b=n('button',cls,label);b.type='button';ret
 const panel=n('section','mdEcoPanel');panel.id='md-ecosystem';panel.setAttribute('aria-labelledby','md-eco-title');
 const header=n('div','mdEcoHeader'),heading=n('div','');const title=n('h2','','MD Ecosystem');title.id='md-eco-title';heading.append(n('div','eyebrow','EXPLORE THE ECOSYSTEM'),title);reset=makeButton('mdEcoReset','Reset theme');reset.onclick=()=>{pending=null;setTheme(null);};header.append(heading,reset);panel.append(header);
 const orbit=n('div','mdEcoOrbit');orbit.setAttribute('role','group');orbit.setAttribute('aria-label','Choose a product to change the site theme and jump to its card');
-const ring=n('div','mdEcoRings');ring.setAttribute('aria-hidden','true');orbit.append(ring);
-const core=n('div','mdEcoCore');const mark=n('img','');mark.src=siteUrl('md-brand.svg');mark.alt='MD Softwares';mark.width=80;mark.height=48;core.append(mark,n('span','','MD SOFTWARES'));orbit.append(core);
+const ring=n('div','mdEcoRings');ring.setAttribute('aria-hidden','true');
+for(const size of ['inner','middle','outer']){const track=n('div','mdEcoRing mdEcoRing-'+size);track.append(n('span','mdEcoRingSignal'),n('span','mdEcoRingSignal mdEcoRingSignalSecond'));ring.append(track);}orbit.append(ring);
+const core=n('div','mdEcoCore');const headerMark=document.querySelector('header .mdBrandMark svg');
+if(headerMark){const mark=headerMark.cloneNode(true);mark.classList.add('mdEcoBrandSvg');mark.removeAttribute('aria-hidden');mark.setAttribute('role','img');mark.setAttribute('aria-label','MD Softwares');const gradient=mark.querySelector('linearGradient');if(gradient){const previous=gradient.id;gradient.id='mdEcoBrandGradient';for(const path of mark.querySelectorAll('path'))if(path.getAttribute('fill')==='url(#'+previous+')')path.setAttribute('fill','url(#mdEcoBrandGradient)');}core.append(mark);}else{const mark=n('img','');mark.src=siteUrl('md-brand.svg');mark.alt='MD Softwares';mark.width=80;mark.height=48;core.append(mark);}
+core.append(n('span','','MD SOFTWARES'));orbit.append(core);
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');let paused=motionPreference.matches,visible=true;
+const motionButton=makeButton('mdEcoMotion','Ⅱ');motionButton.setAttribute('aria-label','Pause orbital motion');
+const actions=n('div','mdEcoControls');reset.replaceWith(actions);actions.append(reset,motionButton);
+function syncMotion(){orbit.dataset.motion=paused||!visible||document.hidden?'paused':'running';motionButton.textContent=paused?'▷':'Ⅱ';motionButton.title=paused?'Resume orbital motion':'Pause orbital motion';motionButton.setAttribute('aria-label',motionButton.title);motionButton.setAttribute('aria-pressed',String(paused));motionButton.hidden=motionPreference.matches;}
+motionButton.onclick=()=>{paused=!paused;syncMotion();};
+motionPreference.addEventListener?.('change',e=>{paused=e.matches;syncMotion();});
+document.addEventListener('visibilitychange',syncMotion);
+if(typeof IntersectionObserver==='function'){const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;syncMotion();},{threshold:.01});observer.observe(orbit);}
+syncMotion();
 ids.forEach((id,index)=>{const b=makeButton('mdEcoPlanet mdEcoSlot'+index);b.dataset.brand=id;b.dataset.ecoProduct=id;b.setAttribute('aria-label',name(id));b.setAttribute('aria-pressed','false');b.title=name(id);const img=n('img','');img.src=productLogo(id);img.alt='';img.width=48;img.height=48;img.decoding='async';b.append(img);b.onclick=()=>{setTheme(id);go(id);};buttons.set(id,b);orbit.append(b);});
 panel.append(orbit);
 const footer=n('div','mdEcoFooter');status=n('span','mdEcoStatus');status.setAttribute('aria-live','polite');footer.append(status,n('small','','Select an app to personalize the website and explore its details below.'));panel.append(footer);hero.after(panel);updateSelection();
