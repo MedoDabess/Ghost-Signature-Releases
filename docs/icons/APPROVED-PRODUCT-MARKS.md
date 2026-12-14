@@ -28,3 +28,6 @@ Use the twelve 256×256 WebP exports below, with alpha corners and original colo
 - approved-md-finance-256.webp: Git blob 9eb723ce1377e5e231621b29070a3ff5423943dd
 - approved-md-vault-256.webp: Git blob 0cc1240f8eba50591cec7ee9164e5738eef159d4
 - approved-md-flow-256.webp: Git blob 6bcaa8543e1d771e317e0336b50a3c754be79f0c
+
+## Final owner-approved core artwork and holder
+New 256px WebP files final-ghost-signature, final-md-system-monitor, final-md-fynex replace public catalog display only. All 15 product marks and current Launcher use the same translucent tinted rounded holder, preserving inner original frame and HD assets. Orbit and Nexus are stored privately, Orbit remains release-gated. Old files retained for historical compatibility.

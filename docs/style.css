@@ -1227,10 +1227,10 @@ body[data-site-page] #products .ecosystemGrid>[data-brand]:hover,body[data-site-
 .plannedDialogIcon .productLogo{width:48px;height:48px;object-fit:contain}
 @media(max-width:540px){#products .ecosystemGrid>[data-brand] .productIcon,#products .ecosystemGrid>[data-brand] .ecosystemAppMark{width:52px;height:52px}#products .ecosystemGrid>[data-brand] .productLogo{width:42px;height:42px}}
 
-/* Approved artwork carries its own rounded colored frame; preserve alpha and the complete rim. 256px source supports high-density mobile screens. */
-#products .ecosystemGrid>[data-brand] .productIcon:has(>img[src$="-256.webp"]),#products .ecosystemGrid>[data-brand] .ecosystemAppMark:has(>img[src$="-256.webp"]){width:64px;height:64px;flex:0 0 64px;padding:0;border:0;background:transparent;overflow:visible;border-radius:0;box-shadow:none}
-#products .ecosystemGrid>[data-brand] img.productLogo[src$="-256.webp"]{display:block;width:100%;height:100%;object-fit:contain;border:0;border-radius:0;filter:none}
-.plannedDialogIcon:has(>img[src$="-256.webp"]),.resourceProductIcon:has(>img[src$="-256.webp"]){padding:0;border:0;background:transparent;overflow:visible;border-radius:0;box-shadow:none}
-.plannedDialogIcon:has(>img[src$="-256.webp"]){width:72px;height:72px;flex:0 0 72px}
-.plannedDialogIcon img[src$="-256.webp"],.resourceProductIcon img[src$="-256.webp"]{display:block;width:100%;height:100%;object-fit:contain;border:0;border-radius:0}
-@media(max-width:540px){#products .ecosystemGrid>[data-brand] .productIcon:has(>img[src$="-256.webp"]),#products .ecosystemGrid>[data-brand] .ecosystemAppMark:has(>img[src$="-256.webp"]){width:60px;height:60px;flex-basis:60px}.plannedDialogIcon:has(>img[src$="-256.webp"]){width:64px;height:64px;flex-basis:64px}}
+/* Consistent translucent rounded holder, with original artwork rim fully visible. */
+#products .ecosystemGrid>[data-brand] .productIcon,#products .ecosystemGrid>[data-brand] .ecosystemAppMark{box-sizing:border-box;display:grid;place-items:center;width:64px;height:64px;flex:0 0 64px;padding:6px;border:1px solid color-mix(in srgb,var(--product-color) 48%,var(--line));background:color-mix(in srgb,var(--product-color) 13%,transparent);border-radius:16px;overflow:visible;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--product-color) 8%,transparent)}
+#products .ecosystemGrid>[data-brand] img.productLogo{display:block;width:100%;height:100%;object-fit:contain;border:0;border-radius:11px;filter:none}
+.plannedDialogIcon:has(>img),.resourceProductIcon:has(>img){box-sizing:border-box;padding:5px;border:1px solid color-mix(in srgb,var(--product-color,var(--suite-color,var(--accent))) 48%,var(--line));background:color-mix(in srgb,var(--product-color,var(--suite-color,var(--accent))) 13%,transparent);overflow:visible;border-radius:13px}
+.plannedDialogIcon:has(>img){width:64px;height:64px;flex:0 0 64px}
+.plannedDialogIcon img,.resourceProductIcon img{display:block;width:100%;height:100%;object-fit:contain;border:0;border-radius:9px}
+@media(max-width:540px){#products .ecosystemGrid>[data-brand] .productIcon,#products .ecosystemGrid>[data-brand] .ecosystemAppMark{width:60px;height:60px;flex-basis:60px}}
