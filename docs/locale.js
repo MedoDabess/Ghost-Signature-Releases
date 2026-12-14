@@ -577,7 +577,45 @@ const ARABIC = {
   "First visible Windows window appeared later than in 1.5.3. Exact numerical benchmark results are not yet linked to this website record.": "ظهرت أول نافذة مرئية في ويندوز بعد وقت أطول من 1.5.3. لم تُربط نتائج القياس الرقمية الدقيقة بسجل الموقع بعد.",
   "Source composition by version · code bytes from verified release source, not runtime performance. Native runtime and historical whole-source scopes may differ.": "تكوين المصدر لكل إصدار بحسب بايتات الكود من المصدر الموثق؛ لا يقيس الأداء. قد يختلف نطاق التشغيل الأصلي عن نطاق المصدر التاريخي الكامل.",
   "Official preparation source · native-v16/src (runtime Rust only)": "مصدر الإعداد الرسمي · native-v16/src (كود التشغيل بلغة Rust فقط)",
-  "Native 1.6.0 uses a different runtime. Browser-engine and native Windows measurements are not interchangeable. Percentages require comparable measured values.": "يستخدم 1.6.0 الأصلي بيئة تشغيل مختلفة. لا يمكن اعتبار قياسات المتصفح وقياسات ويندوز الأصلية متكافئة؛ تتطلب النسب قياسات قابلة للمقارنة."
+  "Native 1.6.0 uses a different runtime. Browser-engine and native Windows measurements are not interchangeable. Percentages require comparable measured values.": "يستخدم 1.6.0 الأصلي بيئة تشغيل مختلفة. لا يمكن اعتبار قياسات المتصفح وقياسات ويندوز الأصلية متكافئة؛ تتطلب النسب قياسات قابلة للمقارنة.",
+  "Installed Windows x64, same laptop and five launches per version after warm-up. Startup ends at the first visible window; idle memory is the combined working set after three seconds.": "قياس الإصدارين المثبتين على ويندوز 64 بت على الحاسوب نفسه، بخمس مرات تشغيل لكل إصدار بعد الإحماء. ينتهي قياس البدء عند ظهور أول نافذة، وتُقاس الذاكرة المقيمة الإجمالية بعد ثلاث ثوانٍ من الخمول.",
+  "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O.": "الوسيط لخمس جولات باستخدام الصورة الاختبارية نفسها على حاسوب ويندوز نفسه. قِيس كود معالجة الصور في Chromium من 1.5.3 ونواة Rust من 1.6.0، دون احتساب التفاعل مع التطبيق أو القراءة والكتابة على القرص.",
+  "The encoders were both set to 92% quality. 1.5.3 used 4:2:0 color sampling and 1.6.0 used 4:4:4.": "ضُبط المرمّزان على جودة 92%. أخذ 1.5.3 عينات اللون بنسبة 4:2:0، واستخدم 1.6.0 نسبة 4:4:4.",
+  "Preliminary measurements on the same Windows x64 laptop (Intel Core i9-13900H). Startup and idle memory use the installed apps. The matched image tests time the processing code. JPEG uses the same 92% quality setting, with 4:2:0 sampling in 1.5.3 and 4:4:4 in 1.6.0.": "قياسات أولية على حاسوب ويندوز 64 بت نفسه بمعالج Intel Core i9-13900H. قِيس بدء التشغيل والذاكرة في التطبيقين المثبتين، بينما تقيس اختبارات الصور زمن المعالجة. ضُبط ترميز JPEG على جودة 92% في الإصدارين، مع أخذ عينات اللون بنسبة 4:2:0 في 1.5.3 و4:4:4 في 1.6.0.",
+  "Standalone measurement for v1.6.0: the signed Windows x64 installer is 8.02 MiB (8,409,317 bytes).": "قياس مستقل للإصدار 1.6.0: حجم مثبت ويندوز 64 بت الموقّع 8.02 ميبي بايت (8,409,317 بايت).",
+  "Windows app launch to first visible window (median)": "زمن تشغيل التطبيق على ويندوز حتى ظهور أول نافذة (الوسيط)",
+  "Windows app launch to first visible window (p95)": "زمن تشغيل التطبيق على ويندوز حتى ظهور أول نافذة (المئين 95)",
+  "Published performance findings": "نتائج القياس المنشورة",
+  "MiB": "ميبي بايت",
+  "Windows idle process-tree working set": "الذاكرة المقيمة لمجموعة عمليات التطبيق في وضع الخمول على ويندوز",
+  "More measurements · 4K image": "قياسات إضافية · صورة بدقة 4K",
+  "More measurements · 2 MP image": "قياسات إضافية · صورة بدقة 2 ميجابكسل",
+  "24 MP PNG decoding": "فك ترميز PNG · 24 ميجابكسل",
+  "24 MP in-memory crop": "قص الصورة في الذاكرة · 24 ميجابكسل",
+  "24 MP signature embedding": "تضمين التوقيع · 24 ميجابكسل",
+  "24 MP signature verification": "التحقق من التوقيع · 24 ميجابكسل",
+  "24 MP PNG encoding": "ترميز PNG · 24 ميجابكسل",
+  "24 MP JPEG encoding (92% quality)": "ترميز JPEG (جودة 92%) · 24 ميجابكسل",
+  "4K PNG decoding": "فك ترميز PNG · 4K",
+  "4K in-memory crop": "قص الصورة في الذاكرة · 4K",
+  "4K signature embedding": "تضمين التوقيع · 4K",
+  "4K signature verification": "التحقق من التوقيع · 4K",
+  "4K PNG encoding": "ترميز PNG · 4K",
+  "4K JPEG encoding (92% quality)": "ترميز JPEG (جودة 92%) · 4K",
+  "2 MP PNG decoding": "فك ترميز PNG · 2 ميجابكسل",
+  "2 MP in-memory crop": "قص الصورة في الذاكرة · 2 ميجابكسل",
+  "2 MP signature embedding": "تضمين التوقيع · 2 ميجابكسل",
+  "2 MP signature verification": "التحقق من التوقيع · 2 ميجابكسل",
+  "2 MP PNG encoding": "ترميز PNG · 2 ميجابكسل",
+  "2 MP JPEG encoding (92% quality)": "ترميز JPEG (جودة 92%) · 2 ميجابكسل",
+  "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O. The encoders were both set to 92% quality. 1.5.3 used 4:2:0 color sampling and 1.6.0 used 4:4:4.": "الوسيط لخمس جولات باستخدام الصورة الاختبارية نفسها على حاسوب ويندوز نفسه. قِيس كود معالجة الصور في Chromium من 1.5.3 ونواة Rust من 1.6.0، دون احتساب التفاعل مع التطبيق أو القراءة والكتابة على القرص. ضُبط المرمّزان على جودة 92%. أخذ 1.5.3 عينات اللون بنسبة 4:2:0، واستخدم 1.6.0 نسبة 4:4:4.",
+  "Adopted in v1.6.0: Rust for the entire desktop app, with Iced for the interface.": "اعتُمد في الإصدار 1.6.0 استخدام Rust لكامل تطبيق سطح المكتب، مع Iced لبناء الواجهة.",
+  "Removed from the desktop runtime: the HTML and JavaScript WebView interface and its image-processing code. Rust and Iced replaced them.": "أُزيلت من تطبيق سطح المكتب واجهة WebView المبنية بـ HTML وJavaScript وكود معالجة الصور المرتبط بها. حلّت Rust وIced محلها.",
+  "Rust and Iced let the interface and image engine run natively in one application. The rewrite removes the WebView dependency from the desktop runtime and lets the app manage image buffers directly.": "تشغّل Rust وIced الواجهة ومحرك الصور تشغيلًا أصليًا في تطبيق واحد. أزالت إعادة الكتابة الاعتماد على WebView في تطبيق سطح المكتب، وأتاحت له إدارة ذاكرة الصور مباشرةً.",
+  "Packaging & tooling": "التغليف وأدوات التطوير",
+  "NSIS still builds the Windows installer. PowerShell, Python and batch scripts were counted in historical source snapshots for packaging or automation, outside the v1.6.0 desktop runtime. The website and older source are maintained separately.": "ما زال NSIS يبني مثبت ويندوز. شملت إحصاءات المصدر التاريخية سكربتات PowerShell وPython وملفات الأوامر للتغليف أو الأتمتة، وهي خارج نطاق تطبيق سطح المكتب 1.6.0. يُدار الموقع والمصدر القديم بشكل منفصل.",
+  "Performance trade-off": "المفاضلة في الأداء",
+  "The measured Rust image operations used less time and the installed process tree used less idle memory. The first visible window took longer in the measured Windows launches.": "استغرقت عمليات الصور المقاسة باستخدام Rust وقتًا أقل، واستهلكت عمليات التطبيق المثبّت ذاكرة أقل في وضع الخمول. استغرق ظهور أول نافذة وقتًا أطول في قياسات بدء التشغيل على ويندوز."
 };
 let siteLanguage='en';
 // Owner-approved temporary hold: retain the Arabic implementation but disable public access.
@@ -604,7 +642,7 @@ function t(value){
  if((m=s.match(/^v([\d.]+) evidence: (.+)$/)))return 'أدلة الإصدار '+m[1]+': '+t(m[2]);
  if((m=s.match(/^Live · last checked (.+)$/)))return 'مباشر · آخر تحقق '+m[1];
  if((m=s.match(/^([\d.,]+)% (better|worse)$/)))return m[1]+'% '+t(m[2]);
- if((m=s.match(/^([\d.,]+) (ms|MB|calls)$/)))return m[1]+' '+t(m[2]);
+ if((m=s.match(/^([\d.,]+) (ms|MB|MiB|calls)$/)))return m[1]+' '+t(m[2]);
  if((m=s.match(/^(.+) v([\d.]+)$/)))return t(m[1])+' '+m[2];
  if(/[\u0600-\u06ff]/.test(s))return s;
  if(s.includes(' · '))return s.split(' · ').map(t).join(' · ');

@@ -324,6 +324,39 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   if(touched){await a.selectOption('1.4.2');await b.selectOption('1.5.0');}
   releaseResponse();await a.locator('option[value="1.5.3"]').waitFor({state:'attached'});assert.equal(await a.inputValue(),touched?'1.4.2':'1.5.2');assert.equal(await b.inputValue(),touched?'1.5.0':'1.5.3');assert.equal(await a.locator('option').count(),5);assert.equal(await q.locator('.compareVersion strong').first().textContent(),'v'+(touched?'1.4.2':'1.5.2'));assert.equal(await q.locator('.compareVersion strong').last().textContent(),'v'+(touched?'1.5.0':'1.5.3'));await q.close();
  }
+ for(const engine of [chromium,webkit]){
+  const comparisonBrowser=await engine.launch({headless:true});
+  try{
+   const page=await comparisonBrowser.newPage({viewport:{width:390,height:844}});
+   const nativeRelease=structuredClone(manifest),fixture=nativeRelease.products.find(p=>p.id==='ghost-signature');
+   const releaseUrl='https://github.com/MedoDabess/Ghost-Signature-Releases/releases';
+   fixture.released={version:'1.6.0',publishedAt:'2026-12-12',url:releaseUrl+'/tag/v1.6.0',download:releaseUrl+'/download/v1.6.0/Ghost-Signature-1.6.0-x64-setup.exe'};
+   await page.route('**/progress.json',r=>r.fulfill({json:nativeRelease}));
+   await page.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));
+   await page.goto(url+'/#comparison');
+   const a=page.locator('#compare-version-a'),b=page.locator('#compare-version-b');
+   await a.waitFor();
+   assert.equal(await a.inputValue(),'1.5.3');assert.equal(await b.inputValue(),'1.6.0');
+   const nativeLanguages=page.locator('.languageComparison .languageStats[data-version="1.6.0"]');
+   await nativeLanguages.locator('.languageStatsLegend').waitFor();
+   assert.deepEqual(await nativeLanguages.locator('.languageStatsName').allTextContents(),['Rust']);
+   assert.match(await page.locator('.languageComparison .languageChanges').textContent(),/HTML and JavaScript WebView/);
+   await page.locator('.languageAdvantages > summary').click();
+   assert.match(await page.locator('.languageAdvantages').textContent(),/NSIS still builds the Windows installer/);
+   const startup=page.locator('.compareMetric').filter({hasText:'Windows app launch to first visible window (median)'});
+   assert.deepEqual(await startup.locator('progress').evaluateAll(rows=>rows.map(x=>x.value)),[170.39,325.57]);
+   assert.equal(await startup.locator('.compareLoss').count(),1);
+   assert.equal(await page.locator('.measurementGroup').count(),2);
+   await page.locator('.measurementGroup').last().locator('summary').click();
+   assert.equal(await page.locator('.measurementGroup[open] .compareMetric:visible').count(),6);
+   assert.match(await page.locator('.comparisonBody').textContent(),/Standalone measurement for v1.6.0/);
+   await a.selectOption('1.6.0');await b.selectOption('1.5.3');
+   assert.deepEqual(await startup.locator('progress').evaluateAll(rows=>rows.map(x=>x.value)),[325.57,170.39]);
+   await a.selectOption('1.5.2');await b.selectOption('1.6.0');
+   assert.deepEqual(await startup.locator('progress').evaluateAll(rows=>rows.map(x=>x.value)),[325.57]);
+   assert.equal(await startup.locator('.compareGain,.compareLoss').count(),0);
+  }finally{await comparisonBrowser.close();}
+ }
  // Actual reloads land on What's next, even if a different hash was selected.
  for(const engine of [chromium,webkit]){
   const navBrowser=await engine.launch({headless:true});

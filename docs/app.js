@@ -504,16 +504,27 @@ function renderComparisons(data,manifest,live){
  const card=el('article','comparisonCard');card.append(comparisonHeading('Published versions only'),el('p','comparisonSummary','The two latest published versions are selected by default. Choose any two releases to compare; detailed data is shown when verified.'));
  const controls=el('div','compareSelectors');function select(label,id){const wrap=el('label','compareVersionPicker');wrap.append(el('span','statLabel',label));const s=el('select','comparisonSelect');s.id=id;s.setAttribute('aria-label',t(label));for(const v of choices){const opt=el('option','','v'+v+(records.get(v)?.kind==='Update validation build'?' · validation':''));opt.value=v;s.append(opt);}wrap.append(s);controls.append(wrap);return s;}
  const a=select('Version A','compare-version-a'),b=select('Version B','compare-version-b');const remembered=comparisonSelections.get(product.id);a.value=remembered&&choices.includes(remembered.a)?remembered.a:choices[Math.max(0,choices.length-2)];b.value=remembered&&choices.includes(remembered.b)?remembered.b:choices[choices.length-1];card.append(controls);const body=el('div','comparisonBody');card.append(body);
- function show(){const current=body.querySelector('.featureDisclosure');const expanded=current?current.open:(comparisonSelections.get(product.id)?.expanded||false);comparisonSelections.set(product.id,{...comparisonSelections.get(product.id),expanded});const from=a.value,to=b.value,va=records.get(from),vb=records.get(to);body.replaceChildren();if(from===to){body.append(el('p','comparisonSummary','Choose two different versions to see changes.'));return;}
+ function show(){const current=body.querySelector(':scope > .featureDisclosure');const expanded=current?current.open:(comparisonSelections.get(product.id)?.expanded||false);comparisonSelections.set(product.id,{...comparisonSelections.get(product.id),expanded});const from=a.value,to=b.value,va=records.get(from),vb=records.get(to);body.replaceChildren();if(from===to){body.append(el('p','comparisonSummary','Choose two different versions to see changes.'));return;}
  const versions=el('div','compareVersions');for(const [v,t,r] of [[from,'Version A',va],[to,'Version B',vb]]){const item=el('div','compareVersion');item.append(el('span','statLabel',t),el('strong','','v'+v),el('span','subtle',r?.kind||'Published · detailed data pending'));versions.append(item);}body.append(versions,languageComparisonSlot(product.id,[from,to]));
  const metrics=el('div','compareGroup');metrics.append(el('h4','','Performance & speed'),el('p','subtle',product.id==='md-launcher'?'Measured UI timings with fixed simulated Tauri operations. These are not native Windows startup, internet download, installer duration or RAM measurements.':(from==='1.6.0'||to==='1.6.0')?'Native 1.6.0 uses a different runtime. Browser-engine and native Windows measurements are not interchangeable. Percentages require comparable measured values.':'Measured browser-engine performance on identical workloads, not native Windows app timings. Percentages compare Version B with Version A.'));
  for(const record of [va,vb])if(record?.performanceNotes?.length){const notes=el('div','comparisonSummary');notes.append(el('strong','','v'+record.version+' · Published performance findings'));for(const note of record.performanceNotes)notes.append(el('p','subtle',note));metrics.append(notes);}
  const pair=product.benchmarks.find(x=>x.from===from&&x.to===to||x.from===to&&x.to===from);
+ if(pair?.detail)metrics.append(el('p','subtle',pair.detail));
  if(!pair&&product.id==='ghost-signature'){
  metrics.append(el('p','subtle','No matched benchmark for these two versions yet. Bars and Better/Worse percentages show observed differences between separate benchmark runs, for reference only. Test environment differences may affect these numbers; they are not verified version-to-version performance improvements.'));
  for(const def of product.metricDefinitions){if(def.optional&&!independentBenchmark(product,from,def.id)&&!independentBenchmark(product,to,def.id))continue;metrics.append(independentMetric(def,product,from,to));}
  }else{
- for(const def of product.metricDefinitions){const value=pair?.metrics.find(x=>x.id===def.id),reverse=pair&&pair.from!==from;if(def.optional&&!value)continue;metrics.append(compareMetric({...def,before:value?(reverse?value.after:value.before):null,after:value?(reverse?value.before:value.after):null,detail:value?.detail},from,to));}
+ const disclosures=new Map();
+ for(const def of product.metricDefinitions){
+  const value=pair?.metrics.find(x=>x.id===def.id),reverse=pair&&pair.from!==from;
+  if(!value&&(def.optional||pair?.detail))continue;
+  if(def.group&&!disclosures.has(def.group)){
+   const group=el('details','featureDisclosure measurementGroup'),summary=el('summary','featureDisclosureSummary');
+   summary.append(el('strong','',def.group),el('span','featureDisclosureToggle'));group.append(summary);metrics.append(group);disclosures.set(def.group,group);
+  }
+  const target=disclosures.get(def.group)||metrics;
+  target.append(compareMetric({...def,before:value?(reverse?value.after:value.before):null,after:value?(reverse?value.before:value.after):null,detail:value?.detail},from,to));
+ }
  }body.append(metrics);
  const disclosure=el('details','featureDisclosure');disclosure.open=expanded;disclosure.addEventListener('toggle',()=>{if(!disclosure.isConnected)return;comparisonSelections.set(product.id,{...comparisonSelections.get(product.id),expanded:disclosure.open});});const summary=el('summary','featureDisclosureSummary');const label=el('span','featureDisclosureLabel');label.append(el('strong','','More details · Feature comparison'),el('span','subtle',product.featureDefinitions.length+' features — expand to compare'));summary.append(label,el('span','featureDisclosureToggle'));disclosure.append(summary);const featureGroup=el('div','compareGroup featureComparison');featureGroup.append(el('h4','','Feature comparison'),el('p','subtle','See exactly what each version offers. Not verified means evidence is missing, not that a feature is absent.'));
  for(const def of product.featureDefinitions){const fa=va?.features?.[def.id]||missingFeature,fb=vb?.features?.[def.id]||missingFeature;const row=el('div','featureCompareRow'),heading=el('div','compareMetricHead'),[kind,label]=featureResult(fa,fb,from,to);const result=el('span','featureResult',label);result.dataset.kind=kind;heading.append(el('strong','',def.label),result);const cols=el('div','compareFeatureCols');cols.append(featureCell(from,fa),featureCell(to,fb));row.append(heading,cols);featureGroup.append(row);}disclosure.append(featureGroup,el('p','compareEvidence','Feature availability does not imply a new native installer test. No arbitrary feature scores or unmeasured performance claims.'));for(const record of [va,vb])if(record?.evidence)disclosure.append(el('p','compareEvidence','v'+record.version+' evidence: '+record.evidence));if(product.source)disclosure.append(link('View published changelog',product.source,'archiveLink'));body.append(disclosure);
@@ -631,6 +642,12 @@ function renderLanguageSection(section){
   card.append(bar,legend,el('p','subtle languageStatsSource',scopes[data.scope]+(data.scope==='native-runtime-tree'?' · GitHub tree bytes':' · GitHub Linguist')));cols.append(card);
  });section.append(cols);
  const names=[...new Set(sets.flatMap(x=>x?x.entries.map(([n])=>n):[]))];
+ const nativeRewrite=product==='ghost-signature'&&versions.includes('1.6.0');
+ if(nativeRewrite){
+  const changes=el('div','languageChanges');
+  changes.append(el('p','','Adopted in v1.6.0: Rust for the entire desktop app, with Iced for the interface.'),el('p','','Removed from the desktop runtime: the HTML and JavaScript WebView interface and its image-processing code. Rust and Iced replaced them.'));
+  section.append(changes);
+ }
  if(!names.length)return;
  if(sets.length===2&&sets.every(Boolean)&&!sets.some(x=>x.scope==='native-runtime-tree')){
   const [before,after]=sets.map(x=>new Map(x.entries)),added=names.filter(n=>!before.has(n)&&after.has(n)),removed=names.filter(n=>before.has(n)&&!after.has(n));
@@ -641,8 +658,17 @@ function renderLanguageSection(section){
   changes.append(differences);section.append(changes);
  }
  const disclosure=el('details','languageAdvantages');disclosure.open=expanded;const summary=el('summary','featureDisclosureSummary');summary.append(el('strong','','Language strengths & trade-offs'),el('span','featureDisclosureToggle'));disclosure.append(summary);
- for(const name of names){const row=el('div','languageAdvantage');row.append(el('strong','',name),el('p','subtle',languageAdvantages[name]||'See the language documentation for its intended use and trade-offs.'));disclosure.append(row);}
- disclosure.append(el('p','compareEvidence','No universal best language: native processing, interface design and automation have different requirements. Use the measured performance comparison to judge the actual versions.'));section.append(disclosure);
+ if(nativeRewrite){
+  for(const [name,detail] of [
+   ['Rust','Rust and Iced let the interface and image engine run natively in one application. The rewrite removes the WebView dependency from the desktop runtime and lets the app manage image buffers directly.'],
+   ['Packaging & tooling','NSIS still builds the Windows installer. PowerShell, Python and batch scripts were counted in historical source snapshots for packaging or automation, outside the v1.6.0 desktop runtime. The website and older source are maintained separately.'],
+   ['Performance trade-off','The measured Rust image operations used less time and the installed process tree used less idle memory. The first visible window took longer in the measured Windows launches.']
+  ]){const row=el('div','languageAdvantage');row.append(el('strong','',name),el('p','subtle',detail));disclosure.append(row);}
+ }else{
+  for(const name of names){const row=el('div','languageAdvantage');row.append(el('strong','',name),el('p','subtle',languageAdvantages[name]||'See the language documentation for its intended use and trade-offs.'));disclosure.append(row);}
+  disclosure.append(el('p','compareEvidence','No universal best language: native processing, interface design and automation have different requirements. Use the measured performance comparison to judge the actual versions.'));
+ }
+ section.append(disclosure);
 }
 function renderDevelopmentLanguages(){
  for(const panel of document.querySelectorAll('#progressProductBody > .progressProductPanel')){

@@ -815,8 +815,7 @@
           },
           "evidence": "Official 1.6.0 release changelog (2026-12-12); official preparation workflow run 48955535001 passed native release regression, build, signing and signed installer upgrade steps. Feature availability is based on the native source and published notes; individual interactive acceptance and live announcement delivery are separate.",
           "performanceNotes": [
-            "Matched core JPEG encoding at 92% quality was faster than 1.5.3, with full 4:4:4 chroma.",
-            "First visible Windows window appeared later than in 1.5.3. Exact numerical benchmark results are not yet linked to this website record."
+            "Standalone measurement for v1.6.0: the signed Windows x64 installer is 8.02 MiB (8,409,317 bytes)."
           ]
         }
       ],
@@ -1048,6 +1047,165 @@
           "unit": "ms",
           "direction": "lower",
           "optional": true
+        },
+        {
+          "id": "windows-startup-visible",
+          "label": "Windows app launch to first visible window (median)",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true
+        },
+        {
+          "id": "windows-startup-visible-p95",
+          "label": "Windows app launch to first visible window (p95)",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true
+        },
+        {
+          "id": "windows-idle-working-set",
+          "label": "Windows idle process-tree working set",
+          "unit": "MiB",
+          "direction": "lower",
+          "optional": true
+        },
+        {
+          "id": "core-png-decode-24mp",
+          "label": "24 MP PNG decoding",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true
+        },
+        {
+          "id": "core-crop-24mp",
+          "label": "24 MP in-memory crop",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true
+        },
+        {
+          "id": "core-sign-24mp",
+          "label": "24 MP signature embedding",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true
+        },
+        {
+          "id": "core-verify-24mp",
+          "label": "24 MP signature verification",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true
+        },
+        {
+          "id": "core-png-encode-24mp",
+          "label": "24 MP PNG encoding",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true
+        },
+        {
+          "id": "core-jpeg-encode-24mp",
+          "label": "24 MP JPEG encoding (92% quality)",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true
+        },
+        {
+          "id": "core-png-decode-4k",
+          "label": "4K PNG decoding",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true,
+          "group": "More measurements · 4K image"
+        },
+        {
+          "id": "core-crop-4k",
+          "label": "4K in-memory crop",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true,
+          "group": "More measurements · 4K image"
+        },
+        {
+          "id": "core-sign-4k",
+          "label": "4K signature embedding",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true,
+          "group": "More measurements · 4K image"
+        },
+        {
+          "id": "core-verify-4k",
+          "label": "4K signature verification",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true,
+          "group": "More measurements · 4K image"
+        },
+        {
+          "id": "core-png-encode-4k",
+          "label": "4K PNG encoding",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true,
+          "group": "More measurements · 4K image"
+        },
+        {
+          "id": "core-jpeg-encode-4k",
+          "label": "4K JPEG encoding (92% quality)",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true,
+          "group": "More measurements · 4K image"
+        },
+        {
+          "id": "core-png-decode-2mp",
+          "label": "2 MP PNG decoding",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true,
+          "group": "More measurements · 2 MP image"
+        },
+        {
+          "id": "core-crop-2mp",
+          "label": "2 MP in-memory crop",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true,
+          "group": "More measurements · 2 MP image"
+        },
+        {
+          "id": "core-sign-2mp",
+          "label": "2 MP signature embedding",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true,
+          "group": "More measurements · 2 MP image"
+        },
+        {
+          "id": "core-verify-2mp",
+          "label": "2 MP signature verification",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true,
+          "group": "More measurements · 2 MP image"
+        },
+        {
+          "id": "core-png-encode-2mp",
+          "label": "2 MP PNG encoding",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true,
+          "group": "More measurements · 2 MP image"
+        },
+        {
+          "id": "core-jpeg-encode-2mp",
+          "label": "2 MP JPEG encoding (92% quality)",
+          "unit": "ms",
+          "direction": "lower",
+          "optional": true,
+          "group": "More measurements · 2 MP image"
         }
       ],
       "benchmarks": [
@@ -1384,6 +1542,139 @@
               "before": 277.6,
               "after": 217.1,
               "detail": "Matched Chromium candidate benchmark, median; run 48061314971. Not installed Windows performance."
+            }
+          ]
+        },
+        {
+          "from": "1.5.3",
+          "to": "1.6.0",
+          "detail": "Preliminary measurements on the same Windows x64 laptop (Intel Core i9-13900H). Startup and idle memory use the installed apps. The matched image tests time the processing code. JPEG uses the same 92% quality setting, with 4:2:0 sampling in 1.5.3 and 4:4:4 in 1.6.0.",
+          "metrics": [
+            {
+              "id": "windows-startup-visible",
+              "before": 170.39,
+              "after": 325.57,
+              "detail": "Installed Windows x64, same laptop and five launches per version after warm-up. Startup ends at the first visible window; idle memory is the combined working set after three seconds."
+            },
+            {
+              "id": "windows-startup-visible-p95",
+              "before": 192.61,
+              "after": 386.37,
+              "detail": "Installed Windows x64, same laptop and five launches per version after warm-up. Startup ends at the first visible window; idle memory is the combined working set after three seconds."
+            },
+            {
+              "id": "windows-idle-working-set",
+              "before": 396.33,
+              "after": 41.7,
+              "detail": "Installed Windows x64, same laptop and five launches per version after warm-up. Startup ends at the first visible window; idle memory is the combined working set after three seconds."
+            },
+            {
+              "id": "core-png-decode-24mp",
+              "before": 2110.1,
+              "after": 563.39,
+              "detail": "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O."
+            },
+            {
+              "id": "core-crop-24mp",
+              "before": 253.8,
+              "after": 12.53,
+              "detail": "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O."
+            },
+            {
+              "id": "core-sign-24mp",
+              "before": 402.5,
+              "after": 170.2,
+              "detail": "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O."
+            },
+            {
+              "id": "core-verify-24mp",
+              "before": 332.5,
+              "after": 115.47,
+              "detail": "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O."
+            },
+            {
+              "id": "core-png-encode-24mp",
+              "before": 1670.6,
+              "after": 594.29,
+              "detail": "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O."
+            },
+            {
+              "id": "core-jpeg-encode-24mp",
+              "before": 571.8,
+              "after": 244.68,
+              "detail": "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O. The encoders were both set to 92% quality. 1.5.3 used 4:2:0 color sampling and 1.6.0 used 4:4:4."
+            },
+            {
+              "id": "core-png-decode-4k",
+              "before": 1044.2,
+              "after": 352.61,
+              "detail": "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O."
+            },
+            {
+              "id": "core-crop-4k",
+              "before": 63.5,
+              "after": 9.24,
+              "detail": "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O."
+            },
+            {
+              "id": "core-sign-4k",
+              "before": 296.2,
+              "after": 156.86,
+              "detail": "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O."
+            },
+            {
+              "id": "core-verify-4k",
+              "before": 271.3,
+              "after": 126.26,
+              "detail": "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O."
+            },
+            {
+              "id": "core-png-encode-4k",
+              "before": 885.3,
+              "after": 299.57,
+              "detail": "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O."
+            },
+            {
+              "id": "core-jpeg-encode-4k",
+              "before": 220.5,
+              "after": 125.72,
+              "detail": "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O. The encoders were both set to 92% quality. 1.5.3 used 4:2:0 color sampling and 1.6.0 used 4:4:4."
+            },
+            {
+              "id": "core-png-decode-2mp",
+              "before": 264.6,
+              "after": 96.08,
+              "detail": "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O."
+            },
+            {
+              "id": "core-crop-2mp",
+              "before": 15.7,
+              "after": 3.16,
+              "detail": "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O."
+            },
+            {
+              "id": "core-sign-2mp",
+              "before": 178.9,
+              "after": 114.88,
+              "detail": "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O."
+            },
+            {
+              "id": "core-verify-2mp",
+              "before": 172,
+              "after": 109.84,
+              "detail": "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O."
+            },
+            {
+              "id": "core-png-encode-2mp",
+              "before": 212,
+              "after": 72.43,
+              "detail": "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O."
+            },
+            {
+              "id": "core-jpeg-encode-2mp",
+              "before": 48.3,
+              "after": 34.28,
+              "detail": "Same image fixture on the same Windows laptop, median of five runs. The Chromium helpers from 1.5.3 and the Rust core from 1.6.0 were timed without app interaction or disk I/O. The encoders were both set to 92% quality. 1.5.3 used 4:2:0 color sampling and 1.6.0 used 4:4:4."
             }
           ]
         }
