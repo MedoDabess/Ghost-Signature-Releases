@@ -1,12 +1,16 @@
 'use strict';
 const $=id=>document.getElementById(id);
+const sitePage=document.body.dataset.sitePage||'legacy',siteRoot=document.body.dataset.siteRoot||'',siteUrl=path=>siteRoot+path;
+const requestedProduct=new URLSearchParams(location.search).get('product');
+// Preserve historic public anchor links without redirecting normal page reloads.
+if(sitePage==='home'){const routes={'#progress':'development/','#comparison':'comparison/','#resources':'resources/','#about':'about/','#reportSystem':'about/#reportSystem'};if(Object.hasOwn(routes,location.hash))location.replace(siteUrl(routes[location.hash]));}
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=t(text);return n;};
 const allowedHost='github.com',allowedPaths=['/MedoDabess/Ghost-Signature-Releases','/MedoDabess/MD-Launcher-Releases'];
 function productLogo(id){
- if(id==='ghost-signature')return 'icons/mghost-signature-v16.webp';
- if(id==='md-system-monitor')return 'icons/md-system-monitor.svg';
- if(id==='md-fynex')return 'icons/md-fynex.svg';
- return id==='md-launcher'?'icons/launcher.png':'icons/ghost-signature.png';
+ if(id==='ghost-signature')return siteUrl('icons/mghost-signature-v16.webp');
+ if(id==='md-system-monitor')return siteUrl('icons/md-system-monitor.svg');
+ if(id==='md-fynex')return siteUrl('icons/md-fynex.svg');
+ return siteUrl(id==='md-launcher'?'icons/launcher.png':'icons/ghost-signature.png');
 }
 function safeLink(url){const u=new URL(url);if(u.protocol!=='https:'||u.hostname!==allowedHost||u.username||u.password||!allowedPaths.some(path=>u.pathname===path||u.pathname.startsWith(path+'/')))throw Error('Unexpected link');return u.href;}
 function link(label,url,cls='btn'){const a=el('a',cls,label);a.href=safeLink(url);return a;}
@@ -383,7 +387,7 @@ function openProductDetails(p,trigger){
  const hasUpcoming=Boolean(p.next&&!isEmptyCycle(p.next)&&p.next.version);
  const progress=el('button','btn productDialogProgress',hasUpcoming?'View Upcoming Version':'View Development Status');progress.type='button';
  progress.addEventListener('click',()=>{
-  d.close();const picker=$('progress-product');if(!picker)return;
+  d.close();const picker=$('progress-product');if(!picker){location.assign(siteUrl('development/?product='+encodeURIComponent(p.id)));return;}
   selectProgressProduct?.(p.id);
   requestAnimationFrame(()=>{picker.focus({preventScroll:true});$('progress').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});
  });
@@ -462,7 +466,7 @@ const mdStandardIconSpecs=[
  ['innovation',['M9 18h6M10 22h4M12 2a7 7 0 0 0-4.2 12.6c.8.6 1.2 1.5 1.2 2.4h6c0-.9.4-1.8 1.2-2.4A7 7 0 0 0 12 2Z']],
  ['privacy',['M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z','m9 12 2 2 4-4']],
  ['compatibility',['M20 7v5h-5M4 17v-5h5','M5.6 9a7 7 0 0 1 11.8-3L20 9M4 15l2.6 3A7 7 0 0 0 18.4 15']],
- ['reliability',['M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z','m8 12 3 3 5-6']],
+ ['reliability',['M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z','m8 12 3 3 5-6']],
  ['integration',['M12 7v4M5 17v-6h14v6','M9 2h6v5H9z M2 17h6v5H2z M16 17h6v5h-6z']]
 ];
 function mdStandardIcon(index){
@@ -486,16 +490,16 @@ function renderEcosystemInsights(){
  const grid=el('div','standardGrid');for(const [name,description] of mdStandards){const item=el('div','standardItem'),icon=mdStandardIcon(grid.childElementCount);item.append(icon,el('strong','',name),el('p','',description));grid.append(item);}standards.append(grid,el('p','standardMotto','Built for Performance. Designed for People.'));root.append(standards);
  const trust=el('div','insightPanel trustPanel'),trustHead=el('div','insightHeading');trustHead.append(el('h3','','Trust & Security'),el('p','subtle','What is established today, and what remains an engineering commitment.'));trust.append(trustHead);
  for(const [label,description] of mdTrustTopics){const topic=el('details','trustTopic'),summary=el('summary','',label);topic.append(summary,el('p','',description));trust.append(topic);}
- const foot=el('div','trustFoot'),comparison=el('a','btn','View version comparison'),report=el('a','btn','Report a problem');comparison.href='#comparison';report.href='#reportSystem';foot.append(comparison,report);trust.append(foot);root.append(trust);
+ const foot=el('div','trustFoot'),comparison=el('a','btn','View version comparison'),report=el('a','btn','Report a problem');comparison.href=sitePage==='legacy'?'#comparison':siteUrl('comparison/');report.href='#reportSystem';foot.append(comparison,report);trust.append(foot);root.append(trust);
 }
 
 function renderAbout(){
+ const top=$('connectAbout');if(top)bindAbout(top,'connect');
  const root=$('aboutCards');if(!root||root.childElementCount)return;
  for(const id of ['connect','hub','creative','office','originals']){
   const item=ecosystemAbout[id],card=el('button','aboutCard ecosystem-'+item.family+(id==='connect'?' aboutMainCard':'')),icon=el('span','ecosystemIcon'),body=el('span','aboutCardBody'),arrow=el('span','aboutArrow','↗');
   icon.append(ecosystemIcon(item.icon));body.append(el('strong','',id==='connect'?'MD Softwares Ecosystem · MD Connect':item.title),el('span','aboutCardTag',item.tag),el('span','aboutCardText',id==='connect'?'Explore our vision for connected applications.':'Explore this part of the ecosystem.'));arrow.setAttribute('aria-hidden','true');card.append(icon,body,arrow);bindAbout(card,id);root.append(card);
  }
- const top=$('connectAbout');if(top)bindAbout(top,'connect');
 }
 
 function renderEcosystemGroups(products){
@@ -521,11 +525,12 @@ function renderEcosystemGroups(products){
  return {append(p,card){const grid=groups.get(p.id);if(grid){const firstPlanned=grid.querySelector('.ecosystemPlaceholder');grid.insertBefore(card,firstPlanned);}else{let other=root.querySelector('.ecosystemOther');if(!other){other=el('div','ecosystemGroup ecosystemOther');other.append(el('h3','','Other MD software'),el('div','products ecosystemGrid'));root.append(other);}other.querySelector('.ecosystemGrid').append(card);}}};
 }
 
-function render(m){getProductDialog();renderAbout();if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');renderPortfolioStats(m.products);renderEcosystemInsights();$('count').textContent=t(m.products.length+' product'+(m.products.length===1?'':'s'));$('updated').textContent=t('Reviewed '+m.updatedAt);$('methodology').textContent=t(m.methodology.description);
+function render(m){getProductDialog();renderAbout();if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');renderPortfolioStats(m.products);renderEcosystemInsights();if($('count'))$('count').textContent=t(m.products.length+' product'+(m.products.length===1?'':'s'));if($('updated'))$('updated').textContent=t('Reviewed '+m.updatedAt);if($('methodology'))$('methodology').textContent=t(m.methodology.description);
 completionProducts=new Map();
- const products=[...m.products].sort((a,b)=>Number(b.id==='md-launcher')-Number(a.id==='md-launcher'));progressPicker(products);const ecosystem=renderEcosystemGroups(products);
-for(const p of products){if(p.released&&!version.test(p.released.version))throw Error('Invalid release version');const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');const img=el('img','productLogo');img.src=productLogo(p.id);img.alt='';img.width=52;img.height=52;mark.append(img);row.append(mark,el('span','tag',p.released?'v'+p.released.version+' · Released':'Coming soon'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+(p.id==='ghost-signature'?' · Local processing':'')));const actions=el('div','actions');if(p.released)actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));else{const pending=el('button','btn','Download — coming soon');pending.disabled=true;pending.type='button';actions.append(pending);}card.append(actions);attachProductDetails(card,p);ecosystem.append(p,card);
-const resources=[['User guide','Installation, tools and troubleshooting.',p.guide],['Changelog','Published features and improvements.',p.changelog],['All releases','Official version history and downloads.',p.releases]];for(const [title,desc,url] of resources){if(!url)continue;const a=link('',url,'resource');a.append(el('strong','',p.name+' · '+title),el('p','',desc));$('resourceList').append(a);}
+ const products=[...m.products].sort((a,b)=>Number(b.id==='md-launcher')-Number(a.id==='md-launcher'));if($('progressList')){progressPicker(products);if(!lastSnapshot&&requestedProduct)selectProgressProduct?.(requestedProduct);}const ecosystem=$('productList')?renderEcosystemGroups(products):null;
+for(const p of products){if(p.released&&!version.test(p.released.version))throw Error('Invalid release version');if(ecosystem){const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');const img=el('img','productLogo');img.src=productLogo(p.id);img.alt='';img.width=52;img.height=52;mark.append(img);row.append(mark,el('span','tag',p.released?'v'+p.released.version+' · Released':'Coming soon'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+(p.id==='ghost-signature'?' · Local processing':'')));const actions=el('div','actions');if(p.released)actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));else{const pending=el('button','btn','Download — coming soon');pending.disabled=true;pending.type='button';actions.append(pending);}card.append(actions);attachProductDetails(card,p);ecosystem.append(p,card);}
+const resources=[['User guide','Installation, tools and troubleshooting.',p.guide],['Changelog','Published features and improvements.',p.changelog],['All releases','Official version history and downloads.',p.releases]];for(const [title,desc,url] of resources){if(!url||!$('resourceList'))continue;const a=link('',url,'resource');a.append(el('strong','',p.name+' · '+title),el('p','',desc));$('resourceList').append(a);}
+if(!$('progressList'))continue;
 if(!p.next||isEmptyCycle(p.next)){completionProducts.set(p.id,{product:p,percent:p.released?100:0,reviewedAt:m.updatedAt});const idle=progressPanel(p,p.released?100:0);idle.append(renderReadiness(p,[],p.released?100:0,null));renderHistory(p,idle);continue;}if(p.next.version!=null&&!version.test(p.next.version))throw Error('Invalid target version');
 const raw=p.next.milestones||[],groups=featuresByMilestone(p,raw);
 const milestones=raw.map(x=>{const features=groups.get(x.id)||[];return {...x,features,status:deriveStageStatus(x,features)};});
@@ -680,14 +685,14 @@ function renderComparisons(data,manifest,live){
  if(!host.children.length)host.append(el('p','subtle','No published-version comparison is available yet.'));
 }
 async function loadLauncherPerformance(data){
- try{const response=await fetch('launcher-performance.json',{cache:'no-cache'});if(!response.ok)return;const report=await response.json(),p=data.products.find(x=>x.id==='md-launcher');if(!p||report.schemaVersion!==1)return;
+ try{const response=await fetch(siteUrl('launcher-performance.json'),{cache:'no-cache'});if(!response.ok)return;const report=await response.json(),p=data.products.find(x=>x.id==='md-launcher');if(!p||report.schemaVersion!==1)return;
  const valid=r=>r&&r.method==='chromium-mocked-bridge-v1'&&version.test(r.version||'')&&p.metricDefinitions.every(d=>{const m=r.metrics?.[d.id];return m&&Number.isFinite(m.median)&&m.median>=0&&Number.isFinite(m.p95)&&m.p95>=m.median&&m.samples===10;});
  if(valid(report.baseline)&&report.baseline.version==='1.0.2')p.performanceBaseline=report.baseline;
  for(const [v,pair] of Object.entries(report.comparisons||{})){if(!valid(pair.baseline)||!valid(pair.candidate)||pair.baseline.version!=='1.0.2'||pair.candidate.version!==v||v==='1.0.2')continue;
  p.benchmarks.push({from:'1.0.2',to:v,metrics:p.metricDefinitions.map(d=>({id:d.id,before:pair.baseline.metrics[d.id].median,after:pair.candidate.metrics[d.id].median,detail:'Matched simulated Launcher UI operations on the same runner; not actual installation or download duration.'}))});}
  }catch(_){}
 }
-async function loadComparisons(manifest){try{const r=await fetch('comparisons.json',{cache:'no-cache'});if(!r.ok)throw Error('Unavailable');const data=await r.json();await loadLauncherPerformance(data);renderComparisons(data,manifest,null);const live=await publicVersionList();if(live)renderComparisons(data,manifest,live);}catch(_){$('comparisonList').textContent=t('Version comparisons are temporarily unavailable.');}}
+async function loadComparisons(manifest){try{const r=await fetch(siteUrl('comparisons.json'),{cache:'no-cache'});if(!r.ok)throw Error('Unavailable');const data=await r.json();await loadLauncherPerformance(data);renderComparisons(data,manifest,null);const live=await publicVersionList();if(live)renderComparisons(data,manifest,live);}catch(_){$('comparisonList').textContent=t('Version comparisons are temporarily unavailable.');}}
 
 async function refreshOfficialRelease(m){
   // Independent public read-only checks for BOTH products, regardless of the selected dashboard.
@@ -712,11 +717,11 @@ async function refreshOfficialRelease(m){
       return true;
     }catch(_){return false;}
   }));
-  $('releaseSource').textContent=t(results.every(Boolean)?'Official download versions checked against GitHub Releases.':'Using last synchronized release details for any unavailable release checks.');
+  if($('releaseSource'))$('releaseSource').textContent=t(results.every(Boolean)?'Official download versions checked against GitHub Releases.':'Using last synchronized release details for any unavailable release checks.');
   return m;
 }
 // On an actual browser reload, start at the development section, not the previous anchor.
-let reloadToProgress=performance.getEntriesByType('navigation')[0]?.type==='reload';
+let reloadToProgress=sitePage==='legacy'&&performance.getEntriesByType('navigation')[0]?.type==='reload';
 if(reloadToProgress){
  if('scrollRestoration' in history)history.scrollRestoration='manual';
  history.replaceState(history.state,'',location.pathname+location.search+'#progress');
@@ -846,7 +851,7 @@ function renderLanguages(){
 }
 async function refreshLanguages(){
  try{
-  const response=await fetch('languages.json',{cache:'no-store',signal:AbortSignal.timeout(5000)});
+  const response=await fetch(siteUrl('languages.json'),{cache:'no-store',signal:AbortSignal.timeout(5000)});
   if(!response.ok)throw Error('Unavailable');
   const data=await response.json();
   if(data.schemaVersion!==1||!data.products||typeof data.products!=='object')throw Error('Invalid language data');
@@ -860,9 +865,9 @@ function refreshDashboard(manual=false){
  const focused=manual&&document.activeElement?.id==='progress-refresh';
  const button=$('progress-refresh');if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
  if(manual&&$('progress-refresh-status'))$('progress-refresh-status').textContent=t('Refreshing live data…');
- refreshBatch=Promise.all([refreshLiveProgress(manual),refreshLanguages()]).then(([progressOK,languagesOK])=>{
+ refreshBatch=Promise.all([refreshLiveProgress(manual),$('progressList')||$('comparisonList')?refreshLanguages():Promise.resolve(true)]).then(([progressOK,languagesOK])=>{
   if(manual&&$('progress-refresh-status'))$('progress-refresh-status').textContent=t(progressOK&&languagesOK?'Live data refreshed.':'Refresh incomplete · showing last verified data');
-  if(manual&&!languagesOK&&progressOK)$('liveStatus').textContent+=' · '+t('Language refresh unavailable');
+  if(manual&&!languagesOK&&progressOK&&$('liveStatus'))$('liveStatus').textContent+=' · '+t('Language refresh unavailable');
   return progressOK&&languagesOK;
  }).finally(()=>{refreshBatch=null;const b=$('progress-refresh');if(b){b.disabled=false;b.setAttribute('aria-busy','false');if(focused&&document.activeElement===document.body)b.focus({preventScroll:true});}});
  return refreshBatch;
@@ -870,44 +875,44 @@ function refreshDashboard(manual=false){
 async function refreshLiveProgress(manual=false){
  if(refreshing)return;refreshing=true;
  try{
-  const r=await fetch('progress.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Progress data unavailable');
+  const r=await fetch(siteUrl('progress.json'),{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Progress data unavailable');
   const m=await refreshOfficialRelease(await r.json());const snapshot=JSON.stringify({...m,cloudCheckedAt:undefined}),previous=lastSnapshot;
   if(snapshot!==lastSnapshot){
    const pickerFocused=['progress-product','progress-family'].includes(document.activeElement?.id)?document.activeElement.id:null;
    const savedDetails=captureProgressDetails();
    const previousProducts=previous?JSON.parse(previous).products:[];
    const previousGhost=previousProducts.find(p=>p.id==='ghost-signature');
-   for(const id of ['productList','progressList','resourceList'])$(id).replaceChildren();
+   for(const id of ['productList','progressList','resourceList'])$(id)?.replaceChildren();
    render(m);
    renderLanguages();
    restoreProgressDetails(savedDetails);
    finishReloadNavigation();
    if(pickerFocused)$(pickerFocused)?.focus({preventScroll:true});
    const releaseChanged=!previous||JSON.stringify(previousProducts.map(p=>[p.id,p.released?.version]))!==JSON.stringify(m.products.map(p=>[p.id,p.released?.version]));
-   if(releaseChanged){
+   if(releaseChanged&&$('comparisonList')){
     await loadComparisons(m);
    }
    lastSnapshot=snapshot;
   }
-  if(manual&&snapshot===previous)await loadComparisons(m);
+  if(manual&&snapshot===previous&&$('comparisonList'))await loadComparisons(m);
   const cloudTime=Date.parse(m.cloudCheckedAt||''),cloudFresh=Number.isFinite(cloudTime)&&Date.now()-cloudTime<=10*60*1000;
   const cloudLabel=Number.isFinite(cloudTime)?t('Cloud verified '+new Date(cloudTime).toLocaleString(isArabic?'ar':'en')):t('Last cloud verification unavailable');
-  $('liveStatus').textContent=t('Live · last checked '+new Date().toLocaleTimeString(isArabic?'ar':'en',{hour:'2-digit',minute:'2-digit',second:'2-digit'}))+' · '+cloudLabel+' · '+t('Data changed '+new Date(m.updatedAt).toLocaleString(isArabic?'ar':'en'))+(cloudFresh?'':' · '+t('Cloud verification delayed'));
+  if($('liveStatus'))$('liveStatus').textContent=t('Live · last checked '+new Date().toLocaleTimeString(isArabic?'ar':'en',{hour:'2-digit',minute:'2-digit',second:'2-digit'}))+' · '+cloudLabel+' · '+t('Data changed '+new Date(m.updatedAt).toLocaleString(isArabic?'ar':'en'))+(cloudFresh?'':' · '+t('Cloud verification delayed'));
   $('error').textContent='';return true;
  }catch(_){
-  $('liveStatus').textContent=t('Live check unavailable · showing last verified snapshot');
-  if(!lastSnapshot){$('error').textContent=t('Progress information is temporarily unavailable. Use the official release page for downloads.');$('error').append(document.createElement('br'),link('Official release page','https://github.com/MedoDabess/Ghost-Signature-Releases/releases/latest'));$('count').textContent=t('Unavailable');}
+  if($('liveStatus'))$('liveStatus').textContent=t('Live check unavailable · showing last verified snapshot');
+  if(!lastSnapshot){$('error').textContent=t('Progress information is temporarily unavailable. Use the official release page for downloads.');$('error').append(document.createElement('br'),link('Official release page','https://github.com/MedoDabess/Ghost-Signature-Releases/releases/latest'));if($('count'))$('count').textContent=t('Unavailable');}
   return false;
  }finally{finishReloadNavigation();refreshing=false;}
 }
-refreshDashboard();
-setInterval(()=>{if(!document.hidden)renderCompletion();},1000);
+if(sitePage==='about'){getProductDialog();renderAbout();renderEcosystemInsights();}else{refreshDashboard();
+if($('progressList'))setInterval(()=>{if(!document.hidden)renderCompletion();},1000);
 setInterval(()=>{if(!document.hidden)refreshDashboard();},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderCompletion();refreshDashboard();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderCompletion();refreshDashboard();}});}
 
 // Approved production reporting, activated after stable v1.5.3 publication.
 const REPORT_PRODUCTION_PUBLIC_ENABLED = true;
-(()=>{if(!REPORT_PRODUCTION_PUBLIC_ENABLED)return;const form=$('websiteReportForm'),status=$('websiteReportStatus'),open=$('websiteReportOpen');open.hidden=false;$('reportUnavailable').hidden=true;let submitting=false,payloadKey='',requestId='';open.onclick=()=>{if(submitting)return;form.hidden=!form.hidden;open.setAttribute('aria-expanded',String(!form.hidden));if(!form.hidden)$('websiteReportTitle').focus();};
+(()=>{if(!REPORT_PRODUCTION_PUBLIC_ENABLED||!$('websiteReportForm'))return;const form=$('websiteReportForm'),status=$('websiteReportStatus'),open=$('websiteReportOpen');open.hidden=false;$('reportUnavailable').hidden=true;let submitting=false,payloadKey='',requestId='';open.onclick=()=>{if(submitting)return;form.hidden=!form.hidden;open.setAttribute('aria-expanded',String(!form.hidden));if(!form.hidden)$('websiteReportTitle').focus();};
 const message=v=>status.textContent=t(v);
 form.onsubmit=async e=>{e.preventDefault();if(submitting||!form.reportValidity())return;const title=$('websiteReportTitle').value.trim(),description=$('websiteReportDescription').value.trim();if(title.length<3||description.length<10){message('Enter a title and description.');return;}const data={product:'Ghost Signature',version:'1.5.3',source:'website',category:$('websiteReportCategory').value,title,description,consent:$('websiteReportConsent').checked},key=JSON.stringify(data);if(payloadKey!==key){payloadKey=key;requestId=crypto.randomUUID();}submitting=true;for(const el of form.elements)el.disabled=true;message('Sending report…');
 try{const r=await fetch('https://md-report-intake.mohammeddabess359.workers.dev/api/v1/reports',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000),body:JSON.stringify({...data,requestId})});if(r.status===429){message('Report limit reached. Try again later.');return;}if(!r.ok)throw Error('Rejected');const receipt=await r.json();if(receipt.id!==requestId||receipt.environment!=='production'||receipt.status!=='new')throw Error('Invalid receipt');form.reset();payloadKey='';requestId='';message('Report received.');status.append(document.createTextNode(' '+receipt.id));}catch{message('Report not confirmed. Check your connection and retry.');}finally{submitting=false;for(const el of form.elements)el.disabled=false;}};})();

@@ -1,5 +1,16 @@
 'use strict';
 const ARABIC = {
+  "Home": "الرئيسية",
+  "Home | MD Softwares": "الرئيسية | MD Softwares",
+  "Development | MD Softwares": "التطوير | MD Softwares",
+  "Comparison | MD Softwares": "المقارنة | MD Softwares",
+  "Resources | MD Softwares": "الموارد | MD Softwares",
+  "About | MD Softwares": "عن الشركة | MD Softwares",
+  "Discover the MD Softwares ecosystem and official applications.": "Discover the MD Softwares ecosystem and official applications.",
+  "Follow verified development progress and upcoming features.": "Follow verified development progress and upcoming features.",
+  "Compare published versions and verified performance.": "Compare published versions and verified performance.",
+  "Official user guides, releases and support resources.": "Official user guides, releases and support resources.",
+  "Explore MD Connect, the MD Standard and engineering commitments.": "Explore MD Connect, the MD Standard and engineering commitments.",
   "Product families": "عائلات البرامج",
   "Released apps": "برامج منشورة",
   "Tracked apps": "برامج قيد المتابعة",

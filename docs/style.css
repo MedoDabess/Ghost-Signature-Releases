@@ -1035,3 +1035,12 @@ body > header.top{position:sticky;top:0;z-index:20;background:var(--bg)}
 #reportSystem{scroll-margin-top:15px}
 @media(max-width:700px){.standardGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.portfolioStats{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:22px}}
 @media(max-width:400px){.connectDiagram{gap:6px;grid-template-rows:repeat(3,minmax(68px,auto))}.connectNode{font-size:11px;min-height:74px}.standardItem{padding:10px}.portfolioStat{padding:11px}}
+
+/* Static multipage navigation: identical shell, independently addressable content. */
+body[data-site-page] .top nav a{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+body[data-site-page] .top nav a[aria-current=page]{color:var(--accent);background:var(--panel2)}
+body[data-site-page] .top nav a svg{flex:none}
+body[data-site-page] main{min-height:calc(100vh - 170px)}
+body[data-site-page]:not([data-site-page=home]) main>section:first-child{padding-top:clamp(28px,4.5vw,52px)}
+body[data-site-page] footer .footerReport{order:3;font-weight:600}
+@media(max-width:860px){body[data-site-page] .top nav a{flex-direction:column;gap:3px;white-space:normal;font-size:11px}body[data-site-page] .top nav a svg{width:15px;height:15px}}
