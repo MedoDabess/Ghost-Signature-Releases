@@ -1173,6 +1173,38 @@ if(typeof IntersectionObserver==='function'){const observer=new IntersectionObse
 syncMotion();
 const carriers=['inner','outer'].map(size=>{const carrier=n('div','mdEcoCarrier mdEcoCarrier-'+size);orbit.append(carrier);return carrier;});
 ids.forEach((id,index)=>{const slot=n('div','mdEcoPlanetSlot mdEcoSlot'+index),upright=n('div','mdEcoUpright');const b=makeButton('mdEcoPlanet');b.dataset.brand=id;b.dataset.ecoProduct=id;b.setAttribute('aria-label',name(id));b.setAttribute('aria-pressed','false');b.title=name(id);const img=n('img','');img.src=productLogo(id);img.alt='';img.width=48;img.height=48;img.decoding='async';b.append(img);b.onclick=()=>{setTheme(id);go(id);};buttons.set(id,b);upright.append(b);slot.append(upright);carriers[index<5?0:1].append(slot);});
+/* One anchored tooltip outside the rotating/clipped carriers. Never intercept taps. */
+const tooltip=n('div','mdEcoTooltip');tooltip.id='md-eco-tooltip';tooltip.setAttribute('role','tooltip');tooltip.hidden=true;
+const tipName=n('strong','mdEcoTipName'),tipState=n('span','mdEcoTipState');tooltip.append(tipName,tipState);panel.append(tooltip);
+let tipTarget=null,tipId=null;
+function productState(id){
+ const p=sitePublicProducts?.find(p=>p.id===id);
+ if(p?.released)return 'Released · v'+p.released.version+(p.next?.version&&p.next.version!==p.released.version?' · Next v'+p.next.version:'');
+ if(p?.next)return 'In development'+(p.next.version?' · v'+p.next.version:'');
+ return sitePublicProducts?'Planned':'Status loading';
+}
+function hideTip(){if(tipTarget)tipTarget.removeAttribute('aria-describedby');tipTarget=null;tipId=null;tooltip.hidden=true;tooltip.classList.remove('mdEcoTipTop','mdEcoTipBottom');}
+function positionTip(){
+ if(!tipTarget||tooltip.hidden)return;
+ const box=panel.getBoundingClientRect(),b=tipTarget.getBoundingClientRect(),w=tooltip.offsetWidth;
+ const left=Math.max(8,Math.min(box.width-w-8,b.left+b.width/2-box.left-w/2));
+ const above=b.top-box.top-tooltip.offsetHeight-9;
+ tooltip.style.left=left+'px';tooltip.style.top=(above>8?above:b.bottom-box.top+9)+'px';
+}
+function showTip(b,id){if(tipTarget&&tipTarget!==b)tipTarget.removeAttribute('aria-describedby');tipTarget=b;tipId=id;tipName.textContent=name(id);tipState.textContent=productState(id);tooltip.dataset.brand=id;tooltip.hidden=false;b.setAttribute('aria-describedby',tooltip.id);positionTip();}
+for(const [id,b] of buttons){
+ b.removeAttribute('title');
+ b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showTip(b,id);});
+ b.addEventListener('pointerleave',()=>{if(tipTarget===b&&!b.matches(':focus-visible'))hideTip();});
+ b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))showTip(b,id);});
+ b.addEventListener('blur',()=>{if(tipTarget===b)hideTip();});
+}
+orbit.addEventListener('pointerdown',hideTip);
+orbit.addEventListener('click',hideTip);
+window.addEventListener('scroll',hideTip,{passive:true});
+window.addEventListener('resize',hideTip,{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});
+document.addEventListener('md:ecosystem-render',()=>{if(tipId){tipState.textContent=productState(tipId);positionTip();}});
 /* Safari touch: retain the original hit target until pointerup. Do not depend on
    its moving transformed box being hit a second time by a synthesized click. */
 let touch=null,resumeTimer=0,lastTouchButton=null,lastTouchAt=0;

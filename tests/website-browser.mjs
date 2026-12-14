@@ -581,6 +581,24 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
  assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  assert.deepEqual(errors,[]);await q.close();console.log('PASS Orbit center, ecosystem palette, reduced motion and quick return');
 }
+// Tooltip and palette transition: hover/focus only; no interception of product taps.
+{
+ const q=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
+ await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Offline fixture'}));
+ await q.goto(url+'/site/');await q.locator('#productList .product').first().waitFor();
+ await q.locator('#md-ecosystem').scrollIntoViewIfNeeded();await q.locator('.mdEcoMotion').click();
+ const b=q.locator('[data-eco-product="ghost-signature"]');await b.hover();
+ const tip=q.locator('#md-eco-tooltip');await tip.waitFor({state:'visible'});
+ assert.equal(await tip.locator('strong').textContent(),'MGhost Signature');
+ assert.match(await tip.locator('.mdEcoTipState').textContent(),/Released/);
+ assert.equal(await tip.evaluate(e=>getComputedStyle(e).pointerEvents),'none');
+ await q.keyboard.press('Escape');assert(await tip.isHidden());
+ const before=await q.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--mdTweenAccent').trim());
+ await b.click();await q.waitForTimeout(400);
+ const after=await q.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--mdTweenAccent').trim());
+ assert.notEqual(before,after);assert.equal(await q.locator('html').getAttribute('data-md-product-theme'),'ghost-signature');await q.close();
+ console.log('PASS orbital tooltip and palette transition');
+}
 // Regression: genuine one-tap activation while moving, and no rotating-box viewport overflow.
 for(const engine of [chromium,webkit]){
  const mobile=await engine.launch({headless:true});

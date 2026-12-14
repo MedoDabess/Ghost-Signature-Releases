@@ -75,3 +75,6 @@ MD Orbit uses the exact approved master from MD-Launcher branding/final-core-mar
 
 ### Mobile Safari regression fix
 Rotated carrier boxes can overflow their containing layout even when the actual logos fit, causing viewport shrink. The orbit now contains and clips the animation envelope with safe radii and explicit panel padding. Pointer capture commits touch selection on pointerup, suppresses duplicate synthesized clicks and cancels on scrolling; mobile orbit speeds 22/56 seconds (middle 34). Real Chromium/WebKit one-tap and viewport tests added; no production changes.
+
+### Tooltip and palette refinement (preview 6)
+Product names and live release/development/planned status appear on desktop hover and keyboard focus; tooltip is non-interactive, hidden on touch/scroll/click/Escape. Typed color tokens interpolate over 340 ms, no page overlay or layout change; reduced motion disables transitions. Existing progress gradients, app and family artwork and touch handlers are preserved.
