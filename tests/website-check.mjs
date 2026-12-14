@@ -166,5 +166,5 @@ console.log('PASS approved branding assets and scoped color rules');
 assert(script.includes('"name":"Vital Core","icon":"icons/md-system-monitor.svg"'));assert(script.includes('"name":"Fynex","icon":"icons/md-fynex.svg"'));assert(fs.existsSync('docs/icons/md-system-monitor.svg'));assert(fs.existsSync('docs/icons/md-fynex.svg'));console.log('PASS original Vital Core and Fynex logos retained');
 
 // Owner-approved geometric marks must resolve to the actual raster crops.
-for(const id of ["md-photo-studio","md-video-studio","md-vector-studio","md-pdf-studio","md-capture","md-writer","md-sheets","md-slides","md-notes","md-finance","md-vault","md-flow"]){assert(fs.existsSync('docs/icons/approved-'+id+'.webp'));assert(script.includes('icons/approved-'+id+'.webp'));}
+for(const id of ["md-photo-studio","md-video-studio","md-vector-studio","md-pdf-studio","md-capture","md-writer","md-sheets","md-slides","md-notes","md-finance","md-vault","md-flow"]){assert(fs.existsSync('docs/icons/approved-'+id+'-256.webp'));assert(script.includes('icons/approved-'+id+'-256.webp'));}
 assert(!script.includes('icons/brand-md-photo-studio.svg'));console.log('PASS twelve approved geometric product marks');

@@ -13,3 +13,18 @@ Twelve owner-approved marks cropped from the final geometric monogram board. The
 - approved-md-finance.webp: Git blob 972fc8711c75ea33135826d22c24e602df4b3364
 - approved-md-vault.webp: Git blob 446877b3c61fd741cb8b517461e7a4204b03b7c2
 - approved-md-flow.webp: Git blob 1d464afc798d523770c35141bbd2e692a39f96d7
+
+## High-density revision
+Use the twelve 256×256 WebP exports below, with alpha corners and original colored frame preserved. The 56px files are legacy thumbnails only. Display the full artwork with object-fit:contain, without additional tile background, border, or clipping. The approved five existing product identities remain unchanged until explicitly approved; Orbit remains release-gated.
+- approved-md-photo-studio-256.webp: Git blob 830fbc169deda3a54b31beab2e55f9d6325724b6
+- approved-md-video-studio-256.webp: Git blob 823294e117139d7d84e9273480574fe513359251
+- approved-md-vector-studio-256.webp: Git blob b0a72e3287850caa982241970a1e9fc9e77163f7
+- approved-md-pdf-studio-256.webp: Git blob 4a1cc72b98985947b521f48bdafd04fe65ed204b
+- approved-md-capture-256.webp: Git blob 96cc5bca537eaade0ba933b315b52490b85519d8
+- approved-md-writer-256.webp: Git blob b6036dacb532d2e0c382dbb683b58cb148855096
+- approved-md-sheets-256.webp: Git blob ae4f64e0ba6c7ef8d4181fd8a8edd7f400de025c
+- approved-md-slides-256.webp: Git blob 3344438f3d34fbaa5cf90b76d6cbc00bb951fec5
+- approved-md-notes-256.webp: Git blob 5e4f2cad9c75b4b62b0f99a377b3144bccea6cf2
+- approved-md-finance-256.webp: Git blob 9eb723ce1377e5e231621b29070a3ff5423943dd
+- approved-md-vault-256.webp: Git blob 0cc1240f8eba50591cec7ee9164e5738eef159d4
+- approved-md-flow-256.webp: Git blob 6bcaa8543e1d771e317e0336b50a3c754be79f0c
