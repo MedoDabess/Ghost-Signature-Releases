@@ -162,3 +162,5 @@ assert(script.includes("Cipher Lock"));
 assert(script.includes("Flux Engine"));
 for(const id of ["md-photo-studio","md-video-studio","md-vector-studio","md-pdf-studio","md-capture","md-writer","md-sheets","md-slides","md-notes","md-system-monitor","md-fynex","md-finance","md-vault","md-flow"]){assert(fs.existsSync('docs/icons/brand-'+id+'.svg'));assert(sharedBrandCss.includes('[data-brand="'+id+'"]'));}
 console.log('PASS approved branding assets and scoped color rules');
+
+assert(script.includes('"name":"Vital Core","icon":"icons/md-system-monitor.svg"'));assert(script.includes('"name":"Fynex","icon":"icons/md-fynex.svg"'));assert(fs.existsSync('docs/icons/md-system-monitor.svg'));assert(fs.existsSync('docs/icons/md-fynex.svg'));console.log('PASS original Vital Core and Fynex logos retained');
