@@ -132,6 +132,10 @@
             "installation": {
               "state": "unknown",
               "text": "Specific behavior not documented for this release."
+            },
+            "reporting": {
+              "state": "unknown",
+              "text": "Specific behavior not documented for this release."
             }
           },
           "evidence": "Source-reviewed against the historical 1.4.2 application HTML, JavaScript handlers and published update-validation release notes; no new native installer test."
@@ -261,6 +265,10 @@
               "text": "Specific behavior not documented for this release."
             },
             "installation": {
+              "state": "unknown",
+              "text": "Specific behavior not documented for this release."
+            },
+            "reporting": {
               "state": "unknown",
               "text": "Specific behavior not documented for this release."
             }
@@ -394,6 +402,10 @@
             "installation": {
               "state": "unknown",
               "text": "Specific behavior not documented for this release."
+            },
+            "reporting": {
+              "state": "unknown",
+              "text": "Specific behavior not documented for this release."
             }
           },
           "evidence": "Source-reviewed against historical application UI and handlers and published release notes; no new native installer test."
@@ -523,6 +535,10 @@
               "text": "Specific behavior not documented for this release."
             },
             "installation": {
+              "state": "unknown",
+              "text": "Specific behavior not documented for this release."
+            },
+            "reporting": {
               "state": "unknown",
               "text": "Specific behavior not documented for this release."
             }
@@ -656,6 +672,10 @@
             "installation": {
               "state": "unknown",
               "text": "Specific behavior not documented for this release."
+            },
+            "reporting": {
+              "state": "available",
+              "text": "In-app and website reporting introduced in the 1.5.3 development cycle; reports require explicit consent."
             }
           },
           "evidence": "Candidate browser run 48061314971 passed core, batch, reporting staging, browser smoke, editor comparison, phase-one and matched performance checks. Candidate measurements are not final installed Windows measurements; native acceptance, signed packaging and final release identity must be verified separately. Reporting tests cover staging, not a public reporting service."
