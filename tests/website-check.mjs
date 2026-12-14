@@ -141,3 +141,5 @@ const pulseCommunity=fs.readFileSync('docs/pulse/index.html','utf8'),communityCl
 new Function(communityClient);assert(script.includes('function initPulse()')&&script.includes('function initServiceStatus()'));console.log('PASS community client syntax and page initialization definitions');
 
 assert(fs.readFileSync('docs/insider/index.html','utf8').includes('Enrollment not open yet'));assert(!fs.readFileSync('docs/insider/index.html','utf8').includes('id="communityBoard"'));assert.equal((pulseCommunity.match(/id="communityBoard"/g)||[]).length,1);assert(script.includes('function initMobileMenu()'));console.log('PASS dedicated Insider, single voting board, mobile disclosure');
+
+assert(pulseCommunity.includes('data-pulse-view="ideas"')&&pulseCommunity.includes('data-pulse-view="journal"')&&pulseCommunity.includes('communityFilter'));assert(communityClient.includes('votes never change a development state'));console.log('PASS organized Pulse journal and voting roadmap');
