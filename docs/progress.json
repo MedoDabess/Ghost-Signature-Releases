@@ -1004,7 +1004,8 @@
           "RustyFiles is a research and benchmark reference, not a fork or source base.",
           "No measured performance or language percentage is available. No public installer exists.",
           "Milestone weights are not yet approved; no implementation credit is claimed."
-        ]
+        ],
+        "weightsPendingApproval": true
       },
       "history": []
     }
