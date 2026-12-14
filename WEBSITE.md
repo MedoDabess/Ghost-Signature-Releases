@@ -73,3 +73,6 @@ Commercial foundations remain disabled. Future MD ID, memberships, licenses, pay
 All original product marks, weighted readiness colors, data sources and reporting endpoints remain unchanged. Benchmark values are drawn from the published comparison catalog; the experience previews are explicitly simulated. The Trust Center computes hashes locally and does not upload files or certify signatures. New sections are currently English until reviewed Arabic strings are approved. Do not merge until cross-browser checks pass.
 
 The preview branch includes cross-browser regression assertions for product selection, the sample workflows, command search, Mission Control, Evolution, matched benchmark selection, SHA-256 verification and local section links. Release requires successful checks and visual review.
+
+### CI engineering log — 2026-12-15
+Run 49410005660: Node syntax passed; static checks rejected an unweighted completed/total count in Mission Control. Changed the secondary check indicator to an explicit count of outstanding recorded checks, with approved weighted readiness remaining the only percentage. Regression assertion retained unchanged; browser checks still required.
