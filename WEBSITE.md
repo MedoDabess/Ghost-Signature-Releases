@@ -72,3 +72,6 @@ Consistent hover/focus/tap logo lift across released and planned cards, matching
 
 ### Approved Orbit constellation preview
 MD Orbit uses the exact approved master from MD-Launcher branding/final-core-marks/md-orbit-256.webp; the live release and product IDs remain unchanged. Two app carriers rotate at 12 and 40 seconds with matched counter-rotation; the middle decorative orbit remains 24 seconds. Pause on hover, touch, keyboard focus, offscreen and reduced motion. Floating return appears after selecting and moving below the constellation, and hides on return. Preview approval is not production publication.
+
+### Mobile Safari regression fix
+Rotated carrier boxes can overflow their containing layout even when the actual logos fit, causing viewport shrink. The orbit now contains and clips the animation envelope with safe radii and explicit panel padding. Pointer capture commits touch selection on pointerup, suppresses duplicate synthesized clicks and cancels on scrolling; mobile orbit speeds 22/56 seconds (middle 34). Real Chromium/WebKit one-tap and viewport tests added; no production changes.

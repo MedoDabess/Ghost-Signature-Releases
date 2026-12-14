@@ -1173,8 +1173,34 @@ if(typeof IntersectionObserver==='function'){const observer=new IntersectionObse
 syncMotion();
 const carriers=['inner','outer'].map(size=>{const carrier=n('div','mdEcoCarrier mdEcoCarrier-'+size);orbit.append(carrier);return carrier;});
 ids.forEach((id,index)=>{const slot=n('div','mdEcoPlanetSlot mdEcoSlot'+index),upright=n('div','mdEcoUpright');const b=makeButton('mdEcoPlanet');b.dataset.brand=id;b.dataset.ecoProduct=id;b.setAttribute('aria-label',name(id));b.setAttribute('aria-pressed','false');b.title=name(id);const img=n('img','');img.src=productLogo(id);img.alt='';img.width=48;img.height=48;img.decoding='async';b.append(img);b.onclick=()=>{setTheme(id);go(id);};buttons.set(id,b);upright.append(b);slot.append(upright);carriers[index<5?0:1].append(slot);});
-orbit.addEventListener('pointerdown',e=>{if(e.target.closest('button')){interacting=true;syncMotion();}});
-const releasePointer=()=>{interacting=false;syncMotion();};window.addEventListener('pointerup',releasePointer);window.addEventListener('pointercancel',releasePointer);
+/* Safari touch: retain the original hit target until pointerup. Do not depend on
+   its moving transformed box being hit a second time by a synthesized click. */
+let touch=null,resumeTimer=0,lastTouchButton=null,lastTouchAt=0;
+function holdMotion(){clearTimeout(resumeTimer);interacting=true;syncMotion();}
+function releaseMotion(delay=0){clearTimeout(resumeTimer);resumeTimer=setTimeout(()=>{interacting=false;syncMotion();},delay);}
+orbit.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('button[data-eco-product],button[data-eco-center]');if(!b||!e.isPrimary)return;
+ holdMotion();
+ if(e.pointerType==='touch'||e.pointerType==='pen'){
+  touch={id:e.pointerId,b,x:e.clientX,y:e.clientY,moved:false};
+  try{b.setPointerCapture(e.pointerId);}catch(_){}
+ }
+});
+orbit.addEventListener('pointermove',e=>{if(touch&&e.pointerId===touch.id&&Math.hypot(e.clientX-touch.x,e.clientY-touch.y)>12)touch.moved=true;},{passive:true});
+window.addEventListener('pointerup',e=>{
+ if(touch&&e.pointerId===touch.id){
+  const {b,moved,x,y}=touch;touch=null;
+  if(!moved&&Math.hypot(e.clientX-x,e.clientY-y)<=12){
+   e.preventDefault();lastTouchButton=b;lastTouchAt=performance.now();
+   const id=b.dataset.ecoProduct||b.dataset.ecoCenter;setTheme(id);go(id);
+  }
+  releaseMotion(350);
+ }else if(interacting)releaseMotion(180);
+},{passive:false});
+window.addEventListener('pointercancel',e=>{if(touch?.id===e.pointerId)touch=null;releaseMotion(0);});
+orbit.addEventListener('click',e=>{if(lastTouchButton&&e.target.closest('button')===lastTouchButton&&e.detail!==0&&performance.now()-lastTouchAt<700){e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
+window.addEventListener('blur',()=>{touch=null;releaseMotion(0);});
+
 
 panel.append(orbit);
 const footer=n('div','mdEcoFooter');status=n('span','mdEcoStatus');status.setAttribute('aria-live','polite');footer.append(status,n('small','','Select an app to personalize the website and explore its details below.'));panel.append(footer);hero.after(panel);updateSelection();

@@ -581,6 +581,27 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
  assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  assert.deepEqual(errors,[]);await q.close();console.log('PASS Orbit center, ecosystem palette, reduced motion and quick return');
 }
+// Regression: genuine one-tap activation while moving, and no rotating-box viewport overflow.
+for(const engine of [chromium,webkit]){
+ const mobile=await engine.launch({headless:true});
+ try{for(const width of [320,390,430]){
+  const q=await mobile.newPage({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'no-preference'});
+  await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Offline fixture'}));
+  await q.goto(url+'/site/');await q.locator('#productList .product').first().waitFor();
+  await q.locator('#md-ecosystem').scrollIntoViewIfNeeded();
+  for(const id of ['ghost-signature','md-video-studio','md-finance','md-launcher']){
+   const b=q.locator(id==='md-launcher'?'[data-eco-center=md-launcher]':'[data-eco-product="'+id+'"]');
+   await q.waitForTimeout(180);
+   const bounds=await b.boundingBox();assert(bounds&&bounds.width>=43);
+   const dims=await q.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,inner:innerWidth}));
+   assert(dims.scroll<=dims.client+1&&dims.inner===width,engine.name()+' mobile '+width+' '+JSON.stringify(dims));
+   await q.touchscreen.tap(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+   await q.waitForFunction(id=>document.documentElement.dataset.mdProductTheme===id,id,{timeout:2000});
+   await q.locator('.mdEcoQuickReturn').waitFor({state:'visible'});await q.locator('.mdEcoQuickReturn').click();await q.locator('#md-ecosystem').scrollIntoViewIfNeeded();
+  }
+  await q.close();console.log('PASS single tap and viewport '+engine.name()+' '+width);
+ }}finally{await mobile.close();}
+}
 // Independent responsive smoke matrix: real engines, mocked external services.
 for(const engine of [chromium,webkit,firefox]){
  const b=await engine.launch({headless:true});
