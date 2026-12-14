@@ -124,9 +124,9 @@ assert(site.includes('id="websiteReportOpen"'));assert(script.includes('const RE
 
 assert(site.includes('id="portfolioStats"')&&site.includes('id="ecosystemInsights"'));assert(script.includes('function renderPortfolioStats(products)')&&script.includes('products.filter(p=>Boolean(p.released))'));assert(script.includes('function renderEcosystemInsights()'));console.log('PASS data-driven portfolio statistics, planned ecosystem map and evidence-based trust content');
 
-const realPages=[['index.html','products'],['development/index.html','progress'],['comparison/index.html','comparison'],['resources/index.html','resources'],['pulse/index.html','pulse'],['about/index.html','about']];
+const realPages=[['index.html','products'],['development/index.html','progress'],['comparison/index.html','comparison'],['resources/index.html','resources'],['pulse/index.html','pulse'],['insider/index.html','insider'],['about/index.html','about']];
 for(const [file,id] of realPages){const html=fs.readFileSync('docs/'+file,'utf8');assert(html.includes('id="'+id+'"'));assert.equal((html.match(/aria-current="page"/g)||[]).length,1);for(const [,other] of realPages)if(other!==id)assert(!html.includes('<section id="'+other+'"'));assert(html.includes('class="footerReport"'));}
-console.log('PASS six static routes with five primary tabs, isolated content and shared footer');
+console.log('PASS seven static routes with six primary tabs, isolated content and shared footer');
 
 const resourceCatalog=JSON.parse(fs.readFileSync('docs/resources.json','utf8'));assert.equal(resourceCatalog.schemaVersion,1);assert(resourceCatalog.products['md-launcher'].guide.url.includes('MD-Launcher-Releases'));assert.equal(resourceCatalog.products['ghost-signature'].guide.version,'1.5.1');for(const p of Object.values(resourceCatalog.products))for(const url of [p.guide?.url,p.releases,p.changelog,...(p.topics||[]).map(x=>x.source)].filter(Boolean))assert(/^https:\/\/github\.com\/MedoDabess\/(Ghost-Signature-Releases|MD-Launcher-Releases)(?:[\/#]|$)/.test(url));assert(fs.readFileSync('docs/resources/index.html','utf8').includes('MD Resource Center'));console.log('PASS approved resource catalog links, guide version and dedicated Resources layout');
 
@@ -139,3 +139,5 @@ assert(fs.readFileSync('docs/pulse/index.html','utf8').includes('MD Insider'));a
 const pulseCommunity=fs.readFileSync('docs/pulse/index.html','utf8'),communityClient=fs.readFileSync('docs/community.js','utf8');assert(pulseCommunity.includes('communityBoard')&&pulseCommunity.includes('frame-src https://challenges.cloudflare.com'));assert(communityClient.includes('turnstile.render')&&communityClient.includes('credentials:\'omit\''));assert(!communityClient.includes('TURNSTILE_SECRET')&&!communityClient.includes('HASH_SECRET'));console.log('PASS community client wiring and no server secrets');
 
 new Function(communityClient);assert(script.includes('function initPulse()')&&script.includes('function initServiceStatus()'));console.log('PASS community client syntax and page initialization definitions');
+
+assert(fs.readFileSync('docs/insider/index.html','utf8').includes('Enrollment not open yet'));assert(!fs.readFileSync('docs/insider/index.html','utf8').includes('id="communityBoard"'));assert.equal((pulseCommunity.match(/id="communityBoard"/g)||[]).length,1);assert(script.includes('function initMobileMenu()'));console.log('PASS dedicated Insider, single voting board, mobile disclosure');

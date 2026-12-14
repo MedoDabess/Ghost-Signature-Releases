@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const sitePage=document.body.dataset.sitePage||'legacy',siteRoot=document.body.dataset.siteRoot||'',siteUrl=path=>siteRoot+path;
 const requestedProduct=new URLSearchParams(location.search).get('product');
 // Preserve historic public anchor links without redirecting normal page reloads.
-if(sitePage==='home'){const routes={'#progress':'development/','#comparison':'comparison/','#resources':'resources/','#about':'about/','#reportSystem':'about/#reportSystem','#pulse':'pulse/'};if(Object.hasOwn(routes,location.hash))location.replace(siteUrl(routes[location.hash]));}
+if(sitePage==='home'){const routes={'#progress':'development/','#comparison':'comparison/','#resources':'resources/','#about':'about/','#reportSystem':'about/#reportSystem','#pulse':'pulse/','#mdInsider':'insider/'};if(Object.hasOwn(routes,location.hash))location.replace(siteUrl(routes[location.hash]));}
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=t(text);return n;};
 const allowedHost='github.com',allowedPaths=['/MedoDabess/Ghost-Signature-Releases','/MedoDabess/MD-Launcher-Releases'];
 function productLogo(id){
@@ -629,7 +629,7 @@ function renderResourceCenter(products){
 
 /* Independent site-wide navigation and public information, no account or tracking. */
 let sitePublicProducts=null,siteSearchCatalog=null,siteSearchDialog=null,siteSearchTrigger=null,siteSearchLoaded=false,siteSearchBusy=false,siteSearchUnavailable=false,siteSearchGeneration=0;
-const siteSections=[['Home','Products, official applications, ecosystem',''],['Development','Live progress, milestones, roadmap and upcoming versions','development/'],['Comparison','Published versions, performance, languages and benchmarks','comparison/'],['Resources','Documentation, downloads, user guides and help','resources/'],['MD Pulse','News, ideas, coming soon, feature requests and Insider','pulse/'],['Performance Center','Measured benchmark evidence','comparison/#performanceCenter'],['Format Compatibility Center','Adobe and Microsoft format targets','resources/#formatCompatibility'],['MD Connect Compatibility Center','Planned cross-version integrations','about/#connectCompatibility'],['MD System Status','Public service verification state','about/#systemStatus'],['About','MD Connect, MD Center, MD Standard, privacy and trust','about/'],['Report a problem','Support and feedback for Ghost Signature v1.5.3','about/#reportSystem']];
+const siteSections=[['Home','Products, official applications, ecosystem',''],['Development','Live progress, milestones, roadmap and upcoming versions','development/'],['Comparison','Published versions, performance, languages and benchmarks','comparison/'],['Resources','Documentation, downloads, user guides and help','resources/'],['MD Pulse','News, ideas, coming soon and feature requests','pulse/'],['MD Insider','Early access, preview testing and enrollment information','insider/'],['Performance Center','Measured benchmark evidence','comparison/#performanceCenter'],['Format Compatibility Center','Adobe and Microsoft format targets','resources/#formatCompatibility'],['MD Connect Compatibility Center','Planned cross-version integrations','about/#connectCompatibility'],['MD System Status','Public service verification state','about/#systemStatus'],['About','MD Connect, MD Center, MD Standard, privacy and trust','about/'],['Report a problem','Support and feedback for Ghost Signature v1.5.3','about/#reportSystem']];
 function searchGlyph(){return resourceIcon('M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm6 14 5 5');}
 function searchIndex(){
  const items=siteSections.map(([title,desc,url])=>({title,desc,url:siteUrl(url||'./'),kind:'Page'}));
@@ -671,14 +671,28 @@ function openSiteSearch(){
  }
  if(siteSearchDialog.open)return;siteSearchDialog.showModal();$('site-search-input').focus();siteSearchDialog.draw();const generation=++siteSearchGeneration;const pending=loadSiteSearch();siteSearchDialog.draw();pending.then(()=>{if(generation===siteSearchGeneration&&siteSearchDialog.open)siteSearchDialog.draw();});
 }
+
+function initMobileMenu(){
+ const header=document.querySelector('header.top'),nav=header?.querySelector('nav[aria-label="Main navigation"]'),controls=header?.querySelector('.headerControls');if(!nav||!controls)return;
+ const button=el('button','siteMenuButton');button.type='button';button.id='site-menu-toggle';nav.id='site-main-nav';button.setAttribute('aria-controls',nav.id);button.setAttribute('aria-label','Open navigation');button.setAttribute('aria-expanded','false');button.append(resourceIcon('M4 6h16M4 12h16M4 18h16'));controls.append(button);
+ const small=matchMedia('(max-width:1100px)');let open=false;
+ function setOpen(next,focus=false){open=Boolean(next&&small.matches);header.classList.toggle('siteMenuOpen',open);button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Close navigation':'Open navigation');if(focus&&small.matches)button.focus();syncHeaderOffset();}
+ header.classList.add('siteMenuReady');button.onclick=()=>setOpen(!open);
+ small.addEventListener('change',()=>setOpen(false));
+ header.addEventListener('keydown',e=>{if(e.key==='Escape'&&open){e.preventDefault();setOpen(false,true);}});
+ document.addEventListener('pointerdown',e=>{if(open&&!header.contains(e.target))setOpen(false);});
+ nav.addEventListener('click',e=>{if(e.target.closest('a'))setOpen(false);});
+ setOpen(false);
+}
+
 function initSiteQuality(){
  if(sitePage==='legacy')return;
  const main=$('home');main.tabIndex=-1;const skip=el('a','siteSkip','Skip to main content');skip.href='#home';document.body.prepend(skip);skip.onclick=e=>{e.preventDefault();main.focus({preventScroll:true});main.scrollIntoView({block:'start'});};
- const controls=document.querySelector('.headerControls'),button=el('button','siteSearchButton');button.type='button';button.id='site-search-open';button.setAttribute('aria-label',t('Search website'));button.setAttribute('aria-haspopup','dialog');button.append(searchGlyph());button.onclick=openSiteSearch;controls.prepend(button);siteSearchTrigger=button;
+ const controls=document.querySelector('.headerControls'),button=el('button','siteSearchButton');button.type='button';button.id='site-search-open';button.setAttribute('aria-label',t('Search website'));button.setAttribute('aria-haspopup','dialog');button.append(searchGlyph());button.onclick=openSiteSearch;controls.prepend(button);siteSearchTrigger=button;initMobileMenu();
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSiteSearch();}});
- if(sitePage!=='home'){const crumb=el('nav','siteBreadcrumb'),home=el('a','','Home');home.href=siteUrl('./');crumb.setAttribute('aria-label',t('Breadcrumb'));const current=el('span','',sitePage==='pulse'?'MD Pulse':sitePage[0].toUpperCase()+sitePage.slice(1));current.setAttribute('aria-current','location');crumb.append(home,el('span','siteBreadcrumbDivider','/'),current);main.prepend(crumb);}
+ if(sitePage!=='home'){const crumb=el('nav','siteBreadcrumb'),home=el('a','','Home');home.href=siteUrl('./');crumb.setAttribute('aria-label',t('Breadcrumb'));const current=el('span','',sitePage==='pulse'?'MD Pulse':sitePage==='insider'?'MD Insider':sitePage[0].toUpperCase()+sitePage.slice(1));current.setAttribute('aria-current','location');crumb.append(home,el('span','siteBreadcrumbDivider','/'),current);main.prepend(crumb);}
  const top=el('button','siteBackTop','Back to top');top.type='button';top.onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});document.querySelector('footer')?.append(top);
- if(sitePage!=='about'&&sitePage!=='pulse'){const status=el('div','siteLoadStatus');status.id='site-load-status';status.setAttribute('role','status');status.textContent=t('Loading verified public data…');main.insertBefore(status,main.querySelector('section')); }
+ if(sitePage!=='about'&&sitePage!=='pulse'&&sitePage!=='insider'){const status=el('div','siteLoadStatus');status.id='site-load-status';status.setAttribute('role','status');status.textContent=t('Loading verified public data…');main.insertBefore(status,main.querySelector('section')); }
 }
 function siteLoadState(mode){const status=$('site-load-status');if(!status)return;status.replaceChildren();status.hidden=mode==='ready';if(mode==='ready')return;status.append(el('span','',mode==='cached'?'Live connection unavailable — showing previously loaded data.':mode==='loading'?'Loading verified public data…':'Public data unavailable. Please retry.'));if(mode!=='loading'){const retry=el('button','btn','Retry');retry.type='button';retry.onclick=()=>{siteLoadState('loading');refreshDashboard(true);};status.append(retry);}}
 let directProductOpened=false;
@@ -1095,7 +1109,7 @@ function initServiceStatus(){
  button.onclick=async()=>{button.disabled=true;state.textContent=t('Checking public snapshot…');try{const r=await fetch(siteUrl('progress.json'),{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error();const m=await r.json();if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error();state.textContent=t('Snapshot reachable')+' · '+new Date().toLocaleTimeString();}catch(_){state.textContent=t('Check failed — service health unknown');}finally{button.disabled=false;}};
 }
 
-initSiteQuality();if(sitePage==='pulse'){initPulse();}else if(sitePage==='about'){getProductDialog();renderAbout();renderEcosystemInsights();renderCenterPreview();initServiceStatus();}else{refreshDashboard();
+initSiteQuality();if(sitePage==='insider'){}else if(sitePage==='pulse'){if(location.hash==='#mdInsider')location.replace(siteUrl('insider/'));else initPulse();}else if(sitePage==='about'){getProductDialog();renderAbout();renderEcosystemInsights();renderCenterPreview();initServiceStatus();}else{refreshDashboard();
 if($('progressList'))setInterval(()=>{if(!document.hidden)renderCompletion();},1000);
 setInterval(()=>{if(!document.hidden)refreshDashboard();},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderCompletion();refreshDashboard();}});}

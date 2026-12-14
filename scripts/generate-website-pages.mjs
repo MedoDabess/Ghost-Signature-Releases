@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 const template=fs.readFileSync('tests/fixtures/website-shell.html','utf8');
 const sections={};
-for(const id of ['products','progress','comparison','resources','pulse','about']){
+for(const id of ['products','progress','comparison','resources','pulse','insider','about']){
  const start=template.indexOf('<section id="'+id+'">'),end=template.indexOf('</section>',start);
  if(start<0||end<0)throw Error('Missing section '+id);
  sections[id]=template.slice(start,end+10);
@@ -17,6 +17,7 @@ const pages=[
  ['comparison','Comparison','comparison','Compare published versions and verified performance.','M4 20V10h4v10m3 0V4h4v16m3 0v-7h3v7'],
  ['resources','Resources','resources','Official user guides, releases and support resources.','M12 7C9 4 5 4 2 5v15c4-1 7 0 10 2 3-2 6-3 10-2V5c-3-1-7-1-10 2Zm0 0v15'],
  ['pulse','MD Pulse','pulse','Ideas, official announcements and the future of MD Softwares.','M2 12h4l3-6 5 12 3-6h5'],
+ ['insider','MD Insider','insider','Explore the optional MD early-access testing program.','M9 3h6m-5 0v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3M8 16h8'],
  ['about','About','about','Explore MD Connect, the MD Standard and engineering commitments.','M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 9v6m0-10v.1']
 ];
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
