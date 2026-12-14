@@ -42,6 +42,9 @@ async function assertMDTheme(page,light){
  assert.equal(result.suite,'MD Softwares Ecosystem');
  assert.deepEqual(await page.locator('.ecosystemGroupLabel h3').allTextContents(),['MD Launcher','MD Creative','MD Office','MD Originals']);
  assert.equal(await page.locator('.ecosystem-hub .product').count(),1,'Launcher stays outside the three suites');
+ assert.equal(await page.locator('#aboutCards .aboutCard').count(),5);const about=page.locator('#product-details-dialog');
+ for(const id of ['connect','hub','creative','office','originals']){await page.locator('#aboutCards [data-about-id="'+id+'"]').click();assert(await about.isVisible());const contents=await about.locator('.aboutDialog').textContent();assert(contents.length>150);await about.locator('.productDialogClose').click();const top=page.locator(id==='connect'?'#connectAbout':'.ecosystemGroupTrigger[data-about-id="'+id+'"]');await top.click();assert.equal(await about.locator('.aboutDialog').textContent(),contents,'Both entry points must open identical information');await about.locator('.productDialogClose').click();}
+ const previousFamily=await page.locator('#progress-family').inputValue(),previousProduct=await page.locator('#progress-product').inputValue();await page.locator('#progress-family').selectOption('creative');assert(await page.locator('#progress-product').isDisabled());assert(await page.locator('.progressFamilyEmpty').isVisible());assert.equal(await page.locator('#progressProductBody > section:visible').count(),0);await page.locator('#progress-family').selectOption('office');assert(await page.locator('.progressFamilyEmpty').isVisible());await page.locator('#progress-family').selectOption(previousFamily);if(previousProduct)await page.locator('#progress-product').selectOption(previousProduct);
  assert(await page.locator('.ecosystem-creative .ecosystemPlaceholder').count()>0,'Creative planned concepts are visible');
  assert(await page.locator('.ecosystem-office .ecosystemPlaceholder').count()>0,'Office planned concepts are visible');
  assert.equal(await page.locator('.ecosystemPlaceholder a,.ecosystemPlaceholder .actions').count(),0,'Planned concepts must not expose download actions');
@@ -149,6 +152,7 @@ async function closeAllNotes(page){
 }
 const visibleProgress=page=>page.locator('#progressProductBody > section:visible');
 async function selectProgress(page,id){
+ await page.locator('#progress-family').selectOption(id==='md-launcher'?'hub':['ghost-signature','md-system-monitor','md-fynex'].includes(id)?'originals':'other');
  await page.locator('#progress-product').selectOption(id);
  assert.equal(await visibleProgress(page).getAttribute('data-product-id'),id);
  assert.equal(await visibleProgress(page).count(),1);

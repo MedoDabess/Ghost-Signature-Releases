@@ -248,7 +248,8 @@ function renderReadiness(p,milestones,percent,weights){
  const next=el('div','readinessFoot');next.append(el('span','',active?'Next gate: '+active.title:'All recorded readiness milestones complete'),el('span','',p.next.blockers?.length?String(p.next.blockers.length)+' outstanding release requirements':'No outstanding requirements recorded'));wrap.append(next);return wrap;
 }
 
-let progressProduct='md-launcher';
+let progressProduct='md-launcher',progressFamily='hub';
+let selectProgressProduct=null;
 
 // Optimistic version-specific forecast; not release readiness credit.
 const completionEstimates={
@@ -301,20 +302,26 @@ function progressPanel(p,percent){
  $('progressProductBody').append(group);return group;
 }
 function progressPicker(products){
- if(!products.some(p=>p.id===progressProduct))progressProduct=products[0]?.id;
- const card=el('article','progressCard'),head=el('div','comparisonHead'),heading=el('h3','comparisonProductTitle'),picker=el('span','comparisonTitleControl'),selector=el('select','comparisonTitleSelect');
- selector.id='progress-product';selector.setAttribute('aria-label',t('Choose product'));
- for(const p of products){const option=el('option','',p.name);option.value=p.id;selector.append(option);}
- selector.value=progressProduct;
- const arrow=el('span','comparisonTitleArrow');arrow.setAttribute('aria-hidden','true');picker.append(selector,arrow);heading.append(picker);head.append(heading);
- const eta=el('div','completionEstimate');eta.id='completion-estimate';head.append(eta);
+ const familyOf=id=>ecosystemFamilies.find(f=>f.ids.includes(id))?.id||'other';
+ const families=ecosystemFamilies.map(f=>({id:f.id,title:f.title}));if(products.some(p=>familyOf(p.id)==='other'))families.push({id:'other',title:'Other MD software'});
+ if(!families.some(f=>f.id===progressFamily))progressFamily='hub';
+ const card=el('article','progressCard'),head=el('div','comparisonHead'),heading=el('div','comparisonProductTitle progressSelectors');
+ function control(id,label){const wrap=el('label','progressSelectorField'),caption=el('span','progressSelectorLabel',label),picker=el('span','comparisonTitleControl'),selector=el('select','comparisonTitleSelect');selector.id=id;selector.setAttribute('aria-label',t(label));const arrow=el('span','comparisonTitleArrow');arrow.setAttribute('aria-hidden','true');picker.append(selector,arrow);wrap.append(caption,picker);heading.append(wrap);return selector;}
+ const family=control('progress-family','Product family'),selector=control('progress-product','Choose product');
+ for(const f of families){const option=el('option','',f.title);option.value=f.id;family.append(option);}
+ const eta=el('div','completionEstimate');eta.id='completion-estimate';head.append(heading,eta);
  const refresh=el('button','progressRefresh');refresh.type='button';refresh.id='progress-refresh';refresh.setAttribute('aria-label',t('Refresh live data'));refresh.title=t('Refresh live data');refresh.disabled=Boolean(refreshBatch);refresh.setAttribute('aria-busy',String(Boolean(refreshBatch)));
  refresh.append(svgEl('svg',{viewBox:'0 0 24 24',width:18,height:18,fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}),el('span','','Refresh'));
  refresh.firstChild.append(svgEl('path',{d:'M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.8-3L20 9M4 15l2.6 3A7 7 0 0 0 18.4 15'}));
  const status=el('span','srProgress');status.id='progress-refresh-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');head.append(refresh,status);
  refresh.addEventListener('click',()=>refreshDashboard(true));
- const body=el('div','');body.id='progressProductBody';card.append(head,body);$('progressList').append(card);
- selector.onchange=()=>{progressProduct=selector.value;for(const panel of body.children)panel.hidden=panel.dataset.productId!==progressProduct;renderCompletion();};
+ const body=el('div','');body.id='progressProductBody';const empty=el('div','progressFamilyEmpty');empty.setAttribute('role','status');empty.append(el('strong','','No tracked applications yet'),el('p','','This family contains planned concepts. Development progress will appear when an actual project is activated.'));card.append(head,empty,body);$('progressList').append(card);
+ function updatePanels(){for(const panel of body.children)panel.hidden=panel.dataset.productId!==progressProduct;empty.hidden=Boolean(progressProduct);renderCompletion();}
+ function populate(preferred){const matches=products.filter(p=>familyOf(p.id)===progressFamily);family.value=progressFamily;selector.replaceChildren();for(const p of matches){const option=el('option','',p.name);option.value=p.id;selector.append(option);}if(!matches.length){const option=el('option','','No tracked apps');option.value='';selector.append(option);}selector.disabled=!matches.length;progressProduct=matches.some(p=>p.id===preferred)?preferred:(matches[0]?.id||'');selector.value=progressProduct;updatePanels();}
+ family.onchange=()=>{progressFamily=family.value;populate(progressProduct);};
+ selector.onchange=()=>{progressProduct=selector.value;updatePanels();};
+ selectProgressProduct=id=>{if(!products.some(p=>p.id===id))return;progressFamily=familyOf(id);populate(id);};
+ populate(progressProduct);
 }
 // Preserve each product's disclosure state across background data refreshes.
 function captureProgressDetails(){
@@ -344,6 +351,7 @@ function getProductDialog(){
  d.addEventListener('close',()=>{
   document.documentElement.classList.remove('productDialogOpen');
   if(dialogTrigger?.isConnected)dialogTrigger.focus({preventScroll:true});
+  else if(dialogProductId?.startsWith('about-'))document.querySelector('[data-about-id="'+dialogProductId.slice(6)+'"]')?.focus({preventScroll:true});
   else document.querySelector('.product[data-product-id="'+dialogProductId+'"] .productDetailsButton,.ecosystemPlaceholder[data-planned-id="'+dialogProductId+'"] .productDetailsButton')?.focus({preventScroll:true});
   dialogTrigger=null;dialogProductId=null;
  });
@@ -376,7 +384,7 @@ function openProductDetails(p,trigger){
  const progress=el('button','btn productDialogProgress',hasUpcoming?'View Upcoming Version':'View Development Status');progress.type='button';
  progress.addEventListener('click',()=>{
   d.close();const picker=$('progress-product');if(!picker)return;
-  picker.value=p.id;picker.dispatchEvent(new Event('change',{bubbles:true}));
+  selectProgressProduct?.(p.id);
   requestAnimationFrame(()=>{picker.focus({preventScroll:true});$('progress').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});
  });
  actions.append(progress);shell.append(actions);d.replaceChildren(shell);
@@ -404,7 +412,7 @@ const ecosystemFamilies=[
 ];
 function ecosystemIcon(kind){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');
- const paths={launcher:['M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z'],pen:['m12 19 7-7-3-3-7 7-2 5 5-2Z','m14 11 3 3','M5 19 3 21'],briefcase:['M3 7h18v13H3z','M8 7V4h8v3','M3 12h18','M10 12v2h4v-2'],fingerprint:['M4 12a8 8 0 0 1 16 0','M7 13a5 5 0 0 1 10 0c0 3-.5 6-2 8','M10 13a2 2 0 0 1 4 0c0 4-1 6-2 9','M7 16c0 2-1 3-2 4','M20 15v3','M4 15v1']};
+ const paths={connect:['M12 5v14M5 12h14','M9 2h6v6H9z M9 16h6v6H9z M2 9h6v6H2z M16 9h6v6h-6z'],launcher:['M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z'],pen:['m12 19 7-7-3-3-7 7-2 5 5-2Z','m14 11 3 3','M5 19 3 21'],briefcase:['M3 7h18v13H3z','M8 7V4h8v3','M3 12h18','M10 12v2h4v-2'],fingerprint:['M4 12a8 8 0 0 1 16 0','M7 13a5 5 0 0 1 10 0c0 3-.5 6-2 8','M10 13a2 2 0 0 1 4 0c0 4-1 6-2 9','M7 16c0 2-1 3-2 4','M20 15v3','M4 15v1']};
  for(const d of paths[kind]||paths.launcher){const p=document.createElementNS(ns,'path');p.setAttribute('d',d);svg.append(p);}return svg;
 }
 
@@ -422,13 +430,37 @@ function openPlannedDetails(f,id,name,desc,trigger){
  shell.append(head,description,status,features,connect);d.replaceChildren(shell);d.showModal();document.documentElement.classList.add('productDialogOpen');close.focus({preventScroll:true});
 }
 
+
+const ecosystemAbout={"connect":{"title":"MD Connect","tag":"One Ecosystem. Endless Possibilities.","icon":"connect","family":"hub","desc":"MD Softwares brings independent applications together through MD Connect, a planned interoperability layer designed for local, permission-based workflows. The goal is to make creative work, daily productivity and specialized tools feel like one connected ecosystem without requiring a permanent background app.","features":["Discover compatible applications and their available capabilities.","Share files and run authorized actions between apps without unnecessary manual exports.","Build reusable workflows with previews, cancellation and recovery.","Keep local work independent and protect user control, privacy and file integrity."],"example":"Example vision: capture an image, add an invisible ownership signature, assemble a PDF and organize the output using connected applications.","status":"MD Connect is in planning; integration will arrive in separately approved product updates."},"hub":{"title":"MD Launcher","tag":"Your ecosystem hub","icon":"launcher","family":"hub","desc":"MD Launcher is the central place to discover, install, update and launch MD software. Its future role is to organize the three product families and coordinate MD Connect workflows while installed applications remain independently usable.","features":["Discover and organize Creative, Office and Originals applications.","Manage installation, updates, verification and repair.","Plan unified notifications, favorites, search and activity history.","Future MD Connect workflow management and shared preferences."],"example":"Discover an application, install its verified release and open it directly from your library.","status":"Launcher is available; the expanded ecosystem and Connect capabilities are planned."},"creative":{"title":"MD Creative","tag":"Create. Professional creative tools.","icon":"pen","family":"creative","desc":"A planned family of professional tools for documents, images, vector graphics, screen capture and video. The focus is high-quality output, efficient processing and practical alternatives to expensive creative software.","features":["PDF Studio, Photo Studio, Vector Studio, Capture and Video Studio.","Performance-first design with local processing where practical.","Bidirectional compatibility with applicable Adobe formats is a P0 target for the tested scope.","Future cross-app editing, smart export and automation through MD Connect."],"example":"Edit an image, prepare a document and export a submission-ready PDF in a connected workflow.","status":"Product concepts are planned; capabilities and compatibility require implementation and testing."},"office":{"title":"MD Office","tag":"Work. Everyday productivity.","icon":"briefcase","family":"office","desc":"A planned productivity family for documents, spreadsheets, presentations and notes, designed for study, work and everyday organization.","features":["MD Writer, MD Sheets, MD Slides and MD Notes.","Faithful document layouts, bilingual workflows and reliable calculation.","Bidirectional Microsoft Office compatibility is a P0 target within declared format profiles.","Future linked charts, tables and project assets through MD Connect."],"example":"Update a calculation in Sheets, then refresh the linked table in a report or presentation with your approval.","status":"Product concepts are planned; no full Office compatibility is claimed today."},"originals":{"title":"MD Originals","tag":"Innovate. Specialized software by MD.","icon":"fingerprint","family":"originals","desc":"The home of MD's specialized products and independent innovations, focused on solving specific problems rather than reproducing a single competitor.","features":["MGhost Signature, MD System Monitor and MD Fynex.","Future MD Finance, MD Vault and MD Flow concepts.","Privacy-first local workflows, measured performance and safe file handling.","Connect adapters planned for future approved versions."],"example":"Protect creative images with MGhost Signature and organize your files through MD Fynex as integration becomes available.","status":"Some applications are already released or in development; future integrations and concepts remain planned."}};
+function openEcosystemAbout(id,trigger){
+ const item=ecosystemAbout[id],d=getProductDialog();if(!item||d.open)return;
+ dialogProductId='about-'+id;dialogTrigger=trigger;
+ const shell=el('div','productDialogShell aboutDialog'),head=el('div','productDialogHeader'),identity=el('div','productDialogIdentity'),icon=el('span','ecosystemIcon plannedDialogIcon ecosystem-'+item.family);
+ icon.append(ecosystemIcon(item.icon));const titles=el('div','productDialogTitles'),title=el('h2','',item.title);title.id='product-details-title';titles.append(el('span','productDialogKicker','ABOUT MD SOFTWARES'),title);identity.append(icon,titles);
+ const close=el('button','productDialogClose','×');close.type='button';close.setAttribute('aria-label',t('Close product details'));close.onclick=()=>d.close();head.append(identity,close);
+ const desc=el('p','productDialogDescription',item.desc);desc.id='product-details-description';
+ const features=el('div','plannedDialogFeatures');features.append(el('h3','productDialogKicker','WHAT IT IS DESIGNED TO DO'));const list=el('ul','');for(const f of item.features)list.append(el('li','',f));features.append(list);
+ const example=el('div','productDialogNext');example.append(el('span','productDialogKicker','WORKFLOW EXAMPLE'),el('p','',item.example));
+ const status=el('p','subtle aboutStatus',item.status);
+ shell.append(head,el('p','aboutDialogTag',item.tag),desc,features,example,status);d.replaceChildren(shell);d.showModal();document.documentElement.classList.add('productDialogOpen');close.focus({preventScroll:true});
+}
+function bindAbout(button,id){button.type='button';button.dataset.aboutId=id;button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','product-details-dialog');button.onclick=()=>openEcosystemAbout(id,button);}
+function renderAbout(){
+ const root=$('aboutCards');if(!root||root.childElementCount)return;
+ for(const id of ['connect','hub','creative','office','originals']){
+  const item=ecosystemAbout[id],card=el('button','aboutCard ecosystem-'+item.family+(id==='connect'?' aboutMainCard':'')),icon=el('span','ecosystemIcon'),body=el('span','aboutCardBody'),arrow=el('span','aboutArrow','↗');
+  icon.append(ecosystemIcon(item.icon));body.append(el('strong','',id==='connect'?'MD Softwares Ecosystem · MD Connect':item.title),el('span','aboutCardTag',item.tag),el('span','aboutCardText',id==='connect'?'Explore our vision for connected applications.':'Explore this part of the ecosystem.'));arrow.setAttribute('aria-hidden','true');card.append(icon,body,arrow);bindAbout(card,id);root.append(card);
+ }
+ const top=$('connectAbout');if(top)bindAbout(top,'connect');
+}
+
 function renderEcosystemGroups(products){
  const root=$('productList'),groups=new Map(),present=new Set(products.map(p=>p.id));root.replaceChildren();
  let plannedCount=0;
  for(const f of ecosystemFamilies){
   const group=el('div','ecosystemGroup ecosystem-'+f.id),head=el('div','ecosystemGroupHead'),icon=el('span','ecosystemIcon'),label=el('div','ecosystemGroupLabel'),grid=el('div','products ecosystemGrid');
   group.setAttribute('role','group');group.setAttribute('aria-label',t(f.title));
-  icon.append(ecosystemIcon(f.icon));label.append(el('h3','',f.title),el('p','subtle',f.tag));head.append(icon,label);
+  icon.append(ecosystemIcon(f.icon));const title=el('h3',''),trigger=el('button','ecosystemGroupTrigger',f.title);bindAbout(trigger,f.id);title.append(trigger);label.append(title,el('p','subtle',f.tag));head.append(icon,label);const aboutArrow=el('span','ecosystemAboutArrow','↗');aboutArrow.setAttribute('aria-hidden','true');head.append(aboutArrow);
   const total=f.ids.filter(id=>present.has(id)).length+f.planned.filter(([id])=>!present.has(id)).length;
   if(f.id!=='hub')head.append(el('span','ecosystemFamilyCount',total+' '+t('apps')));
   group.append(head,grid);root.append(group);for(const id of f.ids)groups.set(id,grid);
@@ -445,7 +477,7 @@ function renderEcosystemGroups(products){
  return {append(p,card){const grid=groups.get(p.id);if(grid){const firstPlanned=grid.querySelector('.ecosystemPlaceholder');grid.insertBefore(card,firstPlanned);}else{let other=root.querySelector('.ecosystemOther');if(!other){other=el('div','ecosystemGroup ecosystemOther');other.append(el('h3','','Other MD software'),el('div','products ecosystemGrid'));root.append(other);}other.querySelector('.ecosystemGrid').append(card);}}};
 }
 
-function render(m){getProductDialog();if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');$('count').textContent=t(m.products.length+' product'+(m.products.length===1?'':'s'));$('updated').textContent=t('Reviewed '+m.updatedAt);$('methodology').textContent=t(m.methodology.description);
+function render(m){getProductDialog();renderAbout();if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');$('count').textContent=t(m.products.length+' product'+(m.products.length===1?'':'s'));$('updated').textContent=t('Reviewed '+m.updatedAt);$('methodology').textContent=t(m.methodology.description);
 completionProducts=new Map();
  const products=[...m.products].sort((a,b)=>Number(b.id==='md-launcher')-Number(a.id==='md-launcher'));progressPicker(products);const ecosystem=renderEcosystemGroups(products);
 for(const p of products){if(p.released&&!version.test(p.released.version))throw Error('Invalid release version');const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');const img=el('img','productLogo');img.src=productLogo(p.id);img.alt='';img.width=52;img.height=52;mark.append(img);row.append(mark,el('span','tag',p.released?'v'+p.released.version+' · Released':'Coming soon'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+(p.id==='ghost-signature'?' · Local processing':'')));const actions=el('div','actions');if(p.released)actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));else{const pending=el('button','btn','Download — coming soon');pending.disabled=true;pending.type='button';actions.append(pending);}card.append(actions);attachProductDetails(card,p);ecosystem.append(p,card);
@@ -797,7 +829,7 @@ async function refreshLiveProgress(manual=false){
   const r=await fetch('progress.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Progress data unavailable');
   const m=await refreshOfficialRelease(await r.json());const snapshot=JSON.stringify({...m,cloudCheckedAt:undefined}),previous=lastSnapshot;
   if(snapshot!==lastSnapshot){
-   const pickerFocused=document.activeElement?.id==='progress-product';
+   const pickerFocused=['progress-product','progress-family'].includes(document.activeElement?.id)?document.activeElement.id:null;
    const savedDetails=captureProgressDetails();
    const previousProducts=previous?JSON.parse(previous).products:[];
    const previousGhost=previousProducts.find(p=>p.id==='ghost-signature');
@@ -806,7 +838,7 @@ async function refreshLiveProgress(manual=false){
    renderLanguages();
    restoreProgressDetails(savedDetails);
    finishReloadNavigation();
-   if(pickerFocused)$('progress-product')?.focus({preventScroll:true});
+   if(pickerFocused)$(pickerFocused)?.focus({preventScroll:true});
    const releaseChanged=!previous||JSON.stringify(previousProducts.map(p=>[p.id,p.released?.version]))!==JSON.stringify(m.products.map(p=>[p.id,p.released?.version]));
    if(releaseChanged){
     await loadComparisons(m);
