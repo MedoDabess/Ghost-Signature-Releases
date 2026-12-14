@@ -515,7 +515,7 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
    await q.goto(url);await visibleProgress(q).locator('.readinessHero').waitFor();
    await q.locator('#language').click();await q.locator('html[lang="ar"]').waitFor();await visibleProgress(q).locator('.readinessHero').waitFor();await q.locator('.comparisonCard').waitFor();
    assert.equal(await q.locator('html').getAttribute('lang'),'ar');assert.equal(await q.locator('html').getAttribute('dir'),'rtl');
-   assert.equal(await q.locator('.product h3').last().textContent(),'التوقيع الشبح');await selectProgress(q,'ghost-signature');
+   assert.equal(await q.locator('.product[data-product-id=ghost-signature] h3').textContent(),'التوقيع الشبح');await selectProgress(q,'ghost-signature');
    assert.equal(await q.locator('nav a').first().textContent(),'البرامج');
    await openAllNotes(q);await q.locator('.featureDisclosure > summary').click();
    assert(await q.locator('.featureCell').count()>0);
@@ -547,7 +547,7 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
    await q.locator('#connectAbout').click();assert(await q.locator('#product-details-dialog').isVisible());await q.locator('.productDialogClose').click();
    await q.locator('#theme').click();await q.locator('.product[data-product-id=ghost-signature] .productDetailsButton').click();await q.locator('.productDialogProgress').click();await q.waitForURL('**/development/?product=ghost-signature');await visibleProgress(q).waitFor();assert.equal(await q.locator('#progress-product').inputValue(),'ghost-signature');assert.equal(await q.locator('#products,#comparison,#about').count(),0);assert(await q.locator('html').evaluate(e=>e.classList.contains('light')));
    await q.reload();await visibleProgress(q).waitFor();assert.equal(await q.locator('#progress-product').inputValue(),'ghost-signature');assert(q.url().includes('/development/'));
-   await q.locator('.sectionNav a[href="../comparison/"]').click();await q.locator('#comparisonList .comparisonCard').first().waitFor();assert.equal(await q.locator('#products,#progress,#about').count(),0);assert.equal(await q.locator('#performanceCenter').count(),1);assert.equal(await q.locator('.top nav a').count(),6);
+   await q.locator('.sectionNav a[href="../comparison/"]').click();await q.locator('#comparisonList .comparisonCard').first().waitFor();assert.equal(await q.locator('#products,#progress,#about').count(),0);assert.equal(await q.locator('#performanceCenter,[data-dev-tab=performance]').count(),0);assert(await q.locator('#comparisonList').isVisible());assert.equal(await q.locator('.top nav a').count(),6);
    await clickMainNav(q,'../resources/');await q.locator('#resourceList .resourceProduct').first().waitFor();assert.equal(await q.locator('#products,#progress,#comparison').count(),0);assert.equal(await q.locator('#resourceList .resourceProduct').count(),manifest.products.length);const launcherResource=q.locator('.resourceProduct[data-product-id=md-launcher]');await launcherResource.locator(':scope > summary.resourceProductSummary').click();assert(await launcherResource.locator('a[href*="MD-Launcher-Releases"]').first().isVisible());const detail=launcherResource.locator('.resourceEntryInfo').first();assert.equal(await detail.evaluate(e=>e.open),false);await detail.locator('summary').click();assert.equal(await detail.evaluate(e=>e.open),true);await detail.locator('summary').click();await q.locator('#resource-search').fill('Ghost');assert(await q.locator('.resourceProduct[data-product-id=ghost-signature]').count());await q.locator('#resource-search').fill('');await q.locator('#resource-family').selectOption('creative');assert.equal(await q.locator('.resourceProduct').count(),5);await q.locator('#resource-family').selectOption('all');await q.locator('[data-category=downloads]').click();assert.equal(await q.locator('.resourceProduct[data-product-id=md-launcher] .resourceEntry').count(),1);await q.locator('[data-category=all]').click();assert.equal(await q.locator('#resourceSafety .trustTopic').count(),5);assert.equal(await q.locator('#publicReleaseNews .publicReleaseRow').count(),manifest.products.filter(p=>p.released).length);await q.goto(base+'resources/?product=md-launcher');await q.locator('.resourceProduct[data-product-id=md-launcher]').waitFor();assert.equal(await q.locator('#resource-search').inputValue(),'MD Launcher');assert(await q.locator('.resourceProduct[data-product-id=md-launcher]').evaluate(e=>e.open));assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    assert.equal(await q.locator('#formatCompatibility').count(),1);await clickMainNav(q,'../pulse/');await q.locator('#pulseStories').waitFor();assert.equal(await q.locator('.pulseStory:visible').count(),6);assert(await q.locator('#featureRequests').isHidden());assert(await q.locator('#insiderNews').isVisible());assert.equal(await q.locator('#communityBoard').count(),1);let mockVotes=0;await q.route('https://md-community.mohammeddabess359.workers.dev/**',async r=>{const headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'Content-Type'};if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers});if(r.request().method()==='GET')return r.fulfill({headers,json:{ideas:[{id:'mock-idea',product:'ecosystem',title:'Mock community idea',body:'Fixture only, no production data.',source:'community',votes:mockVotes}]}});mockVotes++;return r.fulfill({headers,json:{status:'voted',votes:mockVotes}});});await q.route('https://challenges.cloudflare.com/turnstile/v0/api.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.turnstile={render:(el,o)=>{o.callback("mock-token");return 1},remove:()=>{},reset:()=>{}};'}));await q.locator('[data-pulse-view=ideas]').click();assert(await q.locator('#pulseJournal').isHidden());await q.locator('.communityIdea').waitFor();assert.match(await q.locator('.communityIdea').textContent(),/Mock community idea/);await q.locator('.communityVote').click();await q.locator('.communityDialog button').last().click();await q.waitForFunction(()=>document.getElementById('communityStatus').textContent==='Vote recorded.');assert(await q.locator('.communityVote').isDisabled());assert.match(await q.locator('.communityVote').textContent(),/Voted · 1/);assert.equal(await q.locator('.communityStage').textContent(),'Proposed');await q.locator('#communityFilter').selectOption('md-launcher');assert.equal(await q.locator('.communityIdea').count(),0);await q.locator('#communityFilter').selectOption('all');assert.equal(await q.locator('.communityIdea').count(),1);assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await clickMainNav(q,'../insider/');await q.locator('.insiderHero').waitFor();assert.equal(await q.locator('#communityBoard').count(),0);assert.match(await q.locator('.insiderState').textContent(),/Enrollment not open/);await q.locator('.insiderPrimary').click();await q.locator('.insiderPanel details summary').first().click();assert(await q.locator('.insiderPanel details').first().evaluate(e=>e.open));requests.length=0;await clickMainNav(q,'../about/');await q.locator('.standardIcon-reliability svg').waitFor();await q.locator('#mdCenterPreview').waitFor();assert.equal(await q.locator('#mdCenterPreview .centerStep').count(),3);await q.locator('[data-scenario=office]').click();assert.equal(await q.locator('[data-scenario=office]').getAttribute('aria-pressed'),'true');assert.match(await q.locator('.centerSteps').textContent(),/MD Sheets/);assert.match(await q.locator('.centerPreviewNotice').textContent(),/No files are sent/);assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.equal(await q.locator('.standardIcon').count(),6);assert.equal(await q.locator('#products,#progress,#comparison,#resources').count(),0);assert(!requests.some(u=>/progress\.json|comparisons\.json|languages\.json/.test(u)));assert.equal(await q.locator('#connectCompatibility').count(),1);assert.equal(await q.locator('#systemStatus').count(),1);assert.equal(await q.locator('#trustSecurity').count(),1);assert.match(await q.locator('#websiteDataState').textContent(),/Not checked/);await q.locator('#checkPublicData').click();await q.waitForFunction(()=>document.getElementById('websiteDataState').textContent.includes('Snapshot reachable'));assert(await q.locator('#websiteReportOpen').isVisible());await q.locator('#websiteReportOpen').click();assert(await q.locator('#websiteReportForm').isVisible());await q.locator('#websiteReportOpen').click();
    await q.locator('.trustFoot a[href="../comparison/"]').click();await q.locator('#comparisonList .comparisonCard').first().waitFor();await q.goBack();await q.locator('#aboutCards .aboutCard').first().waitFor();assert(q.url().includes('/about/'));
@@ -555,6 +555,87 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   }}finally{await routeBrowser.close();}
  }
 
+// Ecosystem-only preview: Orbit center, moving planets, palette, and floating return.
+{
+ const q=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',hasTouch:true});
+ const errors=[];q.on('pageerror',e=>errors.push(e.message));
+ await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Offline fixture'}));
+ await q.goto(url+'/site/');await q.locator('#productList .product').first().waitFor();
+ assert.equal(await q.locator('.mdEcoPlanet').count(),15);
+ assert.equal(await q.locator('.mdEcoPlanet[data-eco-product=md-launcher]').count(),0);
+ assert.equal(await q.locator('[data-eco-center=md-launcher] img').getAttribute('src'),'/site/icons/final-md-orbit-256.webp');
+ assert.equal(await q.locator('#md-mission,#md-experience,#md-performance-lab').count(),0);
+ assert.equal(await q.locator('.mdEcoRing').count(),3);
+ assert.equal(await q.locator('.mdEcoCarrier').count(),2);
+ assert(await q.locator('.mdEcoMotion').isHidden());
+ const readBrand=()=>q.evaluate(()=>({header:getComputedStyle(document.querySelector('header .mdBlueStart')).stopColor,body:getComputedStyle(document.body).backgroundColor,theme:document.documentElement.dataset.mdProductTheme}));
+ const initial=await readBrand();
+ await q.locator('[data-eco-product="ghost-signature"]').click();
+ const purple=await readBrand();assert.equal(purple.theme,'ghost-signature');assert.notEqual(purple.body,initial.body);assert.notEqual(purple.header,initial.header);
+ assert.equal(await q.locator('#productList [data-eco-selected=true]').getAttribute('data-product-id'),'ghost-signature');
+ await q.locator('.mdEcoQuickReturn').waitFor({state:'visible'});await q.locator('.mdEcoQuickReturn').click();assert(await q.locator('.mdEcoQuickReturn').isHidden());
+ await q.locator('[data-eco-center=md-launcher]').click();assert.equal((await readBrand()).theme,'md-launcher');
+ await q.locator('.mdEcoQuickReturn').waitFor({state:'visible'});await q.locator('.mdEcoQuickReturn').click();
+ await q.locator('#theme').click();const light=await readBrand();assert.notEqual(light.body,purple.body);
+ await q.locator('.mdEcoReset').click();assert.equal((await readBrand()).theme,undefined);
+ assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ assert.deepEqual(errors,[]);await q.close();console.log('PASS Orbit center, ecosystem palette, reduced motion and quick return');
+}
+// Shared footer: support link stays intact, accessible arrow, mobile layout.
+{
+ const q=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',hasTouch:true});
+ await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Offline fixture'}));
+ for(const route of ['','development/','about/']){
+  await q.goto(url+'/site/'+route);const foot=q.locator('footer .mdFooterShell');await foot.waitFor();
+  assert.equal(await foot.locator('.footerReport').count(),1);
+  assert.match(await foot.locator('.footerReport').getAttribute('href'),/#reportSystem$/);
+  assert.equal(await foot.locator('.siteBackTop').getAttribute('aria-label'),'Back to top');
+  assert.equal(await foot.locator('.siteBackTop').textContent(),'');
+  assert.equal(await foot.locator('.siteBackTop svg').count(),1);
+  await foot.scrollIntoViewIfNeeded();await foot.locator('.siteBackTop').click();
+  await q.waitForFunction(()=>scrollY<=1);
+  assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ }await q.close();console.log('PASS organized shared footer and accessible back-to-top arrow');
+}
+// Tooltip and palette transition: hover/focus only; no interception of product taps.
+{
+ const q=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
+ await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Offline fixture'}));
+ await q.goto(url+'/site/');await q.locator('#productList .product').first().waitFor();
+ await q.locator('#md-ecosystem').scrollIntoViewIfNeeded();await q.locator('.mdEcoMotion').click();
+ const b=q.locator('[data-eco-product="ghost-signature"]');await b.hover();
+ const tip=q.locator('#md-eco-tooltip');await tip.waitFor({state:'visible'});
+ assert.equal(await tip.locator('strong').textContent(),'MGhost Signature');
+ assert.match(await tip.locator('.mdEcoTipState').textContent(),/Released/);
+ assert.equal(await tip.evaluate(e=>getComputedStyle(e).pointerEvents),'none');
+ await q.keyboard.press('Escape');assert(await tip.isHidden());
+ const before=await q.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--mdTweenAccent').trim());
+ await b.click();await q.waitForTimeout(400);
+ const after=await q.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--mdTweenAccent').trim());
+ assert.notEqual(before,after);assert.equal(await q.locator('html').getAttribute('data-md-product-theme'),'ghost-signature');await q.close();
+ console.log('PASS orbital tooltip and palette transition');
+}
+// Regression: genuine one-tap activation while moving, and no rotating-box viewport overflow.
+for(const engine of [chromium,webkit]){
+ const mobile=await engine.launch({headless:true});
+ try{for(const width of [320,390,430]){
+  const q=await mobile.newPage({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'no-preference'});
+  await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Offline fixture'}));
+  await q.goto(url+'/site/');await q.locator('#productList .product').first().waitFor();
+  await q.locator('#md-ecosystem').scrollIntoViewIfNeeded();
+  for(const id of ['ghost-signature','md-video-studio','md-finance','md-launcher']){
+   const b=q.locator(id==='md-launcher'?'[data-eco-center=md-launcher]':'[data-eco-product="'+id+'"]');
+   await q.waitForTimeout(180);
+   const bounds=await b.boundingBox();assert(bounds&&bounds.width>=43);
+   const dims=await q.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,inner:innerWidth}));
+   assert(dims.scroll<=dims.client+1&&dims.inner===width,engine.name()+' mobile '+width+' '+JSON.stringify(dims));
+   await q.touchscreen.tap(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+   await q.waitForFunction(id=>document.documentElement.dataset.mdProductTheme===id,id,{timeout:2000});
+   await q.locator('.mdEcoQuickReturn').waitFor({state:'visible'});await q.locator('.mdEcoQuickReturn').click();await q.locator('#md-ecosystem').scrollIntoViewIfNeeded();
+  }
+  await q.close();console.log('PASS single tap and viewport '+engine.name()+' '+width);
+ }}finally{await mobile.close();}
+}
 // Independent responsive smoke matrix: real engines, mocked external services.
 for(const engine of [chromium,webkit,firefox]){
  const b=await engine.launch({headless:true});
