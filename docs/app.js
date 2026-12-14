@@ -391,7 +391,7 @@ function openProductDetails(p,trigger){
   selectProgressProduct?.(p.id);
   requestAnimationFrame(()=>{picker.focus({preventScroll:true});$('progress').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});
  });
- actions.append(progress);shell.append(actions);d.replaceChildren(shell);
+ if(sitePage!=='legacy'){const resources=el('a','btn','Product resources');resources.href=siteUrl('resources/?product='+encodeURIComponent(p.id));actions.append(resources);}actions.append(progress);shell.append(actions);d.replaceChildren(shell);
  d.showModal();document.documentElement.classList.add('productDialogOpen');close.focus({preventScroll:true});
 }
 function attachProductDetails(card,p){
@@ -545,7 +545,7 @@ function renderResourceCenter(products){
  const root=$('resourceList'),tools=$('resourceCenterTools'),support=$('ecosystemResources');if(!root||!tools||sitePage!=='resources')return;
  for(const d of root.querySelectorAll('details.resourceProduct')){if(d.open)resourceState.open.add(d.dataset.productId);else resourceState.open.delete(d.dataset.productId);}
  const familyOf=id=>ecosystemFamilies.find(f=>f.ids.includes(id));
- const actual=products.map(p=>({...p,family:familyOf(p.id),entries:resourceEntries(p)}));
+ const actual=products.map(p=>({...p,family:familyOf(p.id),entries:resourceEntries(p)}));if(requestedProduct&&!tools.childElementCount){const p=actual.find(p=>p.id===requestedProduct);if(p){resourceState.query=p.name;resourceState.open.add(p.id);}}
  const ids=new Set(actual.map(p=>p.id)),planned=ecosystemFamilies.flatMap(f=>f.planned.filter(([id])=>!ids.has(id)).map(([id,name,description])=>({id,name,description,family:f,entries:[],concept:true})));
  const all=[...actual,...planned];
  if(!tools.childElementCount){
@@ -597,7 +597,85 @@ function renderResourceCenter(products){
  }
 }
 
-function render(m){getProductDialog();renderAbout();if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');renderPortfolioStats(m.products);renderEcosystemInsights();if($('count'))$('count').textContent=t(m.products.length+' product'+(m.products.length===1?'':'s'));if($('updated'))$('updated').textContent=t('Reviewed '+m.updatedAt);if($('methodology'))$('methodology').textContent=t(m.methodology.description);
+
+/* Independent site-wide navigation and public information, no account or tracking. */
+let sitePublicProducts=null,siteSearchCatalog=null,siteSearchDialog=null,siteSearchTrigger=null,siteSearchLoaded=false,siteSearchBusy=false,siteSearchUnavailable=false,siteSearchGeneration=0;
+const siteSections=[['Home','Products, official applications, ecosystem',''],['Development','Live progress, milestones, roadmap and upcoming versions','development/'],['Comparison','Published versions, performance, languages and benchmarks','comparison/'],['Resources','Documentation, downloads, user guides and help','resources/'],['About','MD Connect, MD Standard, privacy and trust','about/'],['Report a problem','Support and feedback for Ghost Signature v1.5.3','about/#reportSystem']];
+function searchGlyph(){return resourceIcon('M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm6 14 5 5');}
+function searchIndex(){
+ const items=siteSections.map(([title,desc,url])=>({title,desc,url:siteUrl(url||'./'),kind:'Page'}));
+ const products=sitePublicProducts||[],ids=new Set(products.map(p=>p.id));
+ for(const p of products){
+  const name=p.id==='ghost-signature'?'MGhost Signature':p.name;
+  items.push({title:name,desc:p.description||p.platform,url:siteUrl('?product='+encodeURIComponent(p.id)),kind:'Product'});
+  items.push({title:name+' · Development',desc:'Current development and release readiness',url:siteUrl('development/?product='+encodeURIComponent(p.id)),kind:'Development'});
+  items.push({title:name+' · Resources',desc:'Official downloads, documentation and help',url:siteUrl('resources/?product='+encodeURIComponent(p.id)),kind:'Resources'});
+  const meta=siteSearchCatalog?.products?.[p.id]||resourceCatalog?.products?.[p.id]||{};
+  for(const topic of meta.topics||[])if(typeof topic.title==='string')items.push({title:name+' · '+topic.title,desc:topic.text,url:siteUrl('resources/?product='+encodeURIComponent(p.id)),kind:'Documentation'});
+  if(p.released)items.push({title:name+' v'+p.released.version,desc:'Published release · official release notes and downloads',url:siteUrl('resources/?product='+encodeURIComponent(p.id)),kind:'Release'});
+ }
+ for(const f of ecosystemFamilies)for(const [id,name,desc] of f.planned)if(!ids.has(id))items.push({title:name,desc:desc+' · Planned concept',url:siteUrl('?product='+encodeURIComponent(id)),kind:'Planned'});
+ return items;
+}
+async function loadSiteSearch(){
+ if(siteSearchBusy||siteSearchLoaded)return;siteSearchBusy=true;siteSearchUnavailable=false;
+ try{
+  const [progress,resources]=await Promise.allSettled([fetch(siteUrl('progress.json'),{cache:'no-store',signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok)throw Error();return r.json();}),fetch(siteUrl('resources.json'),{cache:'no-store',signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok)throw Error();return r.json();})]);
+  if(progress.status==='fulfilled'&&progress.value.schemaVersion===1&&Array.isArray(progress.value.products))sitePublicProducts=sitePublicProducts||progress.value.products;
+  if(resources.status==='fulfilled'&&resources.value.schemaVersion===1&&resources.value.products)siteSearchCatalog=resources.value;
+  siteSearchLoaded=Boolean(sitePublicProducts&&siteSearchCatalog);siteSearchUnavailable=!siteSearchLoaded;
+ }finally{siteSearchBusy=false;}
+}
+function openSiteSearch(){
+ if(!siteSearchDialog){
+  const d=el('dialog','siteSearchDialog'),shell=el('div','siteSearchShell'),head=el('div','siteSearchHeader'),title=el('h2','','Search MD Softwares'),close=el('button','siteSearchClose','×');
+  d.id='site-search-dialog';title.id='site-search-title';d.setAttribute('aria-labelledby',title.id);close.type='button';close.setAttribute('aria-label',t('Close search'));close.onclick=()=>d.close();head.append(title,close);
+  const field=el('label','siteSearchField'),input=el('input');input.type='search';input.id='site-search-input';input.placeholder=t('Search products, documentation and pages');field.append(el('span','siteSrOnly','Search MD Softwares'),searchGlyph(),input);
+  const status=el('p','subtle siteSearchStatus');status.setAttribute('aria-live','polite');const results=el('div','siteSearchResults');
+  function draw(){const query=input.value.trim().toLowerCase().split(/\s+/).filter(Boolean),matches=searchIndex().filter(x=>query.every(q=>(x.title+' '+x.desc+' '+x.kind).toLowerCase().includes(q)));results.replaceChildren();
+   status.textContent=siteSearchBusy?t('Loading searchable resources…'):siteSearchUnavailable?t('Some resources are unavailable. Page links remain available.'):matches.length+' '+t('matching results');
+   for(const item of matches.slice(0,30)){const a=el('a','siteSearchResult');a.href=item.url;a.append(el('strong','',item.title),el('span','subtle',item.desc),el('small','',item.kind));results.append(a);}
+   if(!matches.length&&!siteSearchBusy)results.append(el('p','subtle','No matching results. Try a different search.'));
+  }
+  input.oninput=draw;input.addEventListener('keydown',e=>{if(e.key==='Enter'){const a=results.querySelector('a');if(a){e.preventDefault();a.click();}}});shell.append(head,field,status,results);d.append(shell);document.body.append(d);
+  d.addEventListener('close',()=>siteSearchTrigger?.focus({preventScroll:true}));d.addEventListener('click',e=>{if(e.target===d)d.close();});siteSearchDialog=d;d.draw=draw;
+ }
+ if(siteSearchDialog.open)return;siteSearchDialog.showModal();$('site-search-input').focus();siteSearchDialog.draw();const generation=++siteSearchGeneration;const pending=loadSiteSearch();siteSearchDialog.draw();pending.then(()=>{if(generation===siteSearchGeneration&&siteSearchDialog.open)siteSearchDialog.draw();});
+}
+function initSiteQuality(){
+ if(sitePage==='legacy')return;
+ const main=$('home');main.tabIndex=-1;const skip=el('a','siteSkip','Skip to main content');skip.href='#home';document.body.prepend(skip);skip.onclick=e=>{e.preventDefault();main.focus({preventScroll:true});main.scrollIntoView({block:'start'});};
+ const controls=document.querySelector('.headerControls'),button=el('button','siteSearchButton');button.type='button';button.id='site-search-open';button.setAttribute('aria-label',t('Search website'));button.setAttribute('aria-haspopup','dialog');button.append(searchGlyph());button.onclick=openSiteSearch;controls.prepend(button);siteSearchTrigger=button;
+ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSiteSearch();}});
+ if(sitePage!=='home'){const crumb=el('nav','siteBreadcrumb'),home=el('a','','Home');home.href=siteUrl('./');crumb.setAttribute('aria-label',t('Breadcrumb'));const current=el('span','',sitePage[0].toUpperCase()+sitePage.slice(1));current.setAttribute('aria-current','location');crumb.append(home,el('span','siteBreadcrumbDivider','/'),current);main.prepend(crumb);}
+ const top=el('button','siteBackTop','Back to top');top.type='button';top.onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});document.querySelector('footer')?.append(top);
+ if(sitePage!=='about'){const status=el('div','siteLoadStatus');status.id='site-load-status';status.setAttribute('role','status');status.textContent=t('Loading verified public data…');main.insertBefore(status,main.querySelector('section')); }
+}
+function siteLoadState(mode){const status=$('site-load-status');if(!status)return;status.replaceChildren();status.hidden=mode==='ready';if(mode==='ready')return;status.append(el('span','',mode==='cached'?'Live connection unavailable — showing previously loaded data.':mode==='loading'?'Loading verified public data…':'Public data unavailable. Please retry.'));if(mode!=='loading'){const retry=el('button','btn','Retry');retry.type='button';retry.onclick=()=>{siteLoadState('loading');refreshDashboard(true);};status.append(retry);}}
+let directProductOpened=false;
+function openRequestedProduct(products){
+ if(sitePage!=='home'||!requestedProduct||directProductOpened)return;directProductOpened=true;
+ const p=products.find(p=>p.id===requestedProduct);if(p){const card=[...document.querySelectorAll('.product')].find(n=>n.dataset.productId===p.id);if(card)openProductDetails(p,card.querySelector('.productDetailsButton'));return;}
+ const planned=[...document.querySelectorAll('.ecosystemPlaceholder')].find(n=>n.dataset.plannedId===requestedProduct);planned?.querySelector('.productDetailsButton')?.click();
+}
+function renderPublicReleaseNews(products){
+ if(sitePage!=='resources')return;let root=$('publicReleaseNews');if(!root){root=el('div','publicReleaseNews');root.id='publicReleaseNews';$('ecosystemResources').after(root);}root.replaceChildren();
+ root.append(el('h3','','Latest published releases'),el('p','subtle','Generated from official release records, not development estimates.'));
+ for(const p of products.filter(p=>p.released).sort((a,b)=>Date.parse(b.released.publishedAt)-Date.parse(a.released.publishedAt))){const row=el('div','publicReleaseRow'),body=el('div','');body.append(el('strong','',p.name+' v'+p.released.version),el('span','subtle',p.released.publishedAt.slice(0,10)+' · '+t('Published')));row.append(body,link('Release notes',p.released.url,'btn'));root.append(row);}
+}
+function renderResourceSafety(){
+ const root=$('ecosystemResources');if(!root||$('resourceSafety'))return;const panel=el('div','resourceSafety');panel.id='resourceSafety';panel.append(el('h3','','Download verification & help'));
+ for(const [title,desc] of [
+ ['How do I identify an official installer?','Use the Download or Current release notes link for the published version. Check that the download belongs to the official GitHub release repository.'],
+ ['What do .sig and latest.json mean?','These are update verification assets when supplied. They are not first-time installers, and an updater signature is not the same as a Windows publisher certificate.'],
+ ['What if a checksum is published?','Compare the SHA-256 checksum of the downloaded file against the checksum published for that exact release. Do not install a file that fails the check.'],
+ ['Can I use all MD Connect integrations now?','MD Connect remains planned. Current interoperability and competitor format support are not certified; consult version-specific documentation for published capabilities.'],
+ ['Where can I report a problem?','The current report form is specifically scoped to Ghost Signature v1.5.3. Do not send passwords, private images or sensitive personal details.']
+ ]){const d=el('details','trustTopic');d.append(el('summary','',title),el('p','',desc));panel.append(d);}
+ const a=el('a','btn','Trust & Security');a.href=siteUrl('about/');panel.append(a);root.after(panel);
+}
+
+function render(m){getProductDialog();renderAbout();if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error('Unsupported progress data');sitePublicProducts=m.products;renderPortfolioStats(m.products);renderEcosystemInsights();if($('count'))$('count').textContent=t(m.products.length+' product'+(m.products.length===1?'':'s'));if($('updated'))$('updated').textContent=t('Reviewed '+m.updatedAt);if($('methodology'))$('methodology').textContent=t(m.methodology.description);
 completionProducts=new Map();
  const products=[...m.products].sort((a,b)=>Number(b.id==='md-launcher')-Number(a.id==='md-launcher'));if($('progressList')){progressPicker(products);if(!lastSnapshot&&requestedProduct)selectProgressProduct?.(requestedProduct);}const ecosystem=$('productList')?renderEcosystemGroups(products):null;
 for(const p of products){if(p.released&&!version.test(p.released.version))throw Error('Invalid release version');if(ecosystem){const card=el('article','product'),row=el('div','row'),mark=el('span','productIcon');const img=el('img','productLogo');img.src=productLogo(p.id);img.alt='';img.width=52;img.height=52;mark.append(img);row.append(mark,el('span','tag',p.released?'v'+p.released.version+' · Released':'Coming soon'));card.append(row,el('h3','',p.name),el('p','',p.description),el('span','subtle',p.platform+(p.id==='ghost-signature'?' · Local processing':'')));const actions=el('div','actions');if(p.released)actions.append(link('Download v'+p.released.version,p.released.download,'btn primary'),link('Release notes',p.released.url));else{const pending=el('button','btn','Download — coming soon');pending.disabled=true;pending.type='button';actions.append(pending);}card.append(actions);attachProductDetails(card,p);ecosystem.append(p,card);}
@@ -619,7 +697,7 @@ for(const [key,label,mark] of [['added','Added','+'],['changed','Changed','↻']
 const ms=el('details','milestonePanel');ms.dataset.disclosure='milestones';ms.append(el('summary','','Verification milestones'));for(const x of milestones){if(!states[x.status])throw Error('Unknown milestone status');const a=el('div','milestone '+x.status),body=el('div');body.append(el('strong','',x.title),el('p','',x.detail));const status=el('span','status',stageLabel(x));status.append(el('span','subtle taskCredit','Weight: '+percentLabel(weights?.[x.id]??null)+' · Earned: '+percentLabel(weights?milestoneCredit(x,weights[x.id]):null)));a.append(el('span','state',x.status==='complete'?'✓':x.status==='testing'?'○':'○'),body,status);ms.append(a);}c.append(ms);
 if(p.next.notes?.length){const note=el('details','knownNotes');note.dataset.disclosure='limitations';note.append(el('summary','','Current limitations & notes'));const ul=el('ul');for(const x of p.next.notes)ul.append(el('li','',x));note.append(ul);c.append(note);}
 renderHistory(p,c);
- }if(sitePage==='resources')renderResourceCenter(products);renderCompletion();}
+ }if(sitePage==='resources'){renderResourceCenter(products);renderResourceSafety();renderPublicReleaseNews(products);}openRequestedProduct(products);renderCompletion();}
 const cmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]-y[i];}return 0;};
 
 const metricNumber=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
@@ -970,14 +1048,14 @@ async function refreshLiveProgress(manual=false){
   const cloudTime=Date.parse(m.cloudCheckedAt||''),cloudFresh=Number.isFinite(cloudTime)&&Date.now()-cloudTime<=10*60*1000;
   const cloudLabel=Number.isFinite(cloudTime)?t('Cloud verified '+new Date(cloudTime).toLocaleString(isArabic?'ar':'en')):t('Last cloud verification unavailable');
   if($('liveStatus'))$('liveStatus').textContent=t('Live · last checked '+new Date().toLocaleTimeString(isArabic?'ar':'en',{hour:'2-digit',minute:'2-digit',second:'2-digit'}))+' · '+cloudLabel+' · '+t('Data changed '+new Date(m.updatedAt).toLocaleString(isArabic?'ar':'en'))+(cloudFresh?'':' · '+t('Cloud verification delayed'));
-  $('error').textContent='';return true;
+  $('error').textContent='';siteLoadState('ready');return true;
  }catch(_){
-  if($('liveStatus'))$('liveStatus').textContent=t('Live check unavailable · showing last verified snapshot');
+  siteLoadState(lastSnapshot?'cached':'error');if($('liveStatus'))$('liveStatus').textContent=t('Live check unavailable · showing last verified snapshot');
   if(!lastSnapshot){$('error').textContent=t('Progress information is temporarily unavailable. Use the official release page for downloads.');$('error').append(document.createElement('br'),link('Official release page','https://github.com/MedoDabess/Ghost-Signature-Releases/releases/latest'));if($('count'))$('count').textContent=t('Unavailable');}
   return false;
  }finally{finishReloadNavigation();refreshing=false;}
 }
-if(sitePage==='about'){getProductDialog();renderAbout();renderEcosystemInsights();}else{refreshDashboard();
+initSiteQuality();if(sitePage==='about'){getProductDialog();renderAbout();renderEcosystemInsights();}else{refreshDashboard();
 if($('progressList'))setInterval(()=>{if(!document.hidden)renderCompletion();},1000);
 setInterval(()=>{if(!document.hidden)refreshDashboard();},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderCompletion();refreshDashboard();}});}

@@ -23,6 +23,7 @@ for(const [key,label,section,description] of pages){
  const prefix=key==='home'?'':'../',route=k=>prefix+(k==='home'?'./':k+'/');
  let header=before.replace('<body>','<body data-site-page="'+key+'" data-site-root="'+prefix+'">');
  header=header.replace(/<title>[\s\S]*?<\/title>/,'<title>'+label+' | MD Softwares</title>').replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+esc(description)+'">');
+ header=header.replace('</title>','</title><link rel="canonical" href="https://medodabess.github.io/Ghost-Signature-Releases/'+(key==='home'?'':key+'/')+'">');
  header=header.replace(/(href|src)="(md-brand\.svg|style\.css\?[^"]+|locale\.js\?[^"]+|app\.js\?[^"]+)"/g,(_,a,b)=>a+'="'+prefix+b+'"');
  header=header.replace('class="brand" href="#home"','class="brand" href="'+route('home')+'"');
  header=header.replace(/<nav aria-label="Main navigation">[\s\S]*?<\/nav>/,'<nav aria-label="Main navigation">'+pages.map(([k,n,,,d])=>'<a href="'+route(k)+'"'+(k===key?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="'+d+'"/></svg><span>'+n+'</span></a>').join('')+'</nav>');
