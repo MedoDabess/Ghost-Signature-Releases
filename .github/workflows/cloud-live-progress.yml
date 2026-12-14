@@ -274,7 +274,7 @@ jobs:
                       continue
                   for v in sorted(published):
                       old = previous.get("archive", {}).get(product, {}).get(v, {})
-                      if old.get("scope") in ("signed-preparation", "publish-build", "source-tag") and isinstance(old.get("languages"), dict) and old["languages"]:
+                      if (old.get("scope") in ("signed-preparation", "publish-build", "source-tag") or (product == "ghost-signature" and v == "1.6.0" and old.get("scope") == "native-runtime-tree" and old.get("path") == "native-v16/src")) and isinstance(old.get("languages"), dict) and old["languages"]:
                           archive[product][v] = old
                           continue
                       try:
