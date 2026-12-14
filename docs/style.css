@@ -1202,3 +1202,27 @@ body[data-site-page] .siteLoadStatus>span{flex:1;min-width:0}
 .communityLifecycle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:10px}.communityLifecycle span{font-size:12px;text-align:center;overflow-wrap:anywhere;padding:7px 2px;font-weight:650}.communityLifecycle span:not(:last-child){border-right:1px solid var(--line)}.pulseIdeasView .communityActions{align-items:flex-end;padding:8px 0}.communitySelect{display:grid;gap:4px;flex:1;min-width:0;font-size:12px;color:var(--muted)}.communitySelect select{width:100%;min-width:0;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit}.pulseIdeasView .communityIdeas{gap:0;border-top:1px solid var(--line);margin:12px 0}.pulseIdeasView .communityIdea{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:start;gap:16px;padding:18px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}.pulseIdeasView .communityVote{width:100%;min-height:62px;white-space:normal;color:var(--accent);font-weight:650}.communityIdeaMeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.communityStage{border:1px solid var(--line);border-radius:5px;padding:2px 7px;color:var(--accent);font-size:11px}.communityIdeaText h3{font-size:19px;line-height:1.3;margin:0}.communityRoadmapNote{color:var(--muted);font-size:12px!important}.communityTrackLink{font-size:12px;font-weight:650}.pulseIdeasView .communityPrivacy{border-top:1px solid var(--line)}
 @media(max-width:760px){.pulseEditorial,.pulseUpcomingGrid{grid-template-columns:minmax(0,1fr)}.pulseReleaseColumn{border-left:0;padding:0}.pulseMasthead{align-items:flex-start;flex-direction:column}.pulseInsiderStrip{flex-wrap:wrap}.pulseLead{min-height:0}}
 @media(max-width:430px){.pulseIdeasView .communityIdea{grid-template-columns:64px minmax(0,1fr);gap:10px}.pulseIdeasView .communityVote{font-size:12px;min-height:54px;padding:6px}.communityLifecycle span{font-size:10px}.communitySelect{flex:1 1 120px}.pulseIdeasView .communityActions button{min-height:44px}.communityIdeaText h3{font-size:16px}.pulseViewNav button{font-size:13px}}
+
+/* Independent product identities: only portfolio cards, never progress colors. */
+[data-brand="md-photo-studio"]{--product-color:#a855f7}
+[data-brand="md-video-studio"]{--product-color:#ec4899}
+[data-brand="md-vector-studio"]{--product-color:#f97316}
+[data-brand="md-pdf-studio"]{--product-color:#ef4444}
+[data-brand="md-capture"]{--product-color:#06b6d4}
+[data-brand="md-writer"]{--product-color:#3b82f6}
+[data-brand="md-sheets"]{--product-color:#22c55e}
+[data-brand="md-slides"]{--product-color:#f97316}
+[data-brand="md-notes"]{--product-color:#a855f7}
+[data-brand="md-system-monitor"]{--product-color:#22c55e}
+[data-brand="md-fynex"]{--product-color:#eab308}
+[data-brand="md-finance"]{--product-color:#10b981}
+[data-brand="md-vault"]{--product-color:#64748b}
+[data-brand="md-flow"]{--product-color:#06b6d4}
+[data-brand="ghost-signature"]{--product-color:#a855f7}
+[data-brand="md-launcher"]{--product-color:#7895ff}
+body[data-site-page] #products .ecosystemGrid>[data-brand]{border-color:color-mix(in srgb,var(--product-color) 42%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,var(--product-color) 9%,var(--panel)),var(--panel) 72%);box-shadow:inset 0 3px 0 color-mix(in srgb,var(--product-color) 75%,transparent)}
+body[data-site-page] #products .ecosystemGrid>[data-brand]:hover,body[data-site-page] #products .ecosystemGrid>[data-brand]:focus-within{border-color:var(--product-color);background:linear-gradient(145deg,color-mix(in srgb,var(--product-color) 14%,var(--panel)),var(--panel) 75%)}
+#products .ecosystemGrid>[data-brand] .productIcon,#products .ecosystemGrid>[data-brand] .ecosystemAppMark{width:56px;height:56px;background:color-mix(in srgb,var(--product-color) 13%,var(--panel));border:1px solid color-mix(in srgb,var(--product-color) 42%,var(--line));border-radius:13px;overflow:hidden}
+#products .ecosystemGrid>[data-brand] .productLogo{width:46px;height:46px;object-fit:contain;display:block}
+.plannedDialogIcon .productLogo{width:48px;height:48px;object-fit:contain}
+@media(max-width:540px){#products .ecosystemGrid>[data-brand] .productIcon,#products .ecosystemGrid>[data-brand] .ecosystemAppMark{width:52px;height:52px}#products .ecosystemGrid>[data-brand] .productLogo{width:42px;height:42px}}
