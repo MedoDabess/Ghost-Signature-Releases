@@ -81,3 +81,6 @@ Product names and live release/development/planned status appear on desktop hove
 
 ### Shared footer polish (preview 7)
 Preserved copyright, official releases/privacy-first statement and original Report a problem link. Grouped identity and support actions responsively; icon-only back-to-top has an accessible label and retains reduced-motion-aware scrolling. No product artwork, ecosystem, report form or release data changes.
+
+### Compact resources (preview 8)
+Reduced resource card/row spacing, category height and visual action button dimensions. Source/Open/Download links and historical version labels remain intact; mobile link hit targets remain at least 44px high. Details now sit under their title, not on a separate full-width row. Removed duplicate Performance Center panel, navigation tab and search index entry, leaving the existing comparison measurements and release evidence unchanged.
