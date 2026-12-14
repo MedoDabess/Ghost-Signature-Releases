@@ -1084,6 +1084,17 @@ async function refreshLiveProgress(manual=false){
   return false;
  }finally{finishReloadNavigation();refreshing=false;}
 }
+
+function initPulse(){
+ const root=$('pulseStories');if(!root)return;
+ const controls=[...document.querySelectorAll('[data-pulse-filter]')],stories=[...root.querySelectorAll('[data-pulse-kind]')];
+ for(const button of controls)button.onclick=()=>{let count=0;for(const b of controls)b.setAttribute('aria-pressed',String(b===button));for(const article of stories){article.hidden=button.dataset.pulseFilter!=='all'&&article.dataset.pulseKind!==button.dataset.pulseFilter;if(!article.hidden)count++;} $('pulseFilterStatus').textContent=count+' '+t('stories');};
+}
+function initServiceStatus(){
+ const button=$('checkPublicData'),state=$('websiteDataState');if(!button||!state)return;
+ button.onclick=async()=>{button.disabled=true;state.textContent=t('Checking public snapshot…');try{const r=await fetch(siteUrl('progress.json'),{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error();const m=await r.json();if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error();state.textContent=t('Snapshot reachable')+' · '+new Date().toLocaleTimeString();}catch(_){state.textContent=t('Check failed — service health unknown');}finally{button.disabled=false;}};
+}
+
 initSiteQuality();if(sitePage==='pulse'){initPulse();}else if(sitePage==='about'){getProductDialog();renderAbout();renderEcosystemInsights();renderCenterPreview();initServiceStatus();}else{refreshDashboard();
 if($('progressList'))setInterval(()=>{if(!document.hidden)renderCompletion();},1000);
 setInterval(()=>{if(!document.hidden)refreshDashboard();},60000);
