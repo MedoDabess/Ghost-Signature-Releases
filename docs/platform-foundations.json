@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "policy": "default-off; server-authorized activation only; this is a public planning contract, not an entitlement service",
+  "flags": {
+    "md-id": false,
+    "memberships": false,
+    "licenses": false,
+    "payments": false,
+    "subscriptions": false,
+    "cloud-sync": false
+  },
+  "requires": {
+    "centralServerAuthorization": true,
+    "stagedRollout": true,
+    "killSwitch": true,
+    "offlineCorePreserved": true
+  }
+}

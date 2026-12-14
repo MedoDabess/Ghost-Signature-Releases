@@ -1,8 +1,11 @@
 name: Website preview checks
 on:
   push:
-    branches: ['website/v0.1']
+    branches: ['website/v0.1', 'website/next-evolution']
     paths: ['docs/**','tests/website-check.mjs','tests/website-browser.mjs','.github/workflows/website-preview.yml']
+  pull_request:
+    branches: ['website/v0.1']
+    paths: ['docs/**','tests/**','scripts/**','.github/workflows/website-preview.yml']
 permissions:
   contents: read
 jobs:
