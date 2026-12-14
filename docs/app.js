@@ -5,7 +5,7 @@ const allowedHost='github.com',allowedPaths=['/MedoDabess/Ghost-Signature-Releas
 function productLogo(id){
  if(id==='ghost-signature')return 'icons/mghost-signature-v16.webp';
  if(id==='md-system-monitor')return 'icons/md-system-monitor.svg';
- if(id==='md-fynex')return 'md-brand.svg'; // Temporary MD brand until the Fynex icon is approved.
+ if(id==='md-fynex')return 'icons/md-fynex.svg';
  return id==='md-launcher'?'icons/launcher.png':'icons/ghost-signature.png';
 }
 function safeLink(url){const u=new URL(url);if(u.protocol!=='https:'||u.hostname!==allowedHost||u.username||u.password||!allowedPaths.some(path=>u.pathname===path||u.pathname.startsWith(path+'/')))throw Error('Unexpected link');return u.href;}
