@@ -5,6 +5,7 @@ const allowedHost='github.com',allowedPaths=['/MedoDabess/Ghost-Signature-Releas
 function productLogo(id){
  if(id==='ghost-signature')return 'icons/mghost-signature-v16.webp';
  if(id==='md-system-monitor')return 'icons/md-system-monitor.svg';
+ if(id==='md-fynex')return 'md-brand.svg'; // Temporary MD brand until the Fynex icon is approved.
  return id==='md-launcher'?'icons/launcher.png':'icons/ghost-signature.png';
 }
 function safeLink(url){const u=new URL(url);if(u.protocol!=='https:'||u.hostname!==allowedHost||u.username||u.password||!allowedPaths.some(path=>u.pathname===path||u.pathname.startsWith(path+'/')))throw Error('Unexpected link');return u.href;}
@@ -505,7 +506,8 @@ function renderComparisons(data,manifest,live){
  const a=select('Version A','compare-version-a'),b=select('Version B','compare-version-b');const remembered=comparisonSelections.get(product.id);a.value=remembered&&choices.includes(remembered.a)?remembered.a:choices[Math.max(0,choices.length-2)];b.value=remembered&&choices.includes(remembered.b)?remembered.b:choices[choices.length-1];card.append(controls);const body=el('div','comparisonBody');card.append(body);
  function show(){const current=body.querySelector('.featureDisclosure');const expanded=current?current.open:(comparisonSelections.get(product.id)?.expanded||false);comparisonSelections.set(product.id,{...comparisonSelections.get(product.id),expanded});const from=a.value,to=b.value,va=records.get(from),vb=records.get(to);body.replaceChildren();if(from===to){body.append(el('p','comparisonSummary','Choose two different versions to see changes.'));return;}
  const versions=el('div','compareVersions');for(const [v,t,r] of [[from,'Version A',va],[to,'Version B',vb]]){const item=el('div','compareVersion');item.append(el('span','statLabel',t),el('strong','','v'+v),el('span','subtle',r?.kind||'Published · detailed data pending'));versions.append(item);}body.append(versions,languageComparisonSlot(product.id,[from,to]));
- const metrics=el('div','compareGroup');metrics.append(el('h4','','Performance & speed'),el('p','subtle',product.id==='md-launcher'?'Measured UI timings with fixed simulated Tauri operations. These are not native Windows startup, internet download, installer duration or RAM measurements.':'Measured browser-engine performance on identical workloads, not native Windows app timings. Percentages compare Version B with Version A.'));
+ const metrics=el('div','compareGroup');metrics.append(el('h4','','Performance & speed'),el('p','subtle',product.id==='md-launcher'?'Measured UI timings with fixed simulated Tauri operations. These are not native Windows startup, internet download, installer duration or RAM measurements.':(from==='1.6.0'||to==='1.6.0')?'Native 1.6.0 uses a different runtime. Browser-engine and native Windows measurements are not interchangeable. Percentages require comparable measured values.':'Measured browser-engine performance on identical workloads, not native Windows app timings. Percentages compare Version B with Version A.'));
+ for(const record of [va,vb])if(record?.performanceNotes?.length){const notes=el('div','comparisonSummary');notes.append(el('strong','','v'+record.version+' · Published performance findings'));for(const note of record.performanceNotes)notes.append(el('p','subtle',note));metrics.append(notes);}
  const pair=product.benchmarks.find(x=>x.from===from&&x.to===to||x.from===to&&x.to===from);
  if(!pair&&product.id==='ghost-signature'){
  metrics.append(el('p','subtle','No matched benchmark for these two versions yet. Bars and Better/Worse percentages show observed differences between separate benchmark runs, for reference only. Test environment differences may affect these numbers; they are not verified version-to-version performance improvements.'));
@@ -618,7 +620,7 @@ function renderLanguageSection(section){
  const scopes={'signed-preparation':'Signed release preparation source','publish-build':'Published build source','source-tag':'Version-tagged source'};
  versions.forEach((v,i)=>{
   const card=el('div','languageStats'),data=sets[i];card.dataset.version=v;card.append(el('h5','','v'+v));
-  if(!data){card.append(el('p','subtle','Verified historical language statistics are not available yet.'));cols.append(card);return;}
+  if(!data){if(section.dataset.productId==='ghost-signature'&&v==='1.6.0'){card.append(el('strong','','Rust · Iced'),el('p','subtle','All first-party desktop runtime code is Rust. Packaging and operating-system dependencies are outside that scope. Exact GitHub Linguist code-byte statistics for the signed release are pending.'));}else card.append(el('p','subtle','Verified historical language statistics are not available yet.'));cols.append(card);return;}
   const bar=el('div','languageStatsBar'),legend=el('ul','languageStatsLegend');bar.setAttribute('aria-hidden','true');
   for(const [name,bytes] of data.entries){
    const percentage=bytes/data.total*100,label=percentage.toFixed(1)+'%',color=Object.hasOwn(languageColors,name)?languageColors[name]:name==='NSIS'?'#a0a0a0':'#8b949e';
@@ -686,14 +688,14 @@ function refreshDashboard(manual=false){
  const focused=manual&&document.activeElement?.id==='progress-refresh';
  const button=$('progress-refresh');if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
  if(manual&&$('progress-refresh-status'))$('progress-refresh-status').textContent=t('Refreshing live data…');
- refreshBatch=Promise.all([refreshLiveProgress(),refreshLanguages()]).then(([progressOK,languagesOK])=>{
+ refreshBatch=Promise.all([refreshLiveProgress(manual),refreshLanguages()]).then(([progressOK,languagesOK])=>{
   if(manual&&$('progress-refresh-status'))$('progress-refresh-status').textContent=t(progressOK&&languagesOK?'Live data refreshed.':'Refresh incomplete · showing last verified data');
   if(manual&&!languagesOK&&progressOK)$('liveStatus').textContent+=' · '+t('Language refresh unavailable');
   return progressOK&&languagesOK;
  }).finally(()=>{refreshBatch=null;const b=$('progress-refresh');if(b){b.disabled=false;b.setAttribute('aria-busy','false');if(focused&&document.activeElement===document.body)b.focus({preventScroll:true});}});
  return refreshBatch;
 }
-async function refreshLiveProgress(){
+async function refreshLiveProgress(manual=false){
  if(refreshing)return;refreshing=true;
  try{
   const r=await fetch('progress.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Progress data unavailable');
@@ -715,6 +717,7 @@ async function refreshLiveProgress(){
    }
    lastSnapshot=snapshot;
   }
+  if(manual&&snapshot===previous)await loadComparisons(m);
   const cloudTime=Date.parse(m.cloudCheckedAt||''),cloudFresh=Number.isFinite(cloudTime)&&Date.now()-cloudTime<=10*60*1000;
   const cloudLabel=Number.isFinite(cloudTime)?t('Cloud verified '+new Date(cloudTime).toLocaleString(isArabic?'ar':'en')):t('Last cloud verification unavailable');
   $('liveStatus').textContent=t('Live · last checked '+new Date().toLocaleTimeString(isArabic?'ar':'en',{hour:'2-digit',minute:'2-digit',second:'2-digit'}))+' · '+cloudLabel+' · '+t('Data changed '+new Date(m.updatedAt).toLocaleString(isArabic?'ar':'en'))+(cloudFresh?'':' · '+t('Cloud verification delayed'));
