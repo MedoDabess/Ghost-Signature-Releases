@@ -976,3 +976,32 @@ body > header.top{position:sticky;top:0;z-index:20;background:var(--bg)}
  #progressList .progressSelectors{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px}
  #progressList .progressSelectorField .comparisonTitleSelect{font-size:clamp(14px,1.4vw,17px)}
 }
+
+/* Owner polish: compact text-sized selectors, optically centered forecast, fixed refresh zone. */
+#progressList .progressSelectors{justify-self:start;align-content:center;min-width:0}
+#progressList .progressSelectorField{justify-items:start;min-width:0;max-width:100%}
+#progressList .progressSelectorField .comparisonTitleControl{display:inline-grid;grid-template-columns:minmax(0,1fr);width:max-content;max-width:100%;align-items:center;font-size:clamp(13px,1.25vw,16px);font-weight:700;line-height:1.3}
+#progressList .progressSelectMeasure,#progressList .progressSelectorField .comparisonTitleSelect{grid-area:1/1;box-sizing:border-box;font:inherit;line-height:inherit;padding:6px 20px 6px 0;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#progressList .progressSelectMeasure{visibility:hidden;pointer-events:none}
+#progressList .progressSelectorField .comparisonTitleSelect{width:100%;min-height:36px}
+#progressList .progressSelectorField .comparisonTitleArrow{right:auto;inset-inline-end:5px;width:7px;height:7px}
+[dir=rtl] #progressList .progressSelectMeasure,[dir=rtl] #progressList .progressSelectorField .comparisonTitleSelect{padding:6px 0 6px 20px}
+@media(min-width:761px){
+ #progressList .comparisonHead{grid-template-columns:minmax(0,1fr) minmax(0,clamp(180px,23vw,260px)) minmax(0,1fr);grid-template-areas:"product estimate refresh";gap:12px;align-items:center}
+ #progressList .progressSelectors{grid-template-columns:minmax(0,1fr);gap:3px}
+ #progressList .completionEstimate{width:100%;max-width:260px;justify-self:center}
+ #progressList .completionDigits{gap:4px;grid-template-columns:minmax(0,1fr) 7px minmax(0,1fr) 7px minmax(0,1fr) 7px minmax(0,1fr)}
+ #progressList .completionUnitLabel{font-size:10px}
+ #progressList .completionValue{font-size:clamp(23px,2.35vw,30px)}
+ #progressList .completionColon{font-size:20px}
+}
+@media(min-width:1100px){
+ #progressList .progressSelectors{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:8px}
+}
+@media(max-width:760px){
+ #progressList .progressSelectorField .comparisonTitleControl{font-size:14px}
+ #progressList .progressSelectorField .comparisonTitleSelect{min-height:44px}
+ #progressList .completionEstimate{justify-self:center}
+}
+.bottomReport{margin:24px 0 0}
+.bottomReport #reportSystem{margin:0}
