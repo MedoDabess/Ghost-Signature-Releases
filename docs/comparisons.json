@@ -116,6 +116,22 @@
             "image-compressor": {
               "state": "unavailable",
               "text": "Not introduced in this version."
+            },
+            "native-rust": {
+              "state": "unavailable",
+              "text": "Earlier desktop generation used the browser/WebView interface, not the all-Rust native runtime."
+            },
+            "announcements": {
+              "state": "unavailable",
+              "text": "Announcements Inbox introduced in 1.6.0."
+            },
+            "branding": {
+              "state": "unknown",
+              "text": "Specific behavior not documented for this release."
+            },
+            "installation": {
+              "state": "unknown",
+              "text": "Specific behavior not documented for this release."
             }
           },
           "evidence": "Source-reviewed against the historical 1.4.2 application HTML, JavaScript handlers and published update-validation release notes; no new native installer test."
@@ -231,6 +247,22 @@
             "image-compressor": {
               "state": "unavailable",
               "text": "Not introduced in this version."
+            },
+            "native-rust": {
+              "state": "unavailable",
+              "text": "Earlier desktop generation used the browser/WebView interface, not the all-Rust native runtime."
+            },
+            "announcements": {
+              "state": "unavailable",
+              "text": "Announcements Inbox introduced in 1.6.0."
+            },
+            "branding": {
+              "state": "unknown",
+              "text": "Specific behavior not documented for this release."
+            },
+            "installation": {
+              "state": "unknown",
+              "text": "Specific behavior not documented for this release."
             }
           },
           "evidence": "Source-reviewed against historical application UI and handlers and published release notes; no new native installer test."
@@ -346,6 +378,22 @@
             "image-compressor": {
               "state": "unavailable",
               "text": "Not introduced in this version."
+            },
+            "native-rust": {
+              "state": "unavailable",
+              "text": "Earlier desktop generation used the browser/WebView interface, not the all-Rust native runtime."
+            },
+            "announcements": {
+              "state": "unavailable",
+              "text": "Announcements Inbox introduced in 1.6.0."
+            },
+            "branding": {
+              "state": "unknown",
+              "text": "Specific behavior not documented for this release."
+            },
+            "installation": {
+              "state": "unknown",
+              "text": "Specific behavior not documented for this release."
             }
           },
           "evidence": "Source-reviewed against historical application UI and handlers and published release notes; no new native installer test."
@@ -461,6 +509,22 @@
             "image-compressor": {
               "state": "unavailable",
               "text": "Not introduced in this version."
+            },
+            "native-rust": {
+              "state": "unavailable",
+              "text": "Earlier desktop generation used the browser/WebView interface, not the all-Rust native runtime."
+            },
+            "announcements": {
+              "state": "unavailable",
+              "text": "Announcements Inbox introduced in 1.6.0."
+            },
+            "branding": {
+              "state": "unknown",
+              "text": "Specific behavior not documented for this release."
+            },
+            "installation": {
+              "state": "unknown",
+              "text": "Specific behavior not documented for this release."
             }
           },
           "evidence": "Official 1.5.2 release notes and successful signed-release browser/package workflow; retained feature availability is release-note/source-level evidence, not individual native runtime verification. Native Windows fonts, export fidelity and full installed-app regression remain unverified."
@@ -576,9 +640,160 @@
             "image-compressor": {
               "state": "available",
               "text": "Target maximum file size with original format preserved; dimensions may be reduced and output is previewed before saving."
+            },
+            "native-rust": {
+              "state": "unavailable",
+              "text": "Earlier desktop generation used the browser/WebView interface, not the all-Rust native runtime."
+            },
+            "announcements": {
+              "state": "unavailable",
+              "text": "Announcements Inbox introduced in 1.6.0."
+            },
+            "branding": {
+              "state": "unknown",
+              "text": "Specific behavior not documented for this release."
+            },
+            "installation": {
+              "state": "unknown",
+              "text": "Specific behavior not documented for this release."
             }
           },
           "evidence": "Candidate browser run 48061314971 passed core, batch, reporting staging, browser smoke, editor comparison, phase-one and matched performance checks. Candidate measurements are not final installed Windows measurements; native acceptance, signed packaging and final release identity must be verified separately. Reporting tests cover staging, not a public reporting service."
+        },
+        {
+          "version": "1.6.0",
+          "kind": "Published native Rust release",
+          "features": {
+            "signature": {
+              "state": "improved",
+              "text": "Native Rust signature engine; existing signature formats retained."
+            },
+            "embed": {
+              "state": "available",
+              "text": "Existing signature embedding workflows supported by the native engine."
+            },
+            "verify": {
+              "state": "available",
+              "text": "Existing verification workflows supported by the native engine."
+            },
+            "visual": {
+              "state": "available",
+              "text": "Native visual-mask module and reveal workflow in the native source."
+            },
+            "carrier": {
+              "state": "available",
+              "text": "Native carrier map rendering and saving in the native source."
+            },
+            "legacy": {
+              "state": "available",
+              "text": "Existing signature format compatibility documented; native legacy module."
+            },
+            "verify-export": {
+              "state": "available",
+              "text": "Native receipt export for verification."
+            },
+            "modes": {
+              "state": "available",
+              "text": "Native carrier implementation includes PNG and JPEG strength modes; JPEG remains experimental."
+            },
+            "receipt": {
+              "state": "available",
+              "text": "Native signature receipt export for Embed and Verify."
+            },
+            "offline": {
+              "state": "available",
+              "text": "Image processing is local."
+            },
+            "workspace": {
+              "state": "improved",
+              "text": "Native Iced workspace preserves the light and dark themes."
+            },
+            "text": {
+              "state": "improved",
+              "text": "Direct on-canvas movement and resizing of text."
+            },
+            "objects": {
+              "state": "available",
+              "text": "Text annotation and layer modules exist in the native source; exact multi-object runtime acceptance not separately verified."
+            },
+            "shapes": {
+              "state": "improved",
+              "text": "Native on-canvas shape movement and resizing."
+            },
+            "geometry": {
+              "state": "improved",
+              "text": "Native on-canvas crop selection movement and resizing."
+            },
+            "updates": {
+              "state": "improved",
+              "text": "Authenticated version-bound packages; in-place installation and optional relaunch; MD Launcher required."
+            },
+            "export": {
+              "state": "improved",
+              "text": "Native JPEG export preserves 4:4:4 chroma; 92% JPEG encoding faster in matched core tests."
+            },
+            "native-rust": {
+              "state": "improved",
+              "text": "First-party desktop runtime rebuilt in Rust with Iced; no embedded WebView or Node runtime."
+            },
+            "announcements": {
+              "state": "available",
+              "text": "Inbox exists; live service delivery to both applications has not been verified."
+            },
+            "branding": {
+              "state": "improved",
+              "text": "Rounded MGhost icon across application, packaging, Launcher and website."
+            },
+            "installation": {
+              "state": "improved",
+              "text": "In-place updates and relaunch from 1.5.3 updater; MD Launcher is still required."
+            },
+            "logo": {
+              "state": "unknown",
+              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+            },
+            "profiles": {
+              "state": "unknown",
+              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+            },
+            "batch": {
+              "state": "unknown",
+              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+            },
+            "lab": {
+              "state": "unknown",
+              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+            },
+            "menus": {
+              "state": "unknown",
+              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+            },
+            "recent": {
+              "state": "unknown",
+              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+            },
+            "brush": {
+              "state": "unknown",
+              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+            },
+            "adjustments": {
+              "state": "unknown",
+              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+            },
+            "format-changer": {
+              "state": "unknown",
+              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+            },
+            "image-compressor": {
+              "state": "unknown",
+              "text": "Individual native 1.6.0 release evidence has not yet been linked; absence is not established."
+            }
+          },
+          "evidence": "Official 1.6.0 changelog, published 2026-12-12, and native-v16 source inspection. Source inspection does not establish individual installed runtime acceptance. Live announcement delivery is unverified.",
+          "performanceNotes": [
+            "Matched core JPEG encoding at 92% quality was faster than 1.5.3, with full 4:4:4 chroma.",
+            "First visible Windows window appeared later than in 1.5.3. Exact numerical benchmark results are not yet linked to this website record."
+          ]
         }
       ],
       "featureDefinitions": [
@@ -689,6 +904,22 @@
         {
           "id": "image-compressor",
           "label": "Image Compressor"
+        },
+        {
+          "id": "native-rust",
+          "label": "Native Rust desktop runtime"
+        },
+        {
+          "id": "announcements",
+          "label": "Announcements Inbox"
+        },
+        {
+          "id": "branding",
+          "label": "Rounded MGhost branding"
+        },
+        {
+          "id": "installation",
+          "label": "In-place installation / relaunch"
         }
       ],
       "metricDefinitions": [
