@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-14T09:32:07.709Z",
+  "updatedAt": "2026-12-16T06:01:06+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -72,7 +72,7 @@
               {
                 "id": "runtime",
                 "title": "Windows startup smoke test",
-                "detail": "Verify the v1.1.0 executable starts.",
+                "detail": "The unsigned 1.1.0 native executable built on the approved Windows runner. Interactive startup still needs verification.",
                 "status": "planned",
                 "creditWeight": 0.5
               },
@@ -194,7 +194,7 @@
               {
                 "id": "accept-smart-file-verification",
                 "title": "Smart File Verification acceptance",
-                "detail": "Verify the full approved workflow on the version-specific candidate: Validate download integrity before execution.",
+                "detail": "The Windows runner verified the published MGhost Signature 1.6.0 installer and rejected changed bytes and a mismatched signed version. Full install and repair verification remains pending.",
                 "status": "planned",
                 "verificationWeight": 0.2
               },
