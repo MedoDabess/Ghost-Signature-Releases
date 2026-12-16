@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16T06:06:02+00:00",
+  "updatedAt": "2026-12-16T11:20:59+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -194,7 +194,7 @@
               {
                 "id": "accept-smart-file-verification",
                 "title": "Smart File Verification acceptance",
-                "detail": "The Windows runner rejected changed installer bytes and a mismatched signed version. An isolated MGhost Signature upgrade also verified its installed executable. Repair verification remains in progress.",
+                "detail": "The Windows runner rejected changed bytes and a mismatched signed version. An isolated MGhost Signature upgrade verified the installed executable, and a signed reinstall restored a damaged executable. Full feature acceptance remains in progress.",
                 "status": "planned",
                 "verificationWeight": 0.2
               },
