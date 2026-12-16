@@ -55,12 +55,12 @@
         "scope": "signed-preparation"
       },
       "1.6.0": {
-        "scope": "native-runtime-tree",
         "languages": {
           "Rust": 604714
         },
+        "method": "GitHub tree blob byte sizes, first-party desktop runtime source only; excludes installer, fixtures and build files.",
         "path": "native-v16/src",
-        "method": "GitHub tree blob byte sizes, first-party desktop runtime source only; excludes installer, fixtures and build files."
+        "scope": "native-runtime-tree"
       }
     },
     "md-launcher": {
@@ -80,7 +80,7 @@
       "HTML": 43254,
       "JavaScript": 20671,
       "Python": 12328,
-      "Rust": 19904
+      "Rust": 171931
     }
   },
   "schemaVersion": 1,
