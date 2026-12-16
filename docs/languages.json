@@ -78,9 +78,9 @@
   "products": {
     "md-launcher": {
       "HTML": 43254,
-      "JavaScript": 38239,
+      "JavaScript": 46323,
       "Python": 12328,
-      "Rust": 214438
+      "Rust": 220009
     }
   },
   "schemaVersion": 1,
