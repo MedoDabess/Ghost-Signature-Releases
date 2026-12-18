@@ -1,0 +1,209 @@
+{
+  "products": [
+    {
+      "id": "md-launcher",
+      "name": "MD Launcher",
+      "description": "MD Orbit is the planned successor.",
+      "icon": "final-md-orbit-256.webp",
+      "family": "Ecosystem"
+    },
+    {
+      "id": "ghost-signature",
+      "name": "MGhost Signature",
+      "description": "Hidden image signatures and local image tools.",
+      "icon": "final-ghost-signature-256.webp",
+      "family": "MD Originals"
+    },
+    {
+      "id": "md-system-monitor",
+      "name": "Vital Core",
+      "description": "Native Windows monitoring and optimization.",
+      "icon": "final-md-system-monitor-256.webp",
+      "family": "MD Originals"
+    },
+    {
+      "id": "md-fynex",
+      "name": "Fynex",
+      "description": "Independent native file management.",
+      "icon": "final-md-fynex-256.webp",
+      "family": "MD Originals"
+    },
+    {
+      "id": "md-pdf-studio",
+      "name": "Papryx",
+      "description": "PDF editing, conversion and document workflows.",
+      "icon": "approved-md-pdf-studio-256.webp",
+      "family": "MD Creative"
+    },
+    {
+      "id": "md-photo-studio",
+      "name": "Pixel Loom",
+      "description": "Image editing and creative workflows.",
+      "icon": "approved-md-photo-studio-256.webp",
+      "family": "MD Creative"
+    },
+    {
+      "id": "md-vector-studio",
+      "name": "Curve Forge",
+      "description": "Vector illustration and design.",
+      "icon": "approved-md-vector-studio-256.webp",
+      "family": "MD Creative"
+    },
+    {
+      "id": "md-capture",
+      "name": "Snap Frame",
+      "description": "Screen capture and recording.",
+      "icon": "approved-md-capture-256.webp",
+      "family": "MD Creative"
+    },
+    {
+      "id": "md-video-studio",
+      "name": "Reel Motion",
+      "description": "Video editing workflows.",
+      "icon": "approved-md-video-studio-256.webp",
+      "family": "MD Creative"
+    },
+    {
+      "id": "md-writer",
+      "name": "Quillane",
+      "description": "Writing and document creation.",
+      "icon": "approved-md-writer-256.webp",
+      "family": "MD Office"
+    },
+    {
+      "id": "md-sheets",
+      "name": "Grid Logic",
+      "description": "Spreadsheet workflows.",
+      "icon": "approved-md-sheets-256.webp",
+      "family": "MD Office"
+    },
+    {
+      "id": "md-slides",
+      "name": "Slidra",
+      "description": "Presentation creation.",
+      "icon": "approved-md-slides-256.webp",
+      "family": "MD Office"
+    },
+    {
+      "id": "md-notes",
+      "name": "Mind Pages",
+      "description": "Notes and knowledge organization.",
+      "icon": "approved-md-notes-256.webp",
+      "family": "MD Office"
+    },
+    {
+      "id": "md-finance",
+      "name": "Monetra",
+      "description": "Personal finance organization.",
+      "icon": "approved-md-finance-256.webp",
+      "family": "MD Originals"
+    },
+    {
+      "id": "md-vault",
+      "name": "Cipher Lock",
+      "description": "Private file organization and protection.",
+      "icon": "approved-md-vault-256.webp",
+      "family": "MD Originals"
+    },
+    {
+      "id": "md-flow",
+      "name": "Flux Engine",
+      "description": "Workflow automation concepts.",
+      "icon": "approved-md-flow-256.webp",
+      "family": "MD Originals"
+    }
+  ],
+  "routes": [
+    {
+      "path": "products",
+      "title": "Products",
+      "description": "Explore the ecosystem",
+      "ar": "البرامج",
+      "arDescription": "استكشف منظومة البرامج"
+    },
+    {
+      "path": "downloads",
+      "title": "Download Center",
+      "description": "Find official released installers and release metadata.",
+      "ar": "مركز التحميل",
+      "arDescription": "الملفات الرسمية والإصدارات المتاحة"
+    },
+    {
+      "path": "status",
+      "title": "MD Status",
+      "description": "Check verified reachability on demand.",
+      "ar": "حالة الخدمات",
+      "arDescription": "تحقق من إمكانية الوصول عند الطلب"
+    },
+    {
+      "path": "help",
+      "title": "Help Center",
+      "description": "Installation, guides and troubleshooting.",
+      "ar": "مركز المساعدة",
+      "arDescription": "التثبيت والأدلة وحل المشكلات"
+    },
+    {
+      "path": "security",
+      "title": "Security Center",
+      "description": "Verify a file locally and review security guidance.",
+      "ar": "مركز الأمان",
+      "arDescription": "تحقق محلياً من الملفات واقرأ إرشادات الأمان"
+    },
+    {
+      "path": "release-notes",
+      "title": "Release Notes",
+      "description": "Published releases and historical changes.",
+      "ar": "سجل الإصدارات",
+      "arDescription": "الإصدارات المنشورة والتحديثات السابقة"
+    },
+    {
+      "path": "feedback",
+      "title": "Feedback Center",
+      "description": "Prepare feedback without sending it from this preview.",
+      "ar": "الاقتراحات",
+      "arDescription": "جهز ملاحظاتك دون إرسالها من النسخة التجريبية"
+    },
+    {
+      "path": "notifications",
+      "title": "Notification Center",
+      "description": "Read release notices and manage your local inbox.",
+      "ar": "الإشعارات",
+      "arDescription": "إشعارات الإصدارات وإدارة القائمة المحلية"
+    },
+    {
+      "path": "labs",
+      "title": "MD Labs",
+      "description": "Explore proposed features and experimental workflows.",
+      "ar": "المختبر",
+      "arDescription": "التقنيات المستقبلية والتجارب"
+    },
+    {
+      "path": "brand",
+      "title": "Brand Center",
+      "description": "Official project and product marks.",
+      "ar": "الهوية البصرية",
+      "arDescription": "شعارات المشروع والبرامج"
+    },
+    {
+      "path": "accounts",
+      "title": "MD Accounts",
+      "description": "Future foundation — registration is disabled.",
+      "ar": "حسابات MD",
+      "arDescription": "التسجيل غير مفعل"
+    },
+    {
+      "path": "membership",
+      "title": "Membership Center",
+      "description": "Future foundation — purchases are disabled.",
+      "ar": "العضويات",
+      "arDescription": "الاشتراكات والمدفوعات غير مفعلة"
+    },
+    {
+      "path": "search",
+      "title": "Search",
+      "description": "Search products, resources and website sections.",
+      "ar": "البحث",
+      "arDescription": "ابحث في البرامج والصفحات"
+    }
+  ]
+}

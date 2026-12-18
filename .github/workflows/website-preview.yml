@@ -1,11 +1,8 @@
 name: Website preview checks
 on:
   push:
-    branches: ['website/v0.1', 'website/next-evolution']
-    paths: ['docs/**','tests/website-check.mjs','tests/website-browser.mjs','.github/workflows/website-preview.yml']
-  pull_request:
-    branches: ['website/v0.1']
-    paths: ['docs/**','tests/**','scripts/**','.github/workflows/website-preview.yml']
+    branches: ['website/v0.1', 'website/ecosystem-preview']
+    paths: ['docs/**','tests/**','.github/workflows/website-preview.yml']
 permissions:
   contents: read
 jobs:
@@ -13,16 +10,47 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: node --check docs/app.js
       - run: node tests/website-check.mjs
+      - name: Detect timestamp-only progress update
+        id: changes
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          echo 'heartbeat_only=false' >> "$GITHUB_OUTPUT"
+          if [[ ! "$BEFORE" =~ ^[0-9a-f]{40}$ || "$BEFORE" == 0000000000000000000000000000000000000000 ]]; then exit 0; fi
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$BEFORE" || exit 0
+          fi
+          if [[ "$(git diff --name-only "$BEFORE" "$AFTER")" != "docs/progress.json" ]]; then exit 0; fi
+          node --input-type=module <<'JS'
+          import {execFileSync} from 'node:child_process';
+          import {isDeepStrictEqual} from 'node:util';
+          import {appendFileSync} from 'node:fs';
+          const read=sha=>JSON.parse(execFileSync('git',['show',sha+':docs/progress.json'],{encoding:'utf8'}));
+          const before=read(process.env.BEFORE),after=read(process.env.AFTER);
+          delete before.cloudCheckedAt;delete after.cloudCheckedAt;
+          if(isDeepStrictEqual(before,after)){
+            appendFileSync(process.env.GITHUB_OUTPUT,'heartbeat_only=true\n');
+            console.log('Timestamp-only update: static validation passed; no browser reinstall or visual regression required.');
+          }
+          JS
       - run: npm install --no-save playwright
+        if: steps.changes.outputs.heartbeat_only != 'true'
       - run: npx playwright install --with-deps chromium webkit firefox
+        if: steps.changes.outputs.heartbeat_only != 'true'
       - run: node tests/website-browser.mjs
+        if: steps.changes.outputs.heartbeat_only != 'true'
       - uses: actions/upload-artifact@v4
+        if: steps.changes.outputs.heartbeat_only != 'true'
         with:
+          retention-days: 3
           name: Software-Studio-website-preview
           path: |
             docs/

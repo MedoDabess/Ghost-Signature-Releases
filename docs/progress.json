@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-14T09:32:07.709Z",
+  "updatedAt": "2026-12-16T11:45:56+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -72,7 +72,7 @@
               {
                 "id": "runtime",
                 "title": "Windows startup smoke test",
-                "detail": "Verify the v1.1.0 executable starts.",
+                "detail": "The unsigned 1.1.0 native executable built on the approved Windows runner. Interactive startup still needs verification.",
                 "status": "planned",
                 "creditWeight": 0.5
               },
@@ -101,7 +101,7 @@
               {
                 "id": "accept-offline-mode",
                 "title": "Offline Mode acceptance",
-                "detail": "Verify the full approved workflow on the version-specific candidate: Launch installed offline-capable software without network access.",
+                "detail": "The Windows offline cold-start test loaded the local catalog and settings, and stayed offline with queued downloads. Interactive launch still needs verification.",
                 "status": "planned",
                 "verificationWeight": 0.3
               },
@@ -194,7 +194,7 @@
               {
                 "id": "accept-smart-file-verification",
                 "title": "Smart File Verification acceptance",
-                "detail": "Verify the full approved workflow on the version-specific candidate: Validate download integrity before execution.",
+                "detail": "The Windows runner rejected changed bytes and a mismatched signed version. An isolated MGhost Signature upgrade verified the installed executable, and a signed reinstall restored a damaged executable. Full feature acceptance remains in progress.",
                 "status": "planned",
                 "verificationWeight": 0.2
               },
@@ -1010,5 +1010,5 @@
       "history": []
     }
   ],
-  "cloudCheckedAt": "2026-12-14T22:25:56+00:00"
+  "cloudCheckedAt": "2026-12-18T08:11:02+00:00"
 }

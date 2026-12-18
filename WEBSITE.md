@@ -64,15 +64,28 @@ At the owner's request, Arabic is hidden from the public website until further d
 ## Refresh navigation
 An actual browser reload selects `#progress` (What's next) and positions the page after the initial asynchronous product render. Explicit links on a first visit are preserved. Manual navigation cancels the pending initial scroll; periodic live-data refreshes do not change the selected section. Chromium and WebKit browser tests cover reload navigation and manual section selection.
 
-## MD Next Evolution (preview branch)
+## Ecosystem-only preview (2026-12-15)
+Owner selected only the product constellation from Next Evolution. Original website layout, routes, product cards, reports, existing tools and data remain. Launcher is omitted only from the constellation. Selecting a product applies a site-wide dark/light palette for the current tab session and scrolls to its existing card; Reset theme restores original blue. Semantic status colors and existing progress gradients are retained. No additional Next Evolution sections are included. Preview only, not approved for production.
 
-The new visual experience reuses the existing release, progress, comparison, reporting, and localization engines. New public experiences: product constellation, Mission Control, Evolution, Performance Lab, Command Center navigation, Trust Center local SHA-256, browser-only workflow previews, and knowledge/developer resource navigation. No private runner log, native device telemetry, payments, authentication, membership enrollment or unsupported integration is exposed.
+### Ecosystem refinements
+Consistent hover/focus/tap logo lift across released and planned cards, matching central SVG brand gradient, three decorative orbit rings (12/24/40 seconds) with pause and reduced-motion support, and responsive dual-icon theme switch. App targets remain stationary. The previous back-to-ecosystem link is unchanged; no new return control is implemented pending owner decision.
 
-Commercial foundations remain disabled. Future MD ID, memberships, licenses, payments and optional cloud sync must be enabled only by server-side authorization and centralized, default-off feature flags, with staged rollout, a kill switch, and offline/free functionality preserved. Do not ship fake account UI or client-side entitlement enforcement. Current MD Pulse and Insider retain their existing behavior.
+### Approved Orbit constellation preview
+MD Orbit uses the exact approved master from MD-Launcher branding/final-core-marks/md-orbit-256.webp; the live release and product IDs remain unchanged. Two app carriers rotate at 12 and 40 seconds with matched counter-rotation; the middle decorative orbit remains 24 seconds. Pause on hover, touch, keyboard focus, offscreen and reduced motion. Floating return appears after selecting and moving below the constellation, and hides on return. Preview approval is not production publication.
 
-All original product marks, weighted readiness colors, data sources and reporting endpoints remain unchanged. Benchmark values are drawn from the published comparison catalog; the experience previews are explicitly simulated. The Trust Center computes hashes locally and does not upload files or certify signatures. New sections are currently English until reviewed Arabic strings are approved. Do not merge until cross-browser checks pass.
+### Mobile Safari regression fix
+Rotated carrier boxes can overflow their containing layout even when the actual logos fit, causing viewport shrink. The orbit now contains and clips the animation envelope with safe radii and explicit panel padding. Pointer capture commits touch selection on pointerup, suppresses duplicate synthesized clicks and cancels on scrolling; mobile orbit speeds 22/56 seconds (middle 34). Real Chromium/WebKit one-tap and viewport tests added; no production changes.
 
-The preview branch includes cross-browser regression assertions for product selection, the sample workflows, command search, Mission Control, Evolution, matched benchmark selection, SHA-256 verification and local section links. Release requires successful checks and visual review.
+### Tooltip and palette refinement (preview 6)
+Product names and live release/development/planned status appear on desktop hover and keyboard focus; tooltip is non-interactive, hidden on touch/scroll/click/Escape. Typed color tokens interpolate over 340 ms, no page overlay or layout change; reduced motion disables transitions. Existing progress gradients, app and family artwork and touch handlers are preserved.
 
-### CI engineering log — 2026-12-15
-Run 49410005660: Node syntax passed; static checks rejected an unweighted completed/total count in Mission Control. Changed the secondary check indicator to an explicit count of outstanding recorded checks, with approved weighted readiness remaining the only percentage. Regression assertion retained unchanged; browser checks still required.
+### Shared footer polish (preview 7)
+Preserved copyright, official releases/privacy-first statement and original Report a problem link. Grouped identity and support actions responsively; icon-only back-to-top has an accessible label and retains reduced-motion-aware scrolling. No product artwork, ecosystem, report form or release data changes.
+
+### Compact resources (preview 8)
+Reduced resource card/row spacing, category height and visual action button dimensions. Source/Open/Download links and historical version labels remain intact; mobile link hit targets remain at least 44px high. Details now sit under their title, not on a separate full-width row. Removed duplicate Performance Center panel, navigation tab and search index entry, leaving the existing comparison measurements and release evidence unchanged.
+
+### Publication gate
+Preview 8 static checks passed; legacy browser fixture failed because registered palette tokens serialize equivalent colors as RGB instead of HEX. Restrict interpolated palette overrides to actual multipage routes; leave legacy fixture's original tokens intact. Preserve latest production progress snapshot when merging. Do not remove preview hosting until public deployment is independently verified.
+
+Historical Preview 5 browser failure also exposed a stale Arabic-only test expecting the last card to be Ghost Signature after additional products were added. Target the actual product ID and map its current approved brand name. Arabic remains disabled publicly.

@@ -612,7 +612,7 @@ function renderResourceCenter(products){
    for(const e of matches){
     const item=el('div','resourceEntry resourceCompactEntry'),label=el('div','resourceEntryLabel'),mark=el('span','resourceEntryIcon');mark.append(resourceIcon(resourceCategories.find(c=>c[0]===e.category)?.[2]||resourceCategories[1][2]));label.append(el('strong','',e.title));
     if(e.version){const outdated=p.released&&e.version!==p.released.version;label.append(el('span','resourceVersion',outdated?'v'+e.version+' · '+t('Historical reference — not current'): 'v'+e.version));}
-    const a=link(e.topic?'Source':e.category==='downloads'?'Download':'Open',e.url,'resource resourceEntryLink');const info=el('details','resourceEntryInfo'),infoSummary=el('summary','','Details');info.append(infoSummary,el('p','subtle',e.desc));item.append(mark,label,a,info);content.append(item);
+    const a=link(e.topic?'Source':e.category==='downloads'?'Download':'Open',e.url,'resource resourceEntryLink');const info=el('details','resourceEntryInfo'),infoSummary=el('summary','','Details');info.append(infoSummary,el('p','subtle',e.desc));label.append(info);item.append(mark,label,a);content.append(item);
    }
    if(!p.concept&&!p.released){const a=el('a','btn','View development status');a.href=siteUrl('development/?product='+encodeURIComponent(p.id));content.append(a);}
    if(p.released&&resourceState.category==='all'&&!p.entries.some(e=>e.category==='compatibility'))content.append(el('p','subtle','Format compatibility profile not published.'));
@@ -634,7 +634,7 @@ function renderResourceCenter(products){
 
 /* Independent site-wide navigation and public information, no account or tracking. */
 let sitePublicProducts=null,siteSearchCatalog=null,siteSearchDialog=null,siteSearchTrigger=null,siteSearchLoaded=false,siteSearchBusy=false,siteSearchUnavailable=false,siteSearchGeneration=0;
-const siteSections=[['Home','Products, official applications, ecosystem',''],['Development','Live progress, milestones, roadmap and upcoming versions','development/'],['Comparison','Published versions, performance, languages and benchmarks','comparison/'],['Resources','Documentation, downloads, user guides and help','resources/'],['MD Pulse','News, ideas, coming soon and feature requests','pulse/'],['MD Insider','Early access, preview testing and enrollment information','insider/'],['Performance Center','Measured benchmark evidence','comparison/#performanceCenter'],['Format Compatibility Center','Adobe and Microsoft format targets','resources/#formatCompatibility'],['MD Connect Compatibility Center','Planned cross-version integrations','about/#connectCompatibility'],['MD System Status','Public service verification state','about/#systemStatus'],['About','MD Connect, MD Center, MD Standard, privacy and trust','about/'],['Report a problem','Support and feedback for Ghost Signature v1.5.3','about/#reportSystem']];
+const siteSections=[['Home','Products, official applications, ecosystem',''],['Development','Live progress, milestones, roadmap and upcoming versions','development/'],['Comparison','Published versions, performance, languages and benchmarks','comparison/'],['Resources','Documentation, downloads, user guides and help','resources/'],['MD Pulse','News, ideas, coming soon and feature requests','pulse/'],['MD Insider','Early access, preview testing and enrollment information','insider/'],['Format Compatibility Center','Adobe and Microsoft format targets','resources/#formatCompatibility'],['MD Connect Compatibility Center','Planned cross-version integrations','about/#connectCompatibility'],['MD System Status','Public service verification state','about/#systemStatus'],['About','MD Connect, MD Center, MD Standard, privacy and trust','about/'],['Report a problem','Support and feedback for Ghost Signature v1.5.3','about/#reportSystem']];
 function searchGlyph(){return resourceIcon('M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm6 14 5 5');}
 function searchIndex(){
  const items=siteSections.map(([title,desc,url])=>({title,desc,url:siteUrl(url||'./'),kind:'Page'}));
@@ -696,7 +696,17 @@ function initSiteQuality(){
  const controls=document.querySelector('.headerControls'),button=el('button','siteSearchButton');button.type='button';button.id='site-search-open';button.setAttribute('aria-label',t('Search website'));button.setAttribute('aria-haspopup','dialog');button.append(searchGlyph());button.onclick=openSiteSearch;controls.prepend(button);siteSearchTrigger=button;initMobileMenu();
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSiteSearch();}});
  if(sitePage!=='home'){const crumb=el('nav','siteBreadcrumb'),home=el('a','','Home');home.href=siteUrl('./');crumb.setAttribute('aria-label',t('Breadcrumb'));const current=el('span','',sitePage==='pulse'?'MD Pulse':sitePage==='insider'?'MD Insider':sitePage[0].toUpperCase()+sitePage.slice(1));current.setAttribute('aria-current','location');crumb.append(home,el('span','siteBreadcrumbDivider','/'),current);main.prepend(crumb);}
- const top=el('button','siteBackTop','Back to top');top.type='button';top.onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});document.querySelector('footer')?.append(top);
+ const foot=document.querySelector('footer');
+ if(foot){
+  const report=foot.querySelector('.footerReport'),[copyright,trust]=foot.querySelectorAll(':scope > span');
+  const shell=el('div','mdFooterShell'),identity=el('div','mdFooterIdentity'),actions=el('div','mdFooterActions');
+  if(copyright){copyright.classList.add('mdFooterCopyright');identity.append(copyright);}
+  if(trust){trust.classList.add('mdFooterTrust');identity.append(trust);}
+  const top=el('button','siteBackTop');top.type='button';top.setAttribute('aria-label',t('Back to top'));top.title=t('Back to top');
+  const arrow=document.createElementNS('http://www.w3.org/2000/svg','svg');arrow.setAttribute('viewBox','0 0 24 24');arrow.setAttribute('fill','none');arrow.setAttribute('stroke','currentColor');arrow.setAttribute('stroke-width','1.8');arrow.setAttribute('stroke-linecap','round');arrow.setAttribute('stroke-linejoin','round');arrow.setAttribute('aria-hidden','true');const line=document.createElementNS('http://www.w3.org/2000/svg','path');line.setAttribute('d','M12 19V5m-6 6 6-6 6 6');arrow.append(line);top.append(arrow);
+  top.onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  if(report)actions.append(report);actions.append(top);shell.append(identity,actions);foot.append(shell);
+ }
  if(sitePage!=='about'&&sitePage!=='pulse'&&sitePage!=='insider'){const status=el('div','siteLoadStatus');status.id='site-load-status';status.setAttribute('role','status');status.textContent=t('Loading verified public data…');main.insertBefore(status,main.querySelector('section')); }
 }
 function siteLoadState(mode){const status=$('site-load-status');if(!status)return;status.replaceChildren();status.hidden=mode==='ready';if(mode==='ready')return;status.append(el('span','',mode==='cached'?'Live connection unavailable — showing previously loaded data.':mode==='loading'?'Loading verified public data…':'Public data unavailable. Please retry.'));if(mode!=='loading'){const retry=el('button','btn','Retry');retry.type='button';retry.onclick=()=>{siteLoadState('loading');refreshDashboard(true);};status.append(retry);}}
@@ -890,7 +900,7 @@ async function loadLauncherPerformance(data){
  p.benchmarks.push({from:'1.0.2',to:v,metrics:p.metricDefinitions.map(d=>({id:d.id,before:pair.baseline.metrics[d.id].median,after:pair.candidate.metrics[d.id].median,detail:'Matched simulated Launcher UI operations on the same runner; not actual installation or download duration.'}))});}
  }catch(_){}
 }
-async function loadComparisons(manifest){try{const r=await fetch(siteUrl('comparisons.json'),{cache:'no-cache'});if(!r.ok)throw Error('Unavailable');const data=await r.json();await loadLauncherPerformance(data);renderComparisons(data,manifest,null);document.dispatchEvent(new CustomEvent('mdx:comparison-data',{detail:{data,manifest}}));const live=await publicVersionList();if(live)renderComparisons(data,manifest,live);}catch(_){$('comparisonList').textContent=t('Version comparisons are temporarily unavailable.');}}
+async function loadComparisons(manifest){try{const r=await fetch(siteUrl('comparisons.json'),{cache:'no-cache'});if(!r.ok)throw Error('Unavailable');const data=await r.json();await loadLauncherPerformance(data);renderComparisons(data,manifest,null);const live=await publicVersionList();if(live)renderComparisons(data,manifest,live);}catch(_){$('comparisonList').textContent=t('Version comparisons are temporarily unavailable.');}}
 
 async function refreshOfficialRelease(m){
   // Independent public read-only checks for BOTH products, regardless of the selected dashboard.
@@ -1082,6 +1092,7 @@ async function refreshLiveProgress(manual=false){
    const previousGhost=previousProducts.find(p=>p.id==='ghost-signature');
    for(const id of ['productList','progressList','resourceList'])if(!(id==='resourceList'&&sitePage==='resources'))$(id)?.replaceChildren();
    render(m);
+   document.dispatchEvent(new Event('md:ecosystem-render'));
    renderLanguages();
    restoreProgressDetails(savedDetails);
    finishReloadNavigation();
@@ -1096,7 +1107,7 @@ async function refreshLiveProgress(manual=false){
   const cloudTime=Date.parse(m.cloudCheckedAt||''),cloudFresh=Number.isFinite(cloudTime)&&Date.now()-cloudTime<=10*60*1000;
   const cloudLabel=Number.isFinite(cloudTime)?t('Cloud verified '+new Date(cloudTime).toLocaleString(isArabic?'ar':'en')):t('Last cloud verification unavailable');
   if($('liveStatus'))$('liveStatus').textContent=t('Live · last checked '+new Date().toLocaleTimeString(isArabic?'ar':'en',{hour:'2-digit',minute:'2-digit',second:'2-digit'}))+' · '+cloudLabel+' · '+t('Data changed '+new Date(m.updatedAt).toLocaleString(isArabic?'ar':'en'))+(cloudFresh?'':' · '+t('Cloud verification delayed'));
-  $('error').textContent='';siteLoadState('ready');document.dispatchEvent(new CustomEvent('mdx:public-snapshot',{detail:m}));return true;
+  $('error').textContent='';siteLoadState('ready');return true;
  }catch(_){
   siteLoadState(lastSnapshot?'cached':'error');if($('liveStatus'))$('liveStatus').textContent=t('Live check unavailable · showing last verified snapshot');
   if(!lastSnapshot){$('error').textContent=t('Progress information is temporarily unavailable. Use the official release page for downloads.');$('error').append(document.createElement('br'),link('Official release page','https://github.com/MedoDabess/Ghost-Signature-Releases/releases/latest'));if($('count'))$('count').textContent=t('Unavailable');}
@@ -1123,106 +1134,125 @@ setInterval(()=>{if(!document.hidden)refreshDashboard();},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderCompletion();refreshDashboard();}});}
 
 // Approved production reporting, activated after stable v1.5.3 publication.
-const REPORT_PRODUCTION_PUBLIC_ENABLED = true;
+const REPORT_PRODUCTION_PUBLIC_ENABLED = false;
 (()=>{if(!REPORT_PRODUCTION_PUBLIC_ENABLED||!$('websiteReportForm'))return;const form=$('websiteReportForm'),status=$('websiteReportStatus'),open=$('websiteReportOpen');open.hidden=false;$('reportUnavailable').hidden=true;let submitting=false,payloadKey='',requestId='';open.onclick=()=>{if(submitting)return;form.hidden=!form.hidden;open.setAttribute('aria-expanded',String(!form.hidden));if(!form.hidden)$('websiteReportTitle').focus();};
 const message=v=>status.textContent=t(v);
 form.onsubmit=async e=>{e.preventDefault();if(submitting||!form.reportValidity())return;const title=$('websiteReportTitle').value.trim(),description=$('websiteReportDescription').value.trim();if(title.length<3||description.length<10){message('Enter a title and description.');return;}const data={product:'Ghost Signature',version:'1.5.3',source:'website',category:$('websiteReportCategory').value,title,description,consent:$('websiteReportConsent').checked},key=JSON.stringify(data);if(payloadKey!==key){payloadKey=key;requestId=crypto.randomUUID();}submitting=true;for(const el of form.elements)el.disabled=true;message('Sending report…');
 try{const r=await fetch('https://md-report-intake.mohammeddabess359.workers.dev/api/v1/reports',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000),body:JSON.stringify({...data,requestId})});if(r.status===429){message('Report limit reached. Try again later.');return;}if(!r.ok)throw Error('Rejected');const receipt=await r.json();if(receipt.id!==requestId||receipt.environment!=='production'||receipt.status!=='new')throw Error('Invalid receipt');form.reset();payloadKey='';requestId='';message('Report received.');status.append(document.createTextNode(' '+receipt.id));}catch{message('Report not confirmed. Check your connection and retry.');}finally{submitting=false;for(const el of form.elements)el.disabled=false;}};})();
 
-/* MD Next Evolution — isolated presentation layer on the verified public data engine. */
+/* Product constellation only. The production layout, data engine and features remain intact. */
 (()=>{
 'use strict';
-if(!['home','development','comparison','resources','pulse','insider','about'].includes(sitePage))return;
-const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=t(text);return e;};
-const btn=(text,cls='mdxButton')=>{const b=node('button',cls,text);b.type='button';return b;};
-const url=(label,path)=>{const a=node('a','btn',label);a.href=path.startsWith('#')?path:siteUrl(path);return a;};
-const panel=(id,kicker,title,desc)=>{const s=node('section','mdxPanel');s.id=id;s.append(node('div','mdxKicker',kicker),node('h2','',title),node('p','mdxSub',desc));return s;};
-const brand=(e,id)=>{e.dataset.brand=id;return e;};
-const getProduct=id=>(sitePublicProducts||[]).find(p=>p.id===id);
-const allIds=()=>[...new Set([...ecosystemFamilies.flatMap(f=>f.ids),...(sitePublicProducts||[]).map(p=>p.id)])];
-const info=id=>{const p=getProduct(id),family=ecosystemFamilies.find(f=>f.ids.includes(id)),planned=family?.planned.find(x=>x[0]===id);return {p,family,planned,name:p?.name||productBrands[id]?.name||planned?.[1]||id,desc:p?.description||planned?.[2]||'Public release information is loading.',state:p?.released?'Released · v'+p.released.version:p?.next?.status==='development'?'In development':p?.next?.status==='testing'?'In testing':p||planned?'Planned':'Awaiting public data'};};
-const image=(id,size=48)=>{const img=node('img','mdxLogo');img.src=productLogo(id);img.alt='';img.width=size;img.height=size;img.decoding='async';return img;};
-const format=x=>Number.isFinite(x)?new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(x):'Not measured';
-const active=p=>p.next&&!isEmptyCycle(p.next);
-const event=(name,fn)=>document.addEventListener(name,e=>fn(e.detail));
-const snapshotEvent='mdx:public-snapshot',comparisonEvent='mdx:comparison-data';
-const sections=[
- ['MD Ecosystem','Interactive product constellation and official application marks','./#md-ecosystem'],
- ['MD Experience Center','Interactive concept simulations','./#md-experience'],
- ['MD Mission Control','Verified development snapshots, testing and release readiness','development/#md-mission'],
- ['MD Evolution','Published version history and evidence','comparison/#md-evolution'],
- ['MD Performance Lab','Matched measured benchmarks and test methodology','comparison/#md-performance-lab'],
- ['MD Trust Center','Local file hashing, official sources and service verification','about/#md-trust'],
- ['MD Developer resources','Release references and integration status','resources/#md-developer']
-];
-siteSections.push(...sections);
-document.documentElement.classList.add('mdxEvolution');
-const motion=matchMedia('(prefers-reduced-motion: reduce)');
-const heroSurface=document.querySelector('.hero');
-if(heroSurface&&matchMedia('(pointer: fine)').matches){heroSurface.addEventListener('pointermove',e=>{if(motion.matches)return;const r=heroSurface.getBoundingClientRect();heroSurface.dataset.mdxGlow=e.clientX<r.left+r.width/3?'left':e.clientX>r.right-r.width/3?'right':'center';},{passive:true});heroSurface.addEventListener('pointerleave',()=>delete heroSurface.dataset.mdxGlow,{passive:true});}
-const search=$('site-search-open');
-if(search){search.title='MD Command Center · Ctrl / ⌘ + K';search.setAttribute('data-mdx-command','');const hint=node('span','mdxKey','Ctrl K');hint.setAttribute('aria-hidden','true');search.append(hint);}
-const footer=document.querySelector('footer');
-if(footer){const rail=node('div','mdxFooterLinks');rail.append(url('Ecosystem','./#md-ecosystem'),url('Performance Lab','comparison/#md-performance-lab'),url('Trust Center','about/#md-trust'),url('MD Pulse','pulse/'));footer.prepend(rail);}
-if(sitePage==='home'){
- const hero=document.querySelector('.hero'),copy=node('div','mdxHeroCopy');while(hero.firstChild)copy.append(hero.firstChild);hero.append(copy);
- const orbit=brand(node('div','mdxOrbitCard'),'md-launcher');orbit.id='md-ecosystem';orbit.setAttribute('aria-label','MD Ecosystem');
- const header=node('div','mdxOrbitHeader');header.append(node('span','mdxKicker','01 / MD ECOSYSTEM'),node('span','mdxOrbitHint','Select an application'));orbit.append(header);
- const map=node('div','mdxOrbit');map.setAttribute('role','group');map.setAttribute('aria-label','Explore applications');
- const rings=node('div','mdxRings');rings.setAttribute('aria-hidden','true');const core=node('div','mdxCore');const mark=node('img','');mark.src=siteUrl('md-brand.svg');mark.alt='MD Softwares';mark.width=76;mark.height=46;core.append(mark,node('small','','MD CONNECT · PLANNED'));map.append(rings,core);orbit.append(map);
- const detail=node('div','mdxOrbitDetail');detail.setAttribute('aria-live','polite');orbit.append(detail);hero.append(orbit);
- const choices=new Map();let selected='md-launcher';let shownState='';
- function select(id){selected=id;const e=info(id),nextState=JSON.stringify([id,e.name,e.state,e.desc,Boolean(e.p)]);if(nextState===shownState)return;shownState=nextState;brand(orbit,id);brand(hero,id);for(const [key,b] of choices)b.setAttribute('aria-pressed',String(key===id));detail.replaceChildren();const top=node('div','mdxIdentity');top.append(image(id,42));const text=node('div','');text.append(node('strong','',e.name),node('small','',e.state+' · '+(e.family?.title||'MD Softwares')));top.append(text);detail.append(top,node('p','',e.desc));const open=btn('Explore product ↗');open.disabled=!e.p&&!e.planned;open.onclick=()=>{const fresh=info(id);if(fresh.p)openProductDetails(fresh.p,open);else if(fresh.planned)openPlannedDetails(fresh.family,id,fresh.name,fresh.desc,open);};detail.append(open);}
- function sync(){const ids=allIds();for(const id of ids){if(choices.has(id))continue;const index=choices.size,e=info(id),b=brand(btn(undefined,'mdxPlanet'),'md-launcher');brand(b,id);b.classList.add('mdxSlot'+index);if(index>=16)b.classList.add('mdxOverflowPlanet');b.dataset.mdxProduct=id;b.title=e.name;b.setAttribute('aria-label',e.name);b.setAttribute('aria-pressed','false');b.append(image(id,44));b.onclick=()=>select(id);choices.set(id,b);map.append(b);}select(selected);}
- sync();event(snapshotEvent,()=>{const focused=document.activeElement;const id=focused?.dataset?.mdxProduct;sync();if(id)choices.get(id)?.focus({preventScroll:true});});
- const nav=node('div','mdxPortalRail');for(const [num,title,desc,route] of [['01','Mission Control','Development, tests and readiness','development/#md-mission'],['02','Performance Lab','Measured speed and memory','comparison/#md-performance-lab'],['03','Trust Center','Official sources and verification','about/#md-trust']]){const a=node('a','mdxPortal');a.href=siteUrl(route);a.append(node('span','mdxKicker',num),node('strong','',title),node('small','',desc),node('span','mdxArrow','↗'));nav.append(a);}hero.after(nav);
- const experience=panel('md-experience','02 / EXPERIENCE','MD Experience Center','Explore representative workflows before downloading. These interactive concepts are browser-only simulations, not the real applications.');
- const tabs=node('div','mdxTabs'),work=node('div','mdxDemo');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Choose a simulation');experience.append(tabs,work);
- const demos=[
- {id:'ghost-signature',steps:['Select sample image','Set a sample credit','Preview signature result'],results:['A synthetic sample is selected. No personal image is accessed.','Sample credit configured for this demonstration.','Simulation complete. No real encryption or image export occurred.']},
- {id:'md-launcher',steps:['Discover sample application','Preview installation','Preview launch'],results:['The sample catalog is displayed.','Installation simulated; no files are downloaded or installed.','Launch simulated; no native application is opened.']},
- {id:'md-system-monitor',steps:['Inspect sample resources','Review suggested actions','Preview optimization'],results:['Synthetic resource overview, not actual device telemetry.','A simulated recommendation is ready for review.','Preview complete; no files, services or settings were changed.']},
- {id:'md-fynex',steps:['Open sample workspace','Review example operation','Preview result'],results:['Illustrative workspace only.','A sample interaction is selected.','Preview complete. No filesystem access or native execution occurred.']}
- ];
- let current=demos[0],step=0;const demoButtons=new Map();
- function drawDemo(){const e=info(current.id);brand(work,current.id);for(const [id,b] of demoButtons)b.setAttribute('aria-pressed',String(id===current.id));work.replaceChildren();const bar=node('div','mdxDemoBar');bar.append(image(current.id,32),node('strong','',e.name),node('span','mdxSimulation','SIMULATION'));const workspace=node('div','mdxDemoWorkspace');workspace.setAttribute('aria-label','Illustrative application workspace');if(current.id==='ghost-signature'){const sample=node('div','mdxSampleImage');sample.append(node('span','','MD'),node('small','','SYNTHETIC IMAGE'));const inspector=node('div','mdxInspector');inspector.append(node('strong','','Signature workspace'),node('span','','Source · Sample.png'),node('span','','Credit · MD Softwares'),node('span','',step===3?'Preview · Simulated result':'Preview · Waiting'));workspace.append(sample,inspector);}else if(current.id==='md-launcher'){const tile=node('div','mdxSampleApp');tile.append(image('ghost-signature',48),node('strong','','MGhost Signature'),node('small','',step>=2?'Sample status · Installed (simulation)':'Sample status · Available'));workspace.append(tile,node('div','mdxInspector','Catalog · Sample application only'));}else if(current.id==='md-system-monitor'){for(const [label,value] of [['CPU','Sample · 28%'],['RAM','Sample · 42%'],['Storage','Sample · 64%']]){const meter=node('div','mdxSampleApp');meter.append(node('small','',label),node('strong','',value));workspace.append(meter);}}else{const sample=node('div','mdxSampleApp');sample.append(image('md-fynex',48),node('strong','','Fynex'),node('small','','Concept workspace'));workspace.append(sample,node('div','mdxInspector','Illustrative interaction · No native execution'));}const stages=node('div','mdxDemoStages');current.steps.forEach((label,i)=>{const item=node('div','mdxDemoStep');item.dataset.step=i<step?'done':i===step?'current':'pending';item.append(node('span','',i<step?'✓':String(i+1).padStart(2,'0')),node('strong','',label));stages.append(item);});const message=node('p','mdxDemoResult',step?current.results[step-1]:'Choose Next to explore the sample workflow.');message.setAttribute('role','status');const actions=node('div','mdxActions');const reset=btn('Reset preview'),next=btn(step===0?'Start preview':step===current.steps.length?'Complete':'Next step','mdxButton mdxPrimary');next.disabled=step===current.steps.length;next.onclick=()=>{step++;drawDemo();(work.querySelector('.mdxPrimary:not(:disabled)')||work.querySelector('.mdxButton'))?.focus({preventScroll:true});};reset.onclick=()=>{step=0;drawDemo();work.querySelector('.mdxPrimary')?.focus({preventScroll:true});};actions.append(reset,next);work.append(bar,workspace,stages,message,actions);}
- for(const demo of demos){const b=btn(info(demo.id).name,'mdxTab');b.setAttribute('aria-pressed','false');b.onclick=()=>{current=demo;step=0;drawDemo();};demoButtons.set(demo.id,b);tabs.append(b);}drawDemo();$('products').after(experience);
+if(sitePage==='legacy')return;
+const root=document.documentElement;
+const ids=ecosystemFamilies.flatMap(f=>f.ids).filter(id=>id!=='md-launcher');
+const allowed=new Set([...ids,'md-launcher']),key='md-ecosystem-product-theme';
+let selected=null,pending=null,buttons=new Map(),status,reset,returnButton,returnArmed=false;
+try{const saved=sessionStorage.getItem(key);if(allowed.has(saved))selected=saved;}catch(_){}
+function name(id){if(id==='md-launcher')return 'MD Orbit';return productBrands[id]?.name||sitePublicProducts?.find(p=>p.id===id)?.name||id;}
+function updateSelection(){
+ if(selected)root.dataset.mdProductTheme=selected;else delete root.dataset.mdProductTheme;
+ for(const [id,b] of buttons)b.setAttribute('aria-pressed',String(selected===id));
+ if(status)status.textContent=selected?name(selected)+' · Site theme active':'Explore the ecosystem · Choose a product';
+ if(reset)reset.disabled=!selected;if(returnButton)syncReturn();
+ document.querySelectorAll('#productList [data-eco-selected]').forEach(c=>c.removeAttribute('data-eco-selected'));
+ if(selected){const c=findCard(selected);if(c)c.dataset.ecoSelected='true';}
 }
-if(sitePage==='development'){
- const root=panel('md-mission','01 / MISSION CONTROL','MD Mission Control','A portfolio-wide operational view of published development evidence. Readiness uses the existing approved weighting engine; private runner logs are not exposed.');
- const summary=node('div','mdxMetrics'),cards=node('div','mdxGrid'),status=node('p','mdxSub','Awaiting public snapshot…'),actions=node('div','mdxActions'),refresh=btn('Refresh verified data','mdxButton mdxPrimary');status.setAttribute('role','status');actions.append(refresh,url('Detailed milestones','#progress'));root.append(summary,cards,status,actions);$('progress').before(root);
- function renderMission(m){summary.replaceChildren();cards.replaceChildren();const products=m.products;for(const [label,value] of [['Tracked applications',products.length],['Published applications',products.filter(p=>p.released).length],['Active cycles',products.filter(active).length]]){const c=node('div','mdxMetric');c.append(node('strong','',String(value)),node('span','',label));summary.append(c);}
- for(const p of products){const c=brand(node('article','mdxMiniCard'),p.id),head=node('div','mdxIdentity');head.append(image(p.id,36),node('strong','',p.name));const cycle=active(p),checks=(p.next?.milestones||[]).flatMap(m=>m.checks||[]),done=checks.filter(x=>x.status==='complete').length,readiness=completionProducts.get(p.id)?.percent;c.append(head,node('p','mdxValue',cycle?(Number.isFinite(readiness)?percentLabel(readiness):'Weights pending'):p.released?'Released':'Planned'),node('p','mdxSub',cycle?'v'+(p.next.version||'—')+' · '+(states[p.next.status]||'Pending'):p.released?'v'+p.released.version:'Not released'));if(cycle)c.append(node('p','mdxSub','Recorded checks awaiting completion: '+(checks.length-done)));const open=btn('View milestones ↗');open.onclick=()=>{selectProgressProduct?.(p.id);$('progress').scrollIntoView({block:'start'});};c.append(open);cards.append(c);}
- const date=new Date(m.updatedAt);status.textContent='Snapshot data changed: '+(Number.isFinite(date.getTime())?date.toLocaleString():'Not recorded')+' · '+($('liveStatus')?.textContent||'Verification status pending');}
- let missionState='';event(snapshotEvent,m=>{const next=JSON.stringify([m.updatedAt,m.products]);if(next!==missionState){missionState=next;renderMission(m);}else{status.textContent='Snapshot data changed: '+new Date(m.updatedAt).toLocaleString()+' · '+($('liveStatus')?.textContent||'Verification status pending');}});refresh.onclick=async()=>{refresh.disabled=true;try{const ok=await refreshDashboard(true);if(!ok)status.textContent='Live check unavailable. Last verified snapshot retained.';}finally{refresh.disabled=false;}};
+function setTheme(id){selected=allowed.has(id)?id:null;try{if(selected)sessionStorage.setItem(key,selected);else sessionStorage.removeItem(key);}catch(_){}updateSelection();}
+function findCard(id){return [...document.querySelectorAll('#productList [data-product-id],#productList [data-planned-id]')].find(c=>c.dataset.productId===id||c.dataset.plannedId===id);}
+function go(id){returnArmed=true;const c=findCard(id);if(!c){pending=id;if(status)status.textContent='Loading '+name(id)+'…';return;}pending=null;c.tabIndex=-1;c.dataset.ecoSelected='true';c.focus({preventScroll:true});c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
+updateSelection();
+if(sitePage!=='home')return;
+const hero=document.querySelector('.hero'),products=$('products');if(!hero||!products)return;
+const n=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=t(text);return e;};
+const makeButton=(cls,label)=>{const b=n('button',cls,label);b.type='button';return b;};
+const panel=n('section','mdEcoPanel');panel.id='md-ecosystem';panel.setAttribute('aria-labelledby','md-eco-title');
+const header=n('div','mdEcoHeader'),heading=n('div','');const title=n('h2','','MD Ecosystem');title.id='md-eco-title';heading.append(n('div','eyebrow','EXPLORE THE ECOSYSTEM'),title);reset=makeButton('mdEcoReset','Reset theme');reset.onclick=()=>{pending=null;returnArmed=false;setTheme(null);};header.append(heading,reset);panel.append(header);
+const orbit=n('div','mdEcoOrbit');orbit.setAttribute('role','group');orbit.setAttribute('aria-label','Choose a product to change the site theme and jump to its card');
+const ring=n('div','mdEcoRings');ring.setAttribute('aria-hidden','true');
+for(const size of ['inner','middle','outer']){const track=n('div','mdEcoRing mdEcoRing-'+size);track.append(n('span','mdEcoRingSignal'),n('span','mdEcoRingSignal mdEcoRingSignalSecond'));ring.append(track);}orbit.append(ring);
+const core=makeButton('mdEcoCore mdEcoCoreButton');core.setAttribute('aria-label','MD Orbit — launcher');core.title='MD Orbit — launcher';core.dataset.ecoCenter='md-launcher';core.dataset.brand='md-launcher';const mark=n('img','mdEcoOrbitMark');mark.src=siteUrl('icons/final-md-orbit-256.webp');mark.alt='';mark.width=72;mark.height=72;core.append(mark,n('span','','MD ORBIT'));core.onclick=()=>{setTheme('md-launcher');go('md-launcher');};buttons.set('md-launcher',core);orbit.append(core);
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');let paused=motionPreference.matches,visible=true,interacting=false;
+const motionButton=makeButton('mdEcoMotion','Ⅱ');motionButton.setAttribute('aria-label','Pause orbital motion');
+const actions=n('div','mdEcoControls');reset.replaceWith(actions);actions.append(reset,motionButton);
+function syncMotion(){orbit.dataset.motion=paused||interacting||!visible||document.hidden?'paused':'running';motionButton.textContent=paused?'▷':'Ⅱ';motionButton.title=paused?'Resume orbital motion':'Pause orbital motion';motionButton.setAttribute('aria-label',motionButton.title);motionButton.setAttribute('aria-pressed',String(paused));motionButton.hidden=motionPreference.matches;}
+motionButton.onclick=()=>{paused=!paused;syncMotion();};
+motionPreference.addEventListener?.('change',e=>{paused=e.matches;syncMotion();});
+document.addEventListener('visibilitychange',syncMotion);
+if(typeof IntersectionObserver==='function'){const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;syncMotion();},{threshold:.01});observer.observe(orbit);}
+syncMotion();
+const carriers=['inner','outer'].map(size=>{const carrier=n('div','mdEcoCarrier mdEcoCarrier-'+size);orbit.append(carrier);return carrier;});
+ids.forEach((id,index)=>{const slot=n('div','mdEcoPlanetSlot mdEcoSlot'+index),upright=n('div','mdEcoUpright');const b=makeButton('mdEcoPlanet');b.dataset.brand=id;b.dataset.ecoProduct=id;b.setAttribute('aria-label',name(id));b.setAttribute('aria-pressed','false');b.title=name(id);const img=n('img','');img.src=productLogo(id);img.alt='';img.width=48;img.height=48;img.decoding='async';b.append(img);b.onclick=()=>{setTheme(id);go(id);};buttons.set(id,b);upright.append(b);slot.append(upright);carriers[index<5?0:1].append(slot);});
+/* One anchored tooltip outside the rotating/clipped carriers. Never intercept taps. */
+const tooltip=n('div','mdEcoTooltip');tooltip.id='md-eco-tooltip';tooltip.setAttribute('role','tooltip');tooltip.hidden=true;
+const tipName=n('strong','mdEcoTipName'),tipState=n('span','mdEcoTipState');tooltip.append(tipName,tipState);panel.append(tooltip);
+let tipTarget=null,tipId=null;
+function productState(id){
+ const p=sitePublicProducts?.find(p=>p.id===id);
+ if(p?.released)return 'Released · v'+p.released.version+(p.next?.version&&p.next.version!==p.released.version?' · Next v'+p.next.version:'');
+ if(p?.next)return 'In development'+(p.next.version?' · v'+p.next.version:'');
+ return sitePublicProducts?'Planned':'Status loading';
 }
-if(sitePage==='comparison'){
- const evolution=panel('md-evolution','01 / RELEASE HISTORY','MD Evolution','Select a documented version to explore its feature evidence and release history. Unreleased versions never appear as published.');
- const eSelect=node('select','mdxSelect'),timeline=node('div','mdxTimeline'),evidence=node('div','mdxEvidence');eSelect.setAttribute('aria-label','Evolution product');evidence.setAttribute('aria-live','polite');evolution.append(eSelect,timeline,evidence);$('comparison').before(evolution);
- const lab=panel('md-performance-lab','02 / MEASURED ENGINEERING','MD Performance Lab','Matched measurements only. Browser, native and simulated test results are kept distinct; an unavailable measurement is not zero.');
- const lSelect=node('select','mdxSelect'),pairs=node('select','mdxSelect'),results=node('div','mdxGrid'),method=node('p','mdxSub');lSelect.setAttribute('aria-label','Performance product');pairs.setAttribute('aria-label','Measured version pair');const controls=node('div','mdxActions');controls.append(lSelect,pairs);lab.append(controls,results,method,url('Full Performance Center','#performanceCenter'));$('comparison').after(lab);
- let data=null,manifest=null;const option=(value,label)=>{const o=node('option','',label);o.value=value;return o;};
- const visible=p=>{const published=manifest?.products.find(x=>x.id===p.id)?.released?.version;return published?p.versions.filter(v=>cmp(v.version,published)<=0).sort((a,b)=>cmp(a.version,b.version)):[];};
- function drawEvolution(){const p=data?.products.find(x=>x.id===eSelect.value);timeline.replaceChildren();evidence.replaceChildren();if(!p)return;const versions=visible(p);if(!versions.length){evidence.append(node('p','mdxSub','No documented published versions.'));return;}let selected=versions.at(-1).version;const buttons=new Map();function choose(v){selected=v.version;for(const [key,b] of buttons)b.setAttribute('aria-pressed',String(key===selected));evidence.replaceChildren();const count=Object.values(v.features||{}).filter(f=>['available','improved'].includes(f.state)).length;evidence.append(node('div','mdxKicker',v.kind||'Published version'),node('h3','','v'+v.version),node('p','',count+' documented available or improved features'),node('p','mdxSub',v.evidence||'Detailed evidence unavailable.'));if(v.performanceNotes){const notes=typeof v.performanceNotes==='string'?[v.performanceNotes]:Array.isArray(v.performanceNotes)?v.performanceNotes.filter(x=>typeof x==='string'):[];for(const note of notes)evidence.append(node('p','mdxSub',note));}const go=btn('Open version comparison ↗');go.onclick=()=>{const select=$('compare-product');if(select&&[...select.options].some(o=>o.value===p.id)){select.value=p.id;select.dispatchEvent(new Event('change',{bubbles:true}));const b=$('compare-version-b');if(b&&[...b.options].some(o=>o.value===v.version)){b.value=v.version;b.dispatchEvent(new Event('change',{bubbles:true}));}}$('comparison').scrollIntoView({block:'start'});};evidence.append(go);}
- for(const v of versions){const b=btn('v'+v.version,'mdxVersion');b.setAttribute('aria-pressed','false');b.onclick=()=>choose(v);buttons.set(v.version,b);timeline.append(b);}choose(versions.at(-1));}
- function drawLab(reset=false){const p=data?.products.find(x=>x.id===lSelect.value);results.replaceChildren();if(!p)return;const published=manifest?.products.find(x=>x.id===p.id)?.released?.version;const available=(p.benchmarks||[]).filter(b=>published&&cmp(b.from,published)<=0&&cmp(b.to,published)<=0);if(reset){pairs.replaceChildren();available.forEach((b,i)=>pairs.append(option(String(i),'v'+b.from+' → v'+b.to)));if(!available.length)pairs.append(option('','Baseline / no matched comparison'));pairs.value=available.length?String(available.length-1):'';}const pair=pairs.value!==''?available[Number(pairs.value)]:null;const defs=p.metricDefinitions||[];
- if(pair){for(const m of pair.metrics){const d=defs.find(d=>d.id===m.id);if(!d||!Number.isFinite(m.before)||!Number.isFinite(m.after))continue;const c=node('article','mdxMiniCard');const values=node('div','mdxCompareValues');values.append(node('div','',format(m.before)+' '+d.unit),node('span','','→'),node('strong','',format(m.after)+' '+d.unit));c.append(node('strong','',d.label),values);const delta=m.before>0?(m.after-m.before)/m.before*100:null;c.append(node('p','mdxSub',delta===null?'Change unavailable':(delta>0?'+':'')+format(delta)+'% · '+(delta===0?'Unchanged':d.direction==='lower'?(delta<0?'Lower is better':'Higher is worse'):'Change from baseline')),node('p','mdxEvidenceText',m.detail||'Test detail not supplied.'));results.append(c);}method.textContent='Matched pair: v'+pair.from+' → v'+pair.to+'. See each metric for test conditions; do not compare unrelated environments.';}
- else if(p.performanceBaseline&&published&&cmp(p.performanceBaseline.version,published)<=0){for(const d of defs){const m=p.performanceBaseline.metrics?.[d.id];if(!m)continue;const c=node('article','mdxMiniCard');c.append(node('strong','',d.label),node('p','mdxValue',format(m.median)+' '+d.unit),node('p','mdxSub','p95 '+format(m.p95)+' · '+m.samples+' samples'));results.append(c);}method.textContent='Simulated Launcher UI baseline; not actual native installation duration.';}
- else{method.textContent='No matched public measurement is available for this product.';}}
- event(comparisonEvent,payload=>{data=payload.data;manifest=payload.manifest;const eOld=eSelect.value,lOld=lSelect.value;eSelect.replaceChildren();lSelect.replaceChildren();for(const p of data.products){eSelect.append(option(p.id,info(p.id).name));lSelect.append(option(p.id,info(p.id).name));}if([...eSelect.options].some(o=>o.value===eOld))eSelect.value=eOld;if([...lSelect.options].some(o=>o.value===lOld))lSelect.value=lOld;drawEvolution();drawLab(true);});
- eSelect.onchange=drawEvolution;lSelect.onchange=()=>drawLab(true);pairs.onchange=()=>drawLab();
+function hideTip(){if(tipTarget)tipTarget.removeAttribute('aria-describedby');tipTarget=null;tipId=null;tooltip.hidden=true;tooltip.classList.remove('mdEcoTipTop','mdEcoTipBottom');}
+function positionTip(){
+ if(!tipTarget||tooltip.hidden)return;
+ const box=panel.getBoundingClientRect(),b=tipTarget.getBoundingClientRect(),w=tooltip.offsetWidth;
+ const left=Math.max(8,Math.min(box.width-w-8,b.left+b.width/2-box.left-w/2));
+ const above=b.top-box.top-tooltip.offsetHeight-9;
+ tooltip.style.left=left+'px';tooltip.style.top=(above>8?above:b.bottom-box.top+9)+'px';
 }
-if(sitePage==='about'){
- const root=panel('md-trust','01 / TRUST & TRANSPARENCY','MD Trust Center','Official release sources, privacy and explicit verification. A reachable snapshot is not a guarantee that every backend service is healthy.');
- const cards=node('div','mdxGrid');for(const [title,desc,path] of [['Official release channels','Use published GitHub releases and the official Launcher. Never trust a filename alone.','resources/'],['Service verification','Check whether the public snapshot is reachable. Other services remain unknown unless monitored.','#systemStatus'],['Privacy and reporting','Local processing is preferred. Website reports are submitted only through the existing consent flow.','#reportSystem']]){const c=node('article','mdxMiniCard');c.append(node('strong','',title),node('p','mdxSub',desc),url('Open ↗',path));cards.append(c);}root.append(cards);
- const hash=node('div','mdxEvidence');hash.append(node('h3','','Local SHA-256 verifier'),node('p','mdxSub','Select a file up to 128 MiB and optionally paste a trusted SHA-256 checksum from its official publisher. The file stays in this browser. A match confirms integrity against that checksum, not publisher identity or malware safety.'));
- const file=node('input','mdxSelect');file.type='file';file.setAttribute('aria-label','Choose file to hash');const expected=node('input','mdxSelect');expected.type='text';expected.placeholder='Optional trusted SHA-256 (64 hexadecimal characters)';expected.setAttribute('aria-label','Expected SHA-256');expected.maxLength=66;
- const compute=btn('Compute SHA-256','mdxButton mdxPrimary'),out=node('output','mdxHashResult','No file selected.');out.setAttribute('aria-live','polite');const copy=btn('Copy checksum');copy.disabled=true;let digest='',generation=0;function verdict(){copy.disabled=!digest;const input=expected.value.trim().toLowerCase();out.textContent=digest?(digest+'\n'+(!input?'Computed locally. No trusted checksum provided.':! /^[a-f0-9]{64}$/.test(input)?'Expected checksum must contain 64 hexadecimal characters.':input===digest?'Checksum matches.':'Checksum mismatch — do not use this file until verified.')):'No checksum computed.';}
- file.onchange=()=>{generation++;digest='';compute.disabled=false;verdict();};expected.oninput=verdict;compute.onclick=async()=>{const selected=file.files?.[0],token=++generation;digest='';copy.disabled=true;if(!selected){out.textContent='Choose a local file first.';return;}if(selected.size>128*1024*1024){out.textContent='File exceeds the 128 MiB browser verification limit.';return;}if(!globalThis.crypto?.subtle){out.textContent='SHA-256 requires a secure HTTPS context.';return;}compute.disabled=true;out.textContent='Computing locally…';try{const result=await crypto.subtle.digest('SHA-256',await selected.arrayBuffer());if(token!==generation)return;digest=Array.from(new Uint8Array(result),x=>x.toString(16).padStart(2,'0')).join('');verdict();}catch(_){if(token===generation)out.textContent='Unable to calculate checksum.';}finally{if(token===generation)compute.disabled=false;}};copy.onclick=async()=>{try{await navigator.clipboard.writeText(digest);copy.textContent='Copied';}catch(_){copy.textContent='Select checksum to copy';}};const fields=node('div','mdxHashFields');fields.append(file,expected);const actions=node('div','mdxActions');actions.append(compute,copy);hash.append(fields,actions,out);root.append(hash);$('about').before(root);
+function showTip(b,id){if(tipTarget&&tipTarget!==b)tipTarget.removeAttribute('aria-describedby');tipTarget=b;tipId=id;tipName.textContent=name(id);tipState.textContent=productState(id);tooltip.dataset.brand=id;tooltip.hidden=false;b.setAttribute('aria-describedby',tooltip.id);positionTip();}
+for(const [id,b] of buttons){
+ b.removeAttribute('title');
+ b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showTip(b,id);});
+ b.addEventListener('pointerleave',()=>{if(tipTarget===b&&!b.matches(':focus-visible'))hideTip();});
+ b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))showTip(b,id);});
+ b.addEventListener('blur',()=>{if(tipTarget===b)hideTip();});
 }
-if(sitePage==='resources'){
- const root=panel('md-developer','01 / KNOWLEDGE & INTEGRATION','MD Knowledge Base & Developer Resources','Official documentation, release references, and the proposed MD Connect integration model. No public developer API is available unless explicitly published.');
- const cards=node('div','mdxGrid');for(const [title,desc,path] of [['User knowledge base','Installation, troubleshooting and published product guides.','#resources'],['Release engineering','Version-specific feature and performance evidence.','comparison/#md-evolution'],['Integration compatibility','Planned cross-application contracts and version compatibility.','about/#connectCompatibility'],['Feedback and feature requests','The existing MD Pulse community board and reporting channels.','pulse/#featureRequests']]){const c=node('article','mdxMiniCard');c.append(node('strong','',title),node('p','mdxSub',desc),url('Explore ↗',path));cards.append(c);}root.append(cards);$('resources').before(root);
-}
-if(sitePage==='pulse'||sitePage==='insider'){const main=$('home'),strip=node('div','mdxPortalRail');for(const [title,desc,path] of [['MD Pulse','Ideas and announcements','pulse/'],['MD Insider','Optional preview program','insider/'],['Development','Verified release status','development/']]){const a=node('a','mdxPortal');a.href=siteUrl(path);a.append(node('strong','',title),node('small','',desc),node('span','mdxArrow','↗'));strip.append(a);}main.querySelector('section')?.after(strip);}
+orbit.addEventListener('pointerdown',hideTip);
+orbit.addEventListener('click',hideTip);
+window.addEventListener('scroll',hideTip,{passive:true});
+window.addEventListener('resize',hideTip,{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});
+document.addEventListener('md:ecosystem-render',()=>{if(tipId){tipState.textContent=productState(tipId);positionTip();}});
+/* Safari touch: retain the original hit target until pointerup. Do not depend on
+   its moving transformed box being hit a second time by a synthesized click. */
+let touch=null,resumeTimer=0,lastTouchButton=null,lastTouchAt=0;
+function holdMotion(){clearTimeout(resumeTimer);interacting=true;syncMotion();}
+function releaseMotion(delay=0){clearTimeout(resumeTimer);resumeTimer=setTimeout(()=>{interacting=false;syncMotion();},delay);}
+orbit.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('button[data-eco-product],button[data-eco-center]');if(!b||!e.isPrimary)return;
+ holdMotion();
+ if(e.pointerType==='touch'||e.pointerType==='pen'){
+  touch={id:e.pointerId,b,x:e.clientX,y:e.clientY,moved:false};
+  try{b.setPointerCapture(e.pointerId);}catch(_){}
+ }
+});
+orbit.addEventListener('pointermove',e=>{if(touch&&e.pointerId===touch.id&&Math.hypot(e.clientX-touch.x,e.clientY-touch.y)>12)touch.moved=true;},{passive:true});
+window.addEventListener('pointerup',e=>{
+ if(touch&&e.pointerId===touch.id){
+  const {b,moved,x,y}=touch;touch=null;
+  if(!moved&&Math.hypot(e.clientX-x,e.clientY-y)<=12){
+   e.preventDefault();lastTouchButton=b;lastTouchAt=performance.now();
+   const id=b.dataset.ecoProduct||b.dataset.ecoCenter;setTheme(id);go(id);
+  }
+  releaseMotion(350);
+ }else if(interacting)releaseMotion(180);
+},{passive:false});
+window.addEventListener('pointercancel',e=>{if(touch?.id===e.pointerId)touch=null;releaseMotion(0);});
+orbit.addEventListener('click',e=>{if(lastTouchButton&&e.target.closest('button')===lastTouchButton&&e.detail!==0&&performance.now()-lastTouchAt<700){e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
+window.addEventListener('blur',()=>{touch=null;releaseMotion(0);});
+
+
+panel.append(orbit);
+const footer=n('div','mdEcoFooter');status=n('span','mdEcoStatus');status.setAttribute('aria-live','polite');footer.append(status,n('small','','Select an app to personalize the website and explore its details below.'));panel.append(footer);hero.after(panel);updateSelection();
+document.addEventListener('md:ecosystem-render',()=>{updateSelection();if(pending)go(pending);});
+/* Return to constellation only after a user chooses a product and scrolls beyond it. */
+returnButton=makeButton('mdEcoQuickReturn');returnButton.hidden=true;returnButton.setAttribute('aria-label','Return to MD Ecosystem');returnButton.title='Return to MD Ecosystem';
+const returnSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');returnSvg.setAttribute('viewBox','0 0 32 24');returnSvg.setAttribute('aria-hidden','true');returnSvg.setAttribute('fill','none');returnSvg.setAttribute('stroke','currentColor');returnSvg.setAttribute('stroke-width','1.7');returnSvg.innerHTML='<ellipse cx="10" cy="12" rx="9" ry="6" transform="rotate(-38 10 12)"/><circle cx="10" cy="12" r="2"/><path d="M25 19V5m-5 5 5-5 5 5" stroke-linecap="round" stroke-linejoin="round"/>';returnButton.append(returnSvg,n('span','','Ecosystem'));document.body.append(returnButton);
+function syncReturn(){if(!returnButton)return;const bottom=panel.getBoundingClientRect().bottom;returnButton.hidden=!returnArmed||!selected||bottom>0;}
+let returnFrame=0;function scheduleReturn(){if(returnFrame)return;returnFrame=requestAnimationFrame(()=>{returnFrame=0;syncReturn();});}
+window.addEventListener('scroll',scheduleReturn,{passive:true});window.addEventListener('resize',scheduleReturn,{passive:true});
+returnButton.onclick=()=>{returnArmed=false;returnButton.hidden=true;title.tabIndex=-1;title.focus({preventScroll:true});panel.scrollIntoView({block:'start',behavior:motionPreference.matches?'instant':'smooth'});};
+syncReturn();
 })();
