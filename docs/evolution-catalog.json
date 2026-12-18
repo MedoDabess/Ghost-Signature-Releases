@@ -3,8 +3,8 @@
     {
       "id": "md-launcher",
       "name": "MD Launcher",
-      "description": "MD Orbit is the planned successor.",
-      "icon": "final-md-orbit-256.webp",
+      "description": "Discover, install, update and launch MD software.",
+      "icon": "launcher.png",
       "family": "Ecosystem"
     },
     {

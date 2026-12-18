@@ -396,7 +396,7 @@ function openProductDetails(p,trigger){
   selectProgressProduct?.(p.id);
   requestAnimationFrame(()=>{picker.focus({preventScroll:true});$('progress').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});
  });
- if(sitePage!=='legacy'){const resources=el('a','btn','Product resources');resources.href=siteUrl('resources/?product='+encodeURIComponent(p.id));actions.append(resources);}actions.append(progress);shell.append(actions);d.replaceChildren(shell);
+ if(sitePage!=='legacy'){const resources=el('a','btn','Product resources');resources.href=siteUrl('resources/?product='+encodeURIComponent(p.id));actions.append(resources);}actions.prepend(Object.assign(el('a','btn primary','View more details'),{href:siteUrl('products/'+encodeURIComponent(p.id)+'/')}));actions.append(progress);shell.append(actions);d.replaceChildren(shell);
  d.showModal();document.documentElement.classList.add('productDialogOpen');close.focus({preventScroll:true});
 }
 function attachProductDetails(card,p){
@@ -436,7 +436,7 @@ function openPlannedDetails(f,id,name,desc,trigger){
  const status=el('div','productDialogNext');status.append(el('span','productDialogKicker','DEVELOPMENT STATUS'),el('h3','','Planned concept'),el('p','','Not released. Features are proposed and subject to validation; no release date is announced.'));
  const features=el('div','plannedDialogFeatures');features.append(el('h3','productDialogKicker','PLANNED FEATURES'));const list=el('ul','');for(const feature of ecosystemPlannedFeatures[id]||[])list.append(el('li','',feature));features.append(list);
  const connect=el('div','productDialogNext');connect.append(el('span','productDialogKicker','MD Connect'),el('p','','Designed for future MD Connect integration. Availability depends on implementation and testing.'));
- shell.append(head,description,status,features,connect);d.replaceChildren(shell);d.showModal();document.documentElement.classList.add('productDialogOpen');close.focus({preventScroll:true});
+ const actions=el('div','productDialogActions');actions.append(Object.assign(el('a','btn primary','View more details'),{href:siteUrl('products/'+encodeURIComponent(id)+'/')}));shell.append(head,description,status,features,connect,actions);d.replaceChildren(shell);d.showModal();document.documentElement.classList.add('productDialogOpen');close.focus({preventScroll:true});
 }
 
 
@@ -634,7 +634,7 @@ function renderResourceCenter(products){
 
 /* Independent site-wide navigation and public information, no account or tracking. */
 let sitePublicProducts=null,siteSearchCatalog=null,siteSearchDialog=null,siteSearchTrigger=null,siteSearchLoaded=false,siteSearchBusy=false,siteSearchUnavailable=false,siteSearchGeneration=0;
-const siteSections=[['Home','Products, official applications, ecosystem',''],['Development','Live progress, milestones, roadmap and upcoming versions','development/'],['Comparison','Published versions, performance, languages and benchmarks','comparison/'],['Resources','Documentation, downloads, user guides and help','resources/'],['MD Pulse','News, ideas, coming soon and feature requests','pulse/'],['MD Insider','Early access, preview testing and enrollment information','insider/'],['Format Compatibility Center','Adobe and Microsoft format targets','resources/#formatCompatibility'],['MD Connect Compatibility Center','Planned cross-version integrations','about/#connectCompatibility'],['MD System Status','Public service verification state','about/#systemStatus'],['About','MD Connect, MD Center, MD Standard, privacy and trust','about/'],['Report a problem','Support and feedback for Ghost Signature v1.5.3','about/#reportSystem']];
+const siteSections=[['Download Center','Official downloads and version details','downloads/'],['Help Center','Guides and troubleshooting','help/'],['Security Center','Local file verification','security/'],['MD Status','Check website availability','status/'],['Release Notes','Published changes','release-notes/'],['MD Labs','Experimental concepts','labs/'],['Brand Center','Official marks','brand/'],['Feedback Center','Prepare a report','feedback/'],['Legal Center','Policies and license','legal/'],['Home','Products, official applications, ecosystem',''],['Development','Live progress, milestones, roadmap and upcoming versions','development/'],['Comparison','Published versions, performance, languages and benchmarks','comparison/'],['Resources','Documentation, downloads, user guides and help','resources/'],['MD Pulse','News, ideas, coming soon and feature requests','pulse/'],['MD Insider','Early access, preview testing and enrollment information','insider/'],['Format Compatibility Center','Adobe and Microsoft format targets','resources/#formatCompatibility'],['MD Connect Compatibility Center','Planned cross-version integrations','about/#connectCompatibility'],['MD System Status','Public service verification state','about/#systemStatus'],['About','MD Connect, MD Center, MD Standard, privacy and trust','about/'],['Report a problem','Support and feedback for Ghost Signature v1.5.3','about/#reportSystem']];
 function searchGlyph(){return resourceIcon('M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm6 14 5 5');}
 function searchIndex(){
  const items=siteSections.map(([title,desc,url])=>({title,desc,url:siteUrl(url||'./'),kind:'Page'}));
@@ -695,7 +695,7 @@ function initSiteQuality(){
  const main=$('home');main.tabIndex=-1;const skip=el('a','siteSkip','Skip to main content');skip.href='#home';document.body.prepend(skip);skip.onclick=e=>{e.preventDefault();main.focus({preventScroll:true});main.scrollIntoView({block:'start'});};
  const controls=document.querySelector('.headerControls'),button=el('button','siteSearchButton');button.type='button';button.id='site-search-open';button.setAttribute('aria-label',t('Search website'));button.setAttribute('aria-haspopup','dialog');button.append(searchGlyph());button.onclick=openSiteSearch;controls.prepend(button);siteSearchTrigger=button;initMobileMenu();
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSiteSearch();}});
- if(sitePage!=='home'){const crumb=el('nav','siteBreadcrumb'),home=el('a','','Home');home.href=siteUrl('./');crumb.setAttribute('aria-label',t('Breadcrumb'));const current=el('span','',sitePage==='pulse'?'MD Pulse':sitePage==='insider'?'MD Insider':sitePage[0].toUpperCase()+sitePage.slice(1));current.setAttribute('aria-current','location');crumb.append(home,el('span','siteBreadcrumbDivider','/'),current);main.prepend(crumb);}
+ if(sitePage!=='home'&&!document.body.dataset.evoPage){const crumb=el('nav','siteBreadcrumb'),home=el('a','','Home');home.href=siteUrl('./');crumb.setAttribute('aria-label',t('Breadcrumb'));const current=el('span','',sitePage==='pulse'?'MD Pulse':sitePage==='insider'?'MD Insider':sitePage[0].toUpperCase()+sitePage.slice(1));current.setAttribute('aria-current','location');crumb.append(home,el('span','siteBreadcrumbDivider','/'),current);main.prepend(crumb);}
  const foot=document.querySelector('footer');
  if(foot){
   const report=foot.querySelector('.footerReport'),[copyright,trust]=foot.querySelectorAll(':scope > span');
@@ -707,7 +707,7 @@ function initSiteQuality(){
   top.onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   if(report)actions.append(report);actions.append(top);shell.append(identity,actions);foot.append(shell);
  }
- if(sitePage!=='about'&&sitePage!=='pulse'&&sitePage!=='insider'){const status=el('div','siteLoadStatus');status.id='site-load-status';status.setAttribute('role','status');status.textContent=t('Loading verified public data…');main.insertBefore(status,main.querySelector('section')); }
+ if(!document.body.dataset.evoPage&&sitePage!=='about'&&sitePage!=='pulse'&&sitePage!=='insider'){const status=el('div','siteLoadStatus');status.id='site-load-status';status.setAttribute('role','status');status.textContent=t('Loading verified public data…');main.insertBefore(status,main.querySelector('section')); }
 }
 function siteLoadState(mode){const status=$('site-load-status');if(!status)return;status.replaceChildren();status.hidden=mode==='ready';if(mode==='ready')return;status.append(el('span','',mode==='cached'?'Live connection unavailable — showing previously loaded data.':mode==='loading'?'Loading verified public data…':'Public data unavailable. Please retry.'));if(mode!=='loading'){const retry=el('button','btn','Retry');retry.type='button';retry.onclick=()=>{siteLoadState('loading');refreshDashboard(true);};status.append(retry);}}
 let directProductOpened=false;
@@ -1128,7 +1128,7 @@ function initServiceStatus(){
  button.onclick=async()=>{button.disabled=true;state.textContent=t('Checking public snapshot…');try{const r=await fetch(siteUrl('progress.json'),{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error();const m=await r.json();if(m.schemaVersion!==1||!Array.isArray(m.products))throw Error();state.textContent=t('Snapshot reachable')+' · '+new Date().toLocaleTimeString();}catch(_){state.textContent=t('Check failed — service health unknown');}finally{button.disabled=false;}};
 }
 
-initSiteQuality();if(sitePage==='insider'){}else if(sitePage==='pulse'){if(location.hash==='#mdInsider')location.replace(siteUrl('insider/'));else initPulse();}else if(sitePage==='about'){getProductDialog();renderAbout();renderEcosystemInsights();renderCenterPreview();initServiceStatus();}else{refreshDashboard();
+initSiteQuality();if(document.body.dataset.evoPage){}else if(sitePage==='insider'){}else if(sitePage==='pulse'){if(location.hash==='#mdInsider')location.replace(siteUrl('insider/'));else initPulse();}else if(sitePage==='about'){getProductDialog();renderAbout();renderEcosystemInsights();renderCenterPreview();initServiceStatus();}else{refreshDashboard();
 if($('progressList'))setInterval(()=>{if(!document.hidden)renderCompletion();},1000);
 setInterval(()=>{if(!document.hidden)refreshDashboard();},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderCompletion();refreshDashboard();}});}
