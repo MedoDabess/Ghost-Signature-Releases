@@ -6,7 +6,7 @@ const manifest=JSON.parse(fs.readFileSync('tests/fixtures/active-progress.json',
 const comparisonCatalog=JSON.parse(fs.readFileSync('docs/comparisons.json','utf8'));
 const productIcons={'md-launcher':'icons/launcher.png','ghost-signature':'icons/final-ghost-signature-256.webp','md-system-monitor':'icons/final-md-system-monitor-256.webp','md-fynex':'icons/final-md-fynex-256.webp'};
 const imageTypes={'.png':'image/png','.webp':'image/webp'};
-const server=createServer((req,res)=>{let n=req.url.split('?')[0],actual=n.startsWith('/site/');n=actual?n.slice(6):n.slice(1);if(!n||n.endsWith('/'))n+='index.html';const allowed=['index.html','development/index.html','comparison/index.html','resources/index.html','about/index.html','pulse/index.html','insider/index.html','community.js','app.js','locale.js','style.css','progress.json','comparisons.json','launcher-performance.json','languages.json','resources.json','md-brand.svg','icons/md-system-monitor.svg','icons/md-fynex.svg',...Object.values(productIcons),...["icons/approved-md-photo-studio-256.webp","icons/approved-md-video-studio-256.webp","icons/approved-md-vector-studio-256.webp","icons/approved-md-pdf-studio-256.webp","icons/approved-md-capture-256.webp","icons/approved-md-writer-256.webp","icons/approved-md-sheets-256.webp","icons/approved-md-slides-256.webp","icons/approved-md-notes-256.webp","icons/approved-md-finance-256.webp","icons/approved-md-vault-256.webp","icons/approved-md-flow-256.webp"]];if(!allowed.includes(n)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',imageTypes[n.slice(n.lastIndexOf('.'))]||(n.endsWith('.svg')?'image/svg+xml':n.endsWith('.js')?'application/javascript':n.endsWith('.css')?'text/css':n.endsWith('.json')?'application/json':'text/html; charset=utf-8'));res.end(n==='progress.json'?JSON.stringify(manifest):fs.readFileSync(!actual&&n==='index.html'?'tests/fixtures/website-shell.html':'docs/'+n));});
+const server=createServer((req,res)=>{let n=req.url.split('?')[0],actual=n.startsWith('/site/');n=actual?n.slice(6):n.slice(1);if(!n||n.endsWith('/'))n+='index.html';const allowed=['index.html','development/index.html','comparison/index.html','resources/index.html','about/index.html','pulse/index.html','insider/index.html','community.js','app.js','locale.js','style.css','legal.js','legal.css','legal/index.html','legal/terms-of-use/index.html','legal/privacy-policy/index.html','legal/software-license/index.html','legal/cookie-policy/index.html','icons/final-md-orbit-256.webp','progress.json','comparisons.json','launcher-performance.json','languages.json','resources.json','md-brand.svg','icons/md-system-monitor.svg','icons/md-fynex.svg',...Object.values(productIcons),...["icons/approved-md-photo-studio-256.webp","icons/approved-md-video-studio-256.webp","icons/approved-md-vector-studio-256.webp","icons/approved-md-pdf-studio-256.webp","icons/approved-md-capture-256.webp","icons/approved-md-writer-256.webp","icons/approved-md-sheets-256.webp","icons/approved-md-slides-256.webp","icons/approved-md-notes-256.webp","icons/approved-md-finance-256.webp","icons/approved-md-vault-256.webp","icons/approved-md-flow-256.webp"]];if(!allowed.includes(n)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',imageTypes[n.slice(n.lastIndexOf('.'))]||(n.endsWith('.svg')?'image/svg+xml':n.endsWith('.js')?'application/javascript':n.endsWith('.css')?'text/css':n.endsWith('.json')?'application/json':'text/html; charset=utf-8'));res.end(n==='progress.json'?JSON.stringify(manifest):fs.readFileSync(!actual&&n==='index.html'?'tests/fixtures/website-shell.html':'docs/'+n));});
 
 async function assertProductLogo(logo,id){
  assert.equal(await logo.getAttribute('src'),productIcons[id]);
@@ -521,7 +521,10 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
    assert(await q.locator('.featureCell').count()>0);
    assert(await visibleProgress(q).locator('.percentValue').isVisible(),'Retained Arabic layout displays progress; untranslated dynamic text is explicitly marked while public Arabic is disabled');
    await assertReadableNotes(q);
-   await q.screenshot({path:'progress-arabic-'+engine.name()+'-'+width+'-dark.png',fullPage:true});
+   // Capture the tested feature area without exceeding browser bitmap limits on long expanded pages.
+   await q.locator('.featureDisclosure > summary').scrollIntoViewIfNeeded();
+   assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Arabic page must not overflow horizontally');
+   await q.screenshot({path:'progress-arabic-'+engine.name()+'-'+width+'-dark.png',fullPage:false,scale:'css'});
    await q.locator('#theme').click();await assertReadableNotes(q);
    await q.reload();await visibleProgress(q).locator('.readinessHero').waitFor();assert.equal(await q.locator('html').getAttribute('lang'),'ar');
    assert(await q.locator('html').evaluate(e=>e.classList.contains('light')));
@@ -537,13 +540,14 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
  draft=false;await rollover.evaluate(()=>refreshLiveProgress());assert.equal(await visibleProgress(rollover).getAttribute('data-version'),'1.5.3');assert.equal(await visibleProgress(rollover).locator('.percentValue').textContent(),'100.0%');assert.equal(await visibleProgress(rollover).locator('.emptyCycleBar').count(),0);assert.equal(await visibleProgress(rollover).locator('.milestone,.changeItem,.blockerItem,.roadmapNode').count(),0);assert.equal(await visibleProgress(rollover).locator('.historyCard').count(),1);
  const future=pendingSnapshot.products.find(x=>x.id==='ghost-signature');future.next={...future.next,version:'1.5.4',title:'Future reviewed scope'};await rollover.evaluate(()=>refreshLiveProgress());assert.match(await visibleProgress(rollover).textContent(),/Future reviewed scope/);assert.equal(await visibleProgress(rollover).locator('.emptyCycleBar').count(),0);await rollover.close();console.log('PASS publication-only empty rollover');
 
+ async function dismissLegalNotice(q){const notice=q.locator('.mdLegalNotice');if(await notice.isVisible())await notice.getByRole('button',{name:'Got it'}).click();}
  async function clickMainNav(q,href){const toggle=q.locator('#site-menu-toggle');if(await toggle.isVisible()&&await toggle.getAttribute('aria-expanded')==='false')await toggle.click();await q.locator('header.top nav a[href="'+href+'"]').click();}
  // Real static pages: serve below a subpath like GitHub Pages, verify route isolation and navigation.
  for(const engine of [chromium,webkit]){
   const routeBrowser=await engine.launch({headless:true});
   try{for(const width of [390,1440]){
    const q=await routeBrowser.newPage({viewport:{width,height:844}}),errors=[],requests=[];q.on('pageerror',e=>errors.push(e.message));q.on('request',r=>requests.push(r.url()));await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));
-   const base=url+'/site/';await q.goto(base);await q.locator('#productList .product').first().waitFor();assert.equal(await q.locator('#progress,#comparison,#resources,#about').count(),0);assert(!requests.some(u=>/comparisons\.json|languages\.json/.test(u)));assert.equal(await q.locator('nav [aria-current=page]').textContent(),'Home');assert.equal(await q.locator('#site-search-open').count(),1);await q.locator('#site-search-open').click();await q.locator('#site-search-input').fill('Ghost Signature');await q.locator('.siteSearchResult').filter({hasText:'MGhost Signature'}).first().waitFor();await q.keyboard.press('Escape');await q.locator('#site-search-dialog').waitFor({state:'hidden'});await q.waitForFunction(()=>document.activeElement?.id==='site-search-open');assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   const base=url+'/site/';await q.goto(base);await q.locator('#productList .product').first().waitFor();await dismissLegalNotice(q);assert.equal(await q.locator('#progress,#comparison,#resources,#about').count(),0);assert(!requests.some(u=>/comparisons\.json|languages\.json/.test(u)));assert.equal(await q.locator('nav [aria-current=page]').textContent(),'Home');assert.equal(await q.locator('#site-search-open').count(),1);await q.locator('#site-search-open').click();await q.locator('#site-search-input').fill('Ghost Signature');await q.locator('.siteSearchResult').filter({hasText:'MGhost Signature'}).first().waitFor();await q.keyboard.press('Escape');await q.locator('#site-search-dialog').waitFor({state:'hidden'});await q.waitForFunction(()=>document.activeElement?.id==='site-search-open');assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await q.locator('#connectAbout').click();assert(await q.locator('#product-details-dialog').isVisible());await q.locator('.productDialogClose').click();
    await q.locator('#theme').click();await q.locator('.product[data-product-id=ghost-signature] .productDetailsButton').click();await q.locator('.productDialogProgress').click();await q.waitForURL('**/development/?product=ghost-signature');await visibleProgress(q).waitFor();assert.equal(await q.locator('#progress-product').inputValue(),'ghost-signature');assert.equal(await q.locator('#products,#comparison,#about').count(),0);assert(await q.locator('html').evaluate(e=>e.classList.contains('light')));
    await q.reload();await visibleProgress(q).waitFor();assert.equal(await q.locator('#progress-product').inputValue(),'ghost-signature');assert(q.url().includes('/development/'));
@@ -560,7 +564,7 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
  const q=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',hasTouch:true});
  const errors=[];q.on('pageerror',e=>errors.push(e.message));
  await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Offline fixture'}));
- await q.goto(url+'/site/');await q.locator('#productList .product').first().waitFor();
+ await q.goto(url+'/site/');await q.locator('#productList .product').first().waitFor();await dismissLegalNotice(q);
  assert.equal(await q.locator('.mdEcoPlanet').count(),15);
  assert.equal(await q.locator('.mdEcoPlanet[data-eco-product=md-launcher]').count(),0);
  assert.equal(await q.locator('[data-eco-center=md-launcher] img').getAttribute('src'),'/site/icons/final-md-orbit-256.webp');
@@ -587,6 +591,8 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
  await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Offline fixture'}));
  for(const route of ['','development/','about/']){
   await q.goto(url+'/site/'+route);const foot=q.locator('footer .mdFooterShell');await foot.waitFor();
+  assert.deepEqual(await q.locator('footer .mdLegalLinks a').allTextContents(),['Terms of Use','Privacy Policy','Software License','Cookie Policy','Legal Center']);
+  if(route===''){await q.locator('.mdLegalNotice').waitFor();await dismissLegalNotice(q);await q.reload();await foot.waitFor();assert.equal(await q.locator('.mdLegalNotice').count(),0,'Notice stays dismissed after reload');}else assert.equal(await q.locator('.mdLegalNotice').count(),0);
   assert.equal(await foot.locator('.footerReport').count(),1);
   assert.match(await foot.locator('.footerReport').getAttribute('href'),/#reportSystem$/);
   assert.equal(await foot.locator('.siteBackTop').getAttribute('aria-label'),'Back to top');
@@ -595,13 +601,15 @@ try{browser=await chromium.launch({headless:true});const url='http://127.0.0.1:'
   await foot.scrollIntoViewIfNeeded();await foot.locator('.siteBackTop').click();
   await q.waitForFunction(()=>scrollY<=1);
   assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
- }await q.close();console.log('PASS organized shared footer and accessible back-to-top arrow');
+ }
+ for(const route of ['legal/','legal/terms-of-use/','legal/privacy-policy/','legal/software-license/','legal/cookie-policy/']){await q.goto(url+'/site/'+route);await q.locator('.mdLegalArticle').waitFor();assert(await q.locator('.mdLegalArticle h2').count()>5);assert.equal(await q.locator('.mdLegalNotice').count(),0);assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}
+ await q.close();console.log('PASS organized shared footer, legal pages, persisted notice and accessible back-to-top arrow');
 }
 // Tooltip and palette transition: hover/focus only; no interception of product taps.
 {
  const q=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
  await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Offline fixture'}));
- await q.goto(url+'/site/');await q.locator('#productList .product').first().waitFor();
+ await q.goto(url+'/site/');await q.locator('#productList .product').first().waitFor();await dismissLegalNotice(q);
  await q.locator('#md-ecosystem').scrollIntoViewIfNeeded();await q.locator('.mdEcoMotion').click();
  const b=q.locator('[data-eco-product="ghost-signature"]');await b.hover();
  const tip=q.locator('#md-eco-tooltip');await tip.waitFor({state:'visible'});
@@ -621,7 +629,7 @@ for(const engine of [chromium,webkit]){
  try{for(const width of [320,390,430]){
   const q=await mobile.newPage({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'no-preference'});
   await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Offline fixture'}));
-  await q.goto(url+'/site/');await q.locator('#productList .product').first().waitFor();
+  await q.goto(url+'/site/');await q.locator('#productList .product').first().waitFor();await dismissLegalNotice(q);
   await q.locator('#md-ecosystem').scrollIntoViewIfNeeded();
   for(const id of ['ghost-signature','md-video-studio','md-finance','md-launcher']){
    const b=q.locator(id==='md-launcher'?'[data-eco-center=md-launcher]':'[data-eco-product="'+id+'"]');
@@ -644,7 +652,7 @@ for(const engine of [chromium,webkit,firefox]){
    const q=await b.newPage({viewport:{width,height},reducedMotion:'reduce',hasTouch:width<=844});const errors=[];q.on('pageerror',e=>errors.push(e.message));await q.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Offline fixture'}));
    for(const light of [false,true]){
     for(const [route,selector] of [['','#productList .product'],['development/','#progress-product'],['comparison/','#comparisonList .comparisonCard'],['resources/','#resourceList .resourceProduct'],['pulse/','#pulseStories'],['insider/','.insiderHero'],['about/','#mdCenterPreview']]){
-     await q.goto(url+'/site/'+route);await q.locator(selector).first().waitFor();
+     await q.goto(url+'/site/'+route);await q.locator(selector).first().waitFor();await dismissLegalNotice(q);
      await q.locator('#site-menu-toggle').waitFor({state:'attached'});
      if(await q.locator('html').evaluate(e=>e.classList.contains('light'))!==light)await q.locator('#theme').click();assert.equal(await q.locator('html').evaluate(e=>e.classList.contains('light')),light);
      const fits=()=>q.evaluate(()=>({doc:document.documentElement.scrollWidth,w:innerWidth,header:document.querySelector('header.top').scrollWidth,client:document.querySelector('header.top').clientWidth}));
