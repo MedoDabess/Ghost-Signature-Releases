@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-19T02:56:12+00:00",
+  "updatedAt": "2026-12-19T03:20:12+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -210,7 +210,7 @@
           {
             "id": "browser",
             "title": "Automated verification",
-            "detail": "The approved Windows runner passed isolated Insider draft checks. Interactive startup, full Insider acceptance, and the website browser matrix remain in progress.",
+            "detail": "The isolated Insider regression and private website browser matrix passed. Interactive Windows startup and full Insider channel-switch acceptance are still pending.",
             "status": "planned"
           },
           {
