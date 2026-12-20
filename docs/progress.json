@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-19T03:20:12+00:00",
+  "updatedAt": "2026-12-20T16:46:03+00:00",
   "methodology": {
     "label": "Release readiness",
     "description": "Development progress uses version-specific milestone, feature and task weights. Every check has a separately budgeted weight; linked verification does not duplicate feature points. Done – Testing earns half, Complete earns full, and Not Started or In Development earns zero. Final acceptance and independent release gates remain binary.",
@@ -94,7 +94,7 @@
               {
                 "id": "accept-repair-program",
                 "title": "Repair Program acceptance",
-                "detail": "Verify the full approved workflow on the version-specific candidate: Repair installed applications using verified installers.",
+                "detail": "A signed MGhost Signature reinstall repaired a damaged executable on the Windows runner. Interactive repair behavior still needs desktop acceptance.",
                 "status": "planned",
                 "verificationWeight": 0.4
               },
@@ -115,7 +115,7 @@
               {
                 "id": "accept-activity-history",
                 "title": "Activity History acceptance",
-                "detail": "Verify the full approved workflow on the version-specific candidate: Record install, update, uninstall and error events.",
+                "detail": "Native activity records app management outcomes. An offline export test verified that only selected records were written. Interactive filtering and export still need desktop acceptance.",
                 "status": "planned",
                 "verificationWeight": 0.3
               },
@@ -144,14 +144,14 @@
               {
                 "id": "accept-smart-download-manager",
                 "title": "Smart Download Manager acceptance",
-                "detail": "Verify the full approved workflow on the version-specific candidate: Actual bytes, speed, remaining time and progress.",
+                "detail": "The native queue supports opt-in parallel downloads, per-job transfer speed and serial Windows installers. A full interactive interruption and recovery check is pending.",
                 "status": "planned",
                 "verificationWeight": 0.6
               },
               {
                 "id": "accept-smart-update-system",
                 "title": "Smart Update System acceptance",
-                "detail": "Verify the full approved workflow on the version-specific candidate: Background update discovery and configurable automatic installation.",
+                "detail": "The approved Windows runner completed a signed MGhost Signature upgrade through the new opt-in updater. Native Launcher self-update and full update acceptance are pending.",
                 "status": "planned",
                 "verificationWeight": 0.7
               }
